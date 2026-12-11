@@ -28,17 +28,17 @@ export function SettingsNav({ label, sections }: { label: string; sections: { id
 
   return (
     <nav aria-label={label} className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
+      <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
             <a
               href={`#${s.id}`}
               aria-current={active === s.id ? "true" : undefined}
               className={cn(
-                "block rounded-full border px-4 py-2 text-sm whitespace-nowrap transition-colors lg:rounded-md lg:border-0 lg:px-3 lg:py-2.5",
+                "block rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors lg:rounded-lg lg:px-3 lg:py-2",
                 active === s.id
-                  ? "border-text bg-text text-background lg:bg-surface-muted lg:text-text font-medium"
-                  : "border-border text-muted hover:text-text lg:hover:bg-surface-muted/60",
+                  ? "bg-surface-muted text-text font-medium"
+                  : "text-muted hover:text-text hover:bg-surface-sunken",
               )}
             >
               {s.title}

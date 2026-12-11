@@ -1,6 +1,5 @@
 import { ChevronRight, KeyRound, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
@@ -22,7 +21,6 @@ import { DownloadLink } from "@/components/ui/download-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireViewer } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { scenes } from "@/lib/imagery";
 import { listSignInMethods } from "@/lib/services/account";
 import { getEmailPreferences } from "@/lib/services/notification-center";
 import { listMyPrivacyRequests, RESPONSE_DAYS } from "@/lib/services/privacy";
@@ -51,11 +49,11 @@ function Section({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
-      <h2 id={`${id}-title`} className="text-2xl font-light tracking-tight">
+      <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight">
         {title}
       </h2>
-      {body ? <p className="text-muted mt-1.5 max-w-xl text-sm leading-relaxed">{body}</p> : null}
-      <div className={cn("mt-5", !bare && "border-border bg-surface rounded-lg border")}>{children}</div>
+      {body ? <p className="text-muted mt-1 max-w-xl text-sm leading-relaxed">{body}</p> : null}
+      <div className={cn("mt-4", !bare && "border-border bg-surface shadow-card rounded-xl border")}>{children}</div>
     </section>
   );
 }
@@ -73,9 +71,13 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <div className="border-border flex flex-col gap-3 border-b px-6 py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+    <div className="border-border flex flex-col gap-3 border-b px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="flex min-w-0 items-start gap-3">
-        {icon ? <span className="text-muted mt-0.5">{icon}</span> : null}
+        {icon ? (
+          <span className="bg-surface-muted text-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+            {icon}
+          </span>
+        ) : null}
         <div className="min-w-0">
           <p className="text-sm font-medium">{label}</p>
           {hint ? <div className="text-muted mt-0.5 text-sm">{hint}</div> : null}
@@ -113,16 +115,16 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader eyebrow={t("title")} title={t("settingsTitle")} description={t("settingsBody")} />
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-12">
         <SettingsNav label={t("sectionsLabel")} sections={sections} />
 
-        <div className="flex max-w-3xl min-w-0 flex-col gap-14">
+        <div className="flex max-w-3xl min-w-0 flex-col gap-12">
           <Section id="profile" title={t("sections.profile")} body={t("profileBody")} bare>
-            <div className="border-border bg-surface overflow-hidden rounded-lg border">
-              <div className="flex flex-col gap-8 px-6 py-7 sm:flex-row sm:items-start sm:px-7">
+            <div className="border-border bg-surface shadow-card overflow-hidden rounded-xl border">
+              <div className="flex flex-col gap-6 px-5 py-6 sm:flex-row sm:items-start sm:gap-8 sm:px-6">
                 <div className="relative">
                   {readOnly ? (
-                    <div className="border-border bg-surface-muted flex size-28 items-center justify-center rounded-full border text-3xl font-light">
+                    <div className="border-border bg-surface-muted flex size-28 items-center justify-center rounded-full border text-3xl font-semibold">
                       {initials(viewer.name)}
                     </div>
                   ) : (
@@ -162,12 +164,12 @@ export default async function AccountPage() {
           </Section>
 
           <Section id="appearance" title={t("sections.appearance")} body={t("appearanceBody")}>
-            <div className="border-border border-b px-6 py-6 sm:px-7">
-              <p className="mb-4 text-sm font-medium">{t("theme")}</p>
+            <div className="border-border border-b px-5 py-5 sm:px-6">
+              <p className="mb-3 text-sm font-medium">{t("theme")}</p>
               <ThemePicker current={theme} action={setThemeAction} />
             </div>
             <Row label={t("language")}>
-              <form action={setLocaleAction} className="border-border flex rounded-full border p-1">
+              <form action={setLocaleAction} className="bg-surface-muted flex rounded-full p-0.5">
                 {(["fr", "en"] as const).map((l) => (
                   <button
                     key={l}
@@ -177,7 +179,7 @@ export default async function AccountPage() {
                     aria-pressed={locale === l}
                     className={cn(
                       "rounded-full px-4 py-1.5 text-sm transition-colors",
-                      locale === l ? "bg-text text-background font-medium" : "text-muted hover:text-text",
+                      locale === l ? "bg-surface text-text shadow-card font-medium" : "text-muted hover:text-text",
                     )}
                   >
                     {t(`languages.${l}`)}
@@ -215,7 +217,7 @@ export default async function AccountPage() {
 
           {emails ? (
             <Section id="notifications" title={t("sections.notifications")} body={t("emailsBody")}>
-              <div className="px-6 py-5 sm:px-7">
+              <div className="px-5 py-2 sm:px-6">
                 <EmailPreferencesForm action={saveEmailPreferencesAction} preferences={emails} disabled={readOnly} />
               </div>
             </Section>
@@ -237,7 +239,7 @@ export default async function AccountPage() {
               <Row label={t("privacyTitle")}>
                 <DownloadLink href="/account/data-export">{t("downloadData")}</DownloadLink>
               </Row>
-              <div className="px-6 py-5 sm:px-7">
+              <div className="px-5 py-5 sm:px-6">
                 <PrivacyRequestForm action={privacyRequestAction} />
                 {requests.length ? (
                   <ul className="border-border mt-5 flex flex-col border-t text-sm">
@@ -256,22 +258,11 @@ export default async function AccountPage() {
             </Section>
           ) : null}
 
-          <Section id="team" title={t("sections.team")} bare>
-            <div className="theme-dark relative overflow-hidden rounded-lg">
-              <Image
-                src={scenes.toast}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 768px, 100vw"
-                placeholder="blur"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/20" aria-hidden />
-              <div className="relative flex flex-col gap-6 p-7 text-white sm:p-10">
-                <TeamFaces />
-                <p className="max-w-md text-xl leading-snug font-light sm:text-2xl">{t("teamBody")}</p>
-                <ContactButtons />
-              </div>
+          <Section id="team" title={t("sections.team")}>
+            <div className="flex flex-col gap-5 px-5 py-6 sm:px-6">
+              <TeamFaces />
+              <p className="max-w-md text-base leading-relaxed">{t("teamBody")}</p>
+              <ContactButtons />
             </div>
           </Section>
         </div>

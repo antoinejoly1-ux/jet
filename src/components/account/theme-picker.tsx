@@ -9,17 +9,30 @@ import { THEMES, type Theme } from "@/lib/theme";
  */
 function Swatch({ theme }: { theme: Theme }) {
   const pane = (dark: boolean) => (
-    <span className={cn("flex size-full gap-1.5 p-2", dark ? "bg-[#0c0b0a]" : "bg-[#f5f2ec]")}>
-      <span className={cn("w-2.5 rounded-sm", dark ? "bg-[#1b1a17]" : "bg-white")} />
-      <span className="flex flex-1 flex-col gap-1.5">
-        <span className={cn("h-7 rounded-sm", dark ? "bg-[#2a2723]" : "bg-[#e5dfd5]")} />
-        <span className={cn("h-1.5 w-3/4 rounded-full", dark ? "bg-[#d2b48c]" : "bg-[#7a5530]")} />
-        <span className={cn("h-1.5 w-1/2 rounded-full", dark ? "bg-[#a8a196]/50" : "bg-[#625c54]/40")} />
+    <span className={cn("flex size-full", dark ? "bg-[#111113]" : "bg-[#ffffff]")}>
+      <span className={cn("w-1/4 border-r", dark ? "border-[#2a2a30] bg-[#141416]" : "border-[#e7e7ec] bg-[#fbfbfc]")}>
+        <span className="flex flex-col gap-1 p-1.5">
+          <span className={cn("h-1 w-3/4 rounded-full", dark ? "bg-[#8593ff]" : "bg-[#5266eb]")} />
+          <span className={cn("h-1 w-1/2 rounded-full", dark ? "bg-[#2a2a30]" : "bg-[#e7e7ec]")} />
+          <span className={cn("h-1 w-2/3 rounded-full", dark ? "bg-[#2a2a30]" : "bg-[#e7e7ec]")} />
+        </span>
+      </span>
+      <span className="flex flex-1 flex-col gap-1.5 p-2">
+        <span className={cn("h-1.5 w-1/2 rounded-full", dark ? "bg-[#ededf0]" : "bg-[#1b1b1f]")} />
+        <span
+          className={cn(
+            "flex flex-1 flex-col justify-end gap-1 rounded-sm border p-1.5",
+            dark ? "border-[#2a2a30] bg-[#18181b]" : "border-[#e7e7ec] bg-[#ffffff]",
+          )}
+        >
+          <span className={cn("h-1 w-full rounded-full", dark ? "bg-[#8593ff]/50" : "bg-[#5266eb]/40")} />
+          <span className={cn("h-1 w-2/3 rounded-full", dark ? "bg-[#232327]" : "bg-[#f3f3f6]")} />
+        </span>
       </span>
     </span>
   );
   return (
-    <span className="border-border relative block aspect-[16/10] overflow-hidden rounded-md border" aria-hidden>
+    <span className="border-border relative block aspect-[16/10] overflow-hidden rounded-lg border" aria-hidden>
       {theme === "system" ? (
         <span className="flex size-full">
           <span className="w-1/2 overflow-hidden">
@@ -51,8 +64,8 @@ export async function ThemePicker({ current, action }: { current: Theme; action:
             value={theme}
             aria-pressed={on}
             className={cn(
-              "group flex flex-col gap-3 rounded-lg p-1.5 text-left transition-colors",
-              on ? "ring-accent ring-1" : "hover:bg-surface-muted",
+              "group flex flex-col gap-2.5 rounded-xl p-1.5 text-left transition-colors",
+              on ? "ring-accent bg-accent-soft ring-2" : "hover:bg-surface-sunken",
             )}
           >
             <Swatch theme={theme} />
