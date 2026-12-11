@@ -1814,7 +1814,11 @@
       "contact": "Contact details",
       "team": "For the team",
       "teamBody": "Only the Univair team sees this."
-    }
+    },
+    "columns": {
+      "name": "Company"
+    },
+    "aircraftCount": "{count, plural, =0 {No aircraft} one {# aircraft} other {# aircraft}}"
   },
   "brand": {
     "footer": "Univair · Saint-Hubert, Québec",

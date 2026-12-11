@@ -2,7 +2,9 @@ import { MailPlus, Plus, Search, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { DataList, DataRow, FilterPills, Toolbar } from "@/components/admin/page-parts";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -11,7 +13,6 @@ import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { listOwners, type OwnerAccess } from "@/lib/services/owners";
-import { cn } from "@/lib/utils";
 
 const ACCESS = ["not_invited", "invited", "active"] as const satisfies readonly OwnerAccess[];
 
@@ -47,11 +48,11 @@ export default async function OwnersPage({ searchParams }: PageProps<"/admin/own
         }
       />
       {/* Search lives in the URL, so a filtered list can be bookmarked or shared. */}
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center">
-        <form role="search" className="relative w-full max-w-md">
+      <Toolbar>
+        <form role="search" className="relative w-full sm:w-80">
           {access ? <input type="hidden" name="access" value={access} /> : null}
           <Search
-            className="text-muted pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+            className="text-muted pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -60,27 +61,19 @@ export default async function OwnersPage({ searchParams }: PageProps<"/admin/own
             defaultValue={query}
             placeholder={t("searchPlaceholder")}
             aria-label={t("search")}
-            className="pl-9"
+            className="h-9 rounded-full pl-10"
           />
         </form>
-        <nav aria-label={t("accessFilter")} className="flex flex-wrap gap-2">
-          {[undefined, ...ACCESS].map((a) => (
-            <Link
-              key={a ?? "all"}
-              href={href(a) as never}
-              aria-current={access === a ? "page" : undefined}
-              className={cn(
-                "border-border rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap",
-                access === a
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-surface text-muted hover:text-text",
-              )}
-            >
-              {t(`accessFilters.${a ?? "all"}`)}
-            </Link>
-          ))}
-        </nav>
-      </div>
+        <FilterPills
+          label={t("accessFilter")}
+          items={[undefined, ...ACCESS].map((a) => ({
+            key: a ?? "all",
+            href: href(a),
+            label: t(`accessFilters.${a ?? "all"}`),
+            current: access === a,
+          }))}
+        />
+      </Toolbar>
 
       {rows.length === 0 ? (
         <EmptyState
@@ -89,54 +82,65 @@ export default async function OwnersPage({ searchParams }: PageProps<"/admin/own
           body={query ? t("noResultsBody") : access ? t("noResultsFilterBody") : t("emptyBody")}
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <DataList
+          label={t("title")}
+          columns="minmax(0,1.7fr) minmax(0,1fr) 10rem 7.5rem"
+          head={[{ label: t("name") }, { label: t("aircraft") }, { label: t("logins") }, { label: "" }]}
+        >
           {rows.map((o) => (
-            <li
-              key={o.id}
-              className="group bg-surface border-border hover:border-text/30 relative flex h-full items-start gap-4 rounded-lg border p-5 transition-colors"
-            >
-              <Avatar name={o.legalName} image={o.image} className="size-12 text-sm" />
-              <div className="min-w-0 flex-1">
-                {/* The whole card opens the owner; the invite button sits above the link. */}
-                <Link
-                  href={`/admin/owners/${o.id}`}
-                  className="block truncate font-medium group-hover:underline after:absolute after:inset-0"
-                >
-                  {o.legalName}
-                </Link>
-                <p className="text-muted truncate text-sm">{o.email ?? t(`types.${o.type}`)}</p>
-                <p className="mt-3 flex flex-wrap gap-1.5">
-                  {o.aircraft.length ? (
-                    o.aircraft.map((r) => (
-                      <span key={r} className="bg-surface-muted rounded-full px-2.5 py-0.5 text-xs font-medium">
-                        {r}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-muted text-xs">{t("noAircraft")}</span>
-                  )}
-                </p>
+            <DataRow key={o.id} className="md:min-h-[60px]">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Avatar name={o.legalName} image={o.image} className="size-9 text-xs" />
+                <div className="min-w-0">
+                  {/* The whole row opens the owner; the invite button sits above the link. */}
+                  <Link
+                    href={`/admin/owners/${o.id}`}
+                    className="block truncate font-medium after:absolute after:inset-0"
+                  >
+                    {o.legalName}
+                  </Link>
+                  <p className="text-muted truncate text-[13px]">{o.email ?? t(`types.${o.type}`)}</p>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-2">
-                <span className="text-muted text-xs whitespace-nowrap">
+              <div className="order-last flex basis-full flex-wrap gap-1 pl-12 md:order-none md:basis-auto md:pl-0">
+                {o.aircraft.length ? (
+                  o.aircraft.map((r) => (
+                    <Badge key={r} className="tabular">
+                      {r}
+                    </Badge>
+                  ))
+                ) : (
+                  <span className="text-faint text-[13px]">{t("noAircraft")}</span>
+                )}
+              </div>
+              <div className="hidden md:block">
+                <Badge tone={o.members > 0 ? "success" : o.invited ? "accent" : "neutral"}>
                   {o.members > 0
                     ? t("accounts", { count: o.members })
                     : o.invited
                       ? t("invitationPending")
                       : t("notInvited")}
-                </span>
+                </Badge>
+              </div>
+              <div className="relative z-10 flex shrink-0 justify-end">
                 {canInvite && o.members === 0 && !o.invited ? (
-                  <Button asChild size="sm" variant="secondary" className="relative z-10">
+                  <Button asChild size="sm" variant="secondary">
                     <Link href={`/admin/invitations?owner=${o.id}`}>
                       <MailPlus aria-hidden />
                       {t("invite")}
                     </Link>
                   </Button>
-                ) : null}
+                ) : (
+                  <span className="md:hidden">
+                    <Badge tone={o.members > 0 ? "success" : o.invited ? "accent" : "neutral"}>
+                      {o.members > 0 ? t("accounts", { count: o.members }) : t("invitationPending")}
+                    </Badge>
+                  </span>
+                )}
               </div>
-            </li>
+            </DataRow>
           ))}
-        </ul>
+        </DataList>
       )}
     </>
   );
