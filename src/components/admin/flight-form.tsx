@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
 import { idle, submitted, type FormState } from "@/lib/forms";
+import { FieldRow, FormActions, FormSection } from "./page-parts";
 
 export type AircraftOption = { id: string; label: string };
 export type FlightShareOption = { id: string; aircraftId: string; label: string };
@@ -62,7 +63,7 @@ export function FlightForm({
   return (
     <form
       action={formAction}
-      className="flex max-w-2xl flex-col gap-5"
+      className="flex flex-col gap-5 sm:gap-6"
       noValidate
       onChange={(e) => {
         const target = e.target as unknown as HTMLInputElement;
@@ -73,83 +74,93 @@ export function FlightForm({
     >
       <FormAlert state={state} />
       {requestId ? <input type="hidden" name="requestId" value={requestId} /> : null}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <SelectField
-          id="aircraftId"
-          name="aircraftId"
-          label={t("aircraft")}
-          defaultValue={aircraftId}
-          onChange={(e) => setAircraftId(e.target.value)}
-          error={err("aircraftId")}
-        >
-          <option value="" disabled>
-            {t("chooseAircraft")}
-          </option>
-          {aircraft.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.label}
+      <FormSection title={t("formSections.aircraft")} description={t("formSections.aircraftBody")}>
+        <FieldRow>
+          <SelectField
+            id="aircraftId"
+            name="aircraftId"
+            label={t("aircraft")}
+            defaultValue={aircraftId}
+            onChange={(e) => setAircraftId(e.target.value)}
+            error={err("aircraftId")}
+          >
+            <option value="" disabled>
+              {t("chooseAircraft")}
             </option>
-          ))}
-        </SelectField>
-        {/* Keyed on the aircraft so switching planes resets the owner choice. */}
-        <SelectField
-          key={aircraftId}
-          id="shareId"
-          name="shareId"
-          label={t("share")}
-          defaultValue={submitted(state, "shareId", shareDefault)}
-          error={err("shareId")}
-          disabled={!aircraftId}
-          required
-        >
-          <option value="" disabled>
-            {t("chooseShare")}
-          </option>
-          <option value="none">{t("noShare")}</option>
-          {planeShares.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
+            {aircraft.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label}
+              </option>
+            ))}
+          </SelectField>
+          {/* Keyed on the aircraft so switching planes resets the owner choice. */}
+          <SelectField
+            key={aircraftId}
+            id="shareId"
+            name="shareId"
+            label={t("share")}
+            defaultValue={submitted(state, "shareId", shareDefault)}
+            error={err("shareId")}
+            disabled={!aircraftId}
+            required
+          >
+            <option value="" disabled>
+              {t("chooseShare")}
             </option>
-          ))}
-        </SelectField>
-        <div data-field="fromAirport">
-          <AirportField
-            name="fromAirport"
-            label={t("from")}
-            defaultValue={submitted(state, "fromAirport", defaults?.fromAirport)}
-            error={err("fromAirport")}
+            <option value="none">{t("noShare")}</option>
+            {planeShares.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </SelectField>
+        </FieldRow>
+      </FormSection>
+      <FormSection title={t("formSections.route")}>
+        <FieldRow>
+          <div data-field="fromAirport">
+            <AirportField
+              name="fromAirport"
+              label={t("from")}
+              defaultValue={submitted(state, "fromAirport", defaults?.fromAirport)}
+              error={err("fromAirport")}
+              required
+            />
+          </div>
+          <div data-field="toAirport">
+            <AirportField
+              name="toAirport"
+              label={t("to")}
+              defaultValue={submitted(state, "toAirport", defaults?.toAirport)}
+              error={err("toAirport")}
+              required
+            />
+          </div>
+        </FieldRow>
+      </FormSection>
+      <FormSection title={t("formSections.schedule")}>
+        <FieldRow>
+          <Field
+            id="departsAt"
+            name="departsAt"
+            type="datetime-local"
+            label={t("departsAt")}
+            hint={t("localTimeHint")}
+            defaultValue={submitted(state, "departsAt", defaults?.departsAt)}
+            error={err("departsAt")}
             required
           />
-        </div>
-        <div data-field="toAirport">
-          <AirportField
-            name="toAirport"
-            label={t("to")}
-            defaultValue={submitted(state, "toAirport", defaults?.toAirport)}
-            error={err("toAirport")}
-            required
+          <Field
+            id="arrivesAt"
+            name="arrivesAt"
+            type="datetime-local"
+            label={t("arrivesAt")}
+            defaultValue={submitted(state, "arrivesAt", defaults?.arrivesAt)}
+            error={err("arrivesAt")}
           />
-        </div>
-        <Field
-          id="departsAt"
-          name="departsAt"
-          type="datetime-local"
-          label={t("departsAt")}
-          hint={t("localTimeHint")}
-          defaultValue={submitted(state, "departsAt", defaults?.departsAt)}
-          error={err("departsAt")}
-          required
-        />
-        <Field
-          id="arrivesAt"
-          name="arrivesAt"
-          type="datetime-local"
-          label={t("arrivesAt")}
-          defaultValue={submitted(state, "arrivesAt", defaults?.arrivesAt)}
-          error={err("arrivesAt")}
-        />
-      </div>
-      <div className="flex flex-wrap gap-2">
+        </FieldRow>
+      </FormSection>
+      <FormActions>
         <Button type="submit" disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
@@ -162,7 +173,7 @@ export function FlightForm({
         <Button asChild variant="ghost">
           <Link href="/admin/flights">{t("cancel")}</Link>
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

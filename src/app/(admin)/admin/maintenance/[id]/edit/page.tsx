@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { MaintenanceForm } from "@/components/admin/maintenance-form";
+import { BackLink, FormPage } from "@/components/admin/page-parts";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -25,7 +26,10 @@ export default async function EditMaintenancePage({ params }: PageProps<"/admin/
   );
   if (job.status === "done" || job.status === "cancelled") redirect("/admin/maintenance");
   return (
-    <>
+    <FormPage>
+      <div className="mb-3">
+        <BackLink href={"/admin/maintenance"}>{t("title")}</BackLink>
+      </div>
       <PageHeader title={t("editTitle")} description={`${job.registration} · ${job.title}`} />
       <MaintenanceForm
         action={updateMaintenanceAction.bind(null, id)}
@@ -40,6 +44,6 @@ export default async function EditMaintenancePage({ params }: PageProps<"/admin/
           notes: job.notes ?? "",
         }}
       />
-    </>
+    </FormPage>
   );
 }

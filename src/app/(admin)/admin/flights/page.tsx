@@ -1,9 +1,10 @@
-import { PlaneTakeoff, Plus } from "lucide-react";
+import { ChevronRight, Clock, PlaneTakeoff, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AircraftFilter, ScrollIntoView } from "@/components/admin/flight-filters";
 import { FlightRowActions } from "@/components/admin/flight-row-actions";
+import { FilterPills, Toolbar } from "@/components/admin/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -125,41 +126,49 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
         }
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <nav aria-label={t("view")} className="bg-surface-muted inline-flex rounded-md p-1">
-          {(["upcoming", "past"] as const).map((v) => (
-            <Link
-              key={v}
-              href={tab(v) as never}
-              aria-current={view === v ? "page" : undefined}
-              className="aria-[current=page]:bg-surface rounded px-3 py-1.5 text-sm font-medium aria-[current=page]:shadow-sm"
-            >
-              {t(`views.${v}`)}
-            </Link>
-          ))}
-        </nav>
+      <Toolbar>
+        <FilterPills
+          label={t("view")}
+          items={(["upcoming", "past"] as const).map((v) => ({
+            key: v,
+            href: tab(v),
+            label: t(`views.${v}`),
+            current: view === v,
+          }))}
+        />
         <AircraftFilter
           value={aircraftId}
           label={t("aircraft")}
           allLabel={t("allAircraft")}
           fleet={fleet.map(({ id, registration }) => ({ id, registration }))}
         />
-      </div>
+      </Toolbar>
 
       {toClose.length && canWrite ? (
-        <section id="to-close" aria-labelledby="to-close-title" className="mb-10 scroll-mt-28">
-          <h2 id="to-close-title" className="text-2xl font-light tracking-tight">
-            {t("toCloseTitle")}
-          </h2>
-          <p className="text-muted mt-1 mb-4 text-sm">{t("toCloseBody")}</p>
-          <ul className="border-warning/40 bg-surface divide-border divide-y rounded-lg border">
+        <section
+          id="to-close"
+          aria-labelledby="to-close-title"
+          className="bg-surface border-border shadow-card mb-6 scroll-mt-28 overflow-hidden rounded-xl border sm:mb-8"
+        >
+          <div className="bg-warning/8 border-border flex items-start gap-3 border-b px-4 py-3.5 sm:px-5">
+            <span className="bg-warning/15 text-warning mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full">
+              <Clock className="size-3.5" strokeWidth={2} aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <h2 id="to-close-title" className="text-[15px] leading-6 font-medium">
+                {t("toCloseTitle")} <span className="text-muted tabular font-normal">· {toClose.length}</span>
+              </h2>
+              <p className="text-muted text-[13px]">{t("toCloseBody")}</p>
+            </div>
+          </div>
+          <ul className="divide-border divide-y">
             {toClose.map((f) => (
-              <li key={f.id} className="flex flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:gap-6">
+              <li key={f.id} className="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:gap-6">
                 <div className="min-w-0 flex-1">
                   <Link href={`/admin/flights/${f.id}`} className="font-medium hover:underline">
-                    {f.fromAirport} → {f.toAirport}
+                    {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
                   </Link>
-                  <p className="text-muted text-sm first-letter:uppercase">
+                  <p className="text-muted truncate text-[13px] first-letter:uppercase">
                     {format.dateTime(f.departsAt, { weekday: "short", day: "numeric", month: "short" })} ·{" "}
                     {time(f.departsAt)} · {f.registration} · {f.ownerName ?? t("noShare")}
                   </p>
@@ -187,13 +196,17 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
           body={view === "upcoming" ? t("emptyUpcomingBody") : t("emptyPastBody")}
         />
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="bg-surface border-border shadow-card overflow-hidden rounded-xl border">
+          <FlightHead labels={[t("columns.time"), t("columns.route"), t("columns.aircraft"), t("columns.billedTo")]} />
           {[...groups].map(([key, flights]) => (
             <section key={key} aria-labelledby={`day-${key}`}>
-              <h2 id={`day-${key}`} className="eyebrow mb-3 first-letter:uppercase">
+              <h2
+                id={`day-${key}`}
+                className="bg-surface-sunken border-border text-muted border-b px-4 py-2 text-[13px] font-medium first-letter:uppercase sm:px-5 [section:not(:first-of-type)>&]:border-t"
+              >
                 {dayLabel(key)}
               </h2>
-              <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
+              <ul className="divide-border divide-y">
                 {flights.map((f) => (
                   <FlightRow
                     key={f.id}
@@ -216,11 +229,12 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
       )}
 
       {cancelled.length > 0 ? (
-        <details className="mt-8">
-          <summary className="text-muted cursor-pointer text-sm font-semibold">
+        <details className="group mt-6">
+          <summary className="text-muted hover:text-text inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
             {t("cancelledCount", { count: cancelled.length })}
           </summary>
-          <ul className="border-border bg-surface divide-border mt-3 divide-y rounded-lg border opacity-80">
+          <ul className="bg-surface border-border shadow-card divide-border mt-3 divide-y overflow-hidden rounded-xl border">
             {cancelled.map((f) => (
               <FlightRow
                 key={f.id}
@@ -234,6 +248,7 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
                 statusLabel={t("statuses.cancelled")}
                 synced={null}
                 planned={null}
+                wideTime
               />
             ))}
           </ul>
@@ -241,11 +256,39 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
       ) : null}
 
       {hasMore ? (
-        <Button asChild variant="secondary" size="sm" className="mt-6">
-          <Link href={href({ view: "past", before: page.at(-1)!.departsAt.toISOString() }) as never}>{t("older")}</Link>
-        </Button>
+        <div className="mt-6 flex justify-center">
+          <Button asChild variant="outline" size="sm">
+            <Link href={href({ view: "past", before: page.at(-1)!.departsAt.toISOString() }) as never}>
+              {t("older")}
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </>
+  );
+}
+
+/* Column widths shared by the header and the rows (from 1024 px; below, rows stack). */
+const COL = {
+  time: "lg:w-20",
+  aircraft: "lg:w-24",
+  owner: "lg:w-48",
+  actions: "lg:w-44",
+};
+
+function FlightHead({ labels }: { labels: string[] }) {
+  const [time, route, aircraft, owner] = labels;
+  return (
+    <div
+      aria-hidden
+      className="bg-sidebar border-border text-muted hidden h-10 items-center gap-4 border-b px-5 text-[12.5px] font-medium lg:flex"
+    >
+      <span className={cn("shrink-0", COL.time)}>{time}</span>
+      <span className="min-w-0 flex-1">{route}</span>
+      <span className={cn("shrink-0", COL.aircraft)}>{aircraft}</span>
+      <span className={cn("shrink-0", COL.owner)}>{owner}</span>
+      <span className={cn("shrink-0", COL.actions)} />
+    </div>
   );
 }
 
@@ -263,6 +306,7 @@ function FlightRow({
   statusLabel,
   synced,
   planned,
+  wideTime = false,
 }: {
   f: Row;
   status: FlightDisplayStatus;
@@ -274,39 +318,51 @@ function FlightRow({
   statusLabel: string;
   synced: string | null;
   planned: number | null;
+  wideTime?: boolean;
 }) {
   const departed = status === "in_flight" || status === "to_close";
   return (
     <li
       id={`flight-${f.id}`}
       className={cn(
-        "hover:bg-surface-muted/60 relative flex scroll-mt-28 flex-col gap-2 px-5 py-4 transition-colors md:flex-row md:items-center md:gap-5",
+        "hover:bg-surface-sunken relative flex scroll-mt-28 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors sm:px-5 lg:min-h-[52px] lg:flex-nowrap lg:py-2",
         highlight && "animate-highlight",
       )}
     >
       {highlight ? <ScrollIntoView /> : null}
-      <span className="tabular shrink-0 text-xl font-light md:w-20">{time}</span>
-      <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-2">
-          <Link
-            href={`/admin/flights/${f.id}`}
-            className={cn(
-              "font-medium after:absolute after:inset-0",
-              f.status === "cancelled" && "text-muted line-through",
-            )}
-          >
-            {f.fromAirport} → {f.toAirport}
-          </Link>
-          <Badge tone={FLIGHT_STATUS_TONE[status]}>{statusLabel}</Badge>
-          {synced ? <Badge>{synced}</Badge> : null}
-        </p>
-        <p className="text-muted truncate text-sm">
-          {f.registration} · {owner}
-          {flown ? ` · ${flown}` : ""}
-        </p>
+      <span
+        className={cn(
+          "tabular shrink-0 text-[15px] whitespace-nowrap",
+          wideTime ? "lg:w-36" : COL.time,
+          f.status === "cancelled" && "text-muted",
+        )}
+      >
+        {time}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+        <Link
+          href={`/admin/flights/${f.id}`}
+          className={cn(
+            "font-medium whitespace-nowrap after:absolute after:inset-0",
+            f.status === "cancelled" && "text-muted line-through",
+          )}
+        >
+          {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
+        </Link>
+        <Badge tone={FLIGHT_STATUS_TONE[status]}>{statusLabel}</Badge>
+        {synced ? <Badge>{synced}</Badge> : null}
       </div>
-      {canWrite ? (
-        <div className="relative z-10">
+      <p className="text-muted order-last basis-full truncate text-[13px] lg:hidden">
+        {f.registration} · {owner}
+        {flown ? ` · ${flown}` : ""}
+      </p>
+      <span className={cn("hidden shrink-0 text-sm lg:block", COL.aircraft)}>{f.registration}</span>
+      <span className={cn("hidden min-w-0 shrink-0 lg:block", COL.owner)}>
+        <span className="block truncate text-sm">{owner}</span>
+        {flown ? <span className="text-muted block truncate text-xs">{flown}</span> : null}
+      </span>
+      <div className={cn("relative z-10 flex shrink-0 justify-end lg:min-w-44", canWrite ? "" : "lg:w-44")}>
+        {canWrite ? (
           <FlightRowActions
             id={f.id}
             status={f.status}
@@ -316,8 +372,8 @@ function FlightRow({
             plannedMinutes={planned}
             ownerName={f.ownerName}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </li>
   );
 }

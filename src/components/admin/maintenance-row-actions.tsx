@@ -48,15 +48,22 @@ export function MaintenanceRowActions({
           <p className="text-muted text-xs">{t("awaitingOther")}</p>
         ) : (
           <form action={nextAction}>
-            <Button type="submit" size="sm" variant={next === "done" ? "primary" : "secondary"} disabled={pending}>
+            <Button
+              type="submit"
+              size="sm"
+              variant={next === "done" ? "primary" : "secondary"}
+              className="h-7 px-3 text-xs"
+              disabled={pending}
+            >
               {t(`next.${next}`)}
             </Button>
           </form>
         )}
         <Button
           type="button"
-          size="sm"
+          size="icon"
           variant="ghost"
+          className="text-muted hover:text-text size-7"
           aria-expanded={more}
           aria-label={t("moreActions")}
           onClick={() => setMore((m) => !m)}
@@ -65,7 +72,7 @@ export function MaintenanceRowActions({
         </Button>
       </div>
       {more ? (
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="border-border -mx-1 flex flex-col items-start gap-0.5 border-t pt-2 [&_button]:h-7 [&_button]:text-xs [&>a]:h-7 [&>a]:text-xs">
           {status === "review" ? (
             <form action={backAction}>
               <Button type="submit" size="sm" variant="ghost">

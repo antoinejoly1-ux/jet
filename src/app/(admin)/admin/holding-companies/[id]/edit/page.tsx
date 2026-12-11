@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { HoldingCompanyForm } from "@/components/admin/holding-company-form";
+import { BackLink, FormPage } from "@/components/admin/page-parts";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -23,13 +24,16 @@ export default async function EditHoldingCompanyPage({ params }: PageProps<"/adm
     e instanceof NotFoundError ? notFound() : Promise.reject(e),
   );
   return (
-    <>
+    <FormPage>
+      <div className="mb-3">
+        <BackLink href={`/admin/holding-companies/${id}`}>{company.legalName}</BackLink>
+      </div>
       <PageHeader title={t("editTitle")} description={company.legalName} />
       <HoldingCompanyForm
         action={updateHoldingCompanyAction.bind(null, id)}
         defaults={company}
         cancelHref={`/admin/holding-companies/${id}`}
       />
-    </>
+    </FormPage>
   );
 }

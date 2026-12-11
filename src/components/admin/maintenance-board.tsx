@@ -283,7 +283,7 @@ export function MaintenanceBoard({
   return (
     <>
       <div ref={scroller} className="-mx-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">
-        <div className={cn("grid min-w-[1040px] grid-cols-4 gap-4 lg:min-w-0", drag && "select-none")}>
+        <div className={cn("grid min-w-[1040px] grid-cols-4 gap-3 lg:min-w-0", drag && "select-none")}>
           {BOARD_COLUMNS.map((c) => {
             const rows = board.filter((r) => r.status === c).slice(0, c === "done" ? 30 : 100);
             const allowed =
@@ -295,20 +295,22 @@ export function MaintenanceBoard({
                 data-column={c}
                 aria-labelledby={`col-${c}`}
                 className={cn(
-                  "bg-surface-muted/50 flex min-h-48 flex-col gap-3 rounded-[22px] p-3 transition-[opacity,box-shadow,background-color] duration-150",
+                  "bg-surface-sunken border-border/60 flex min-h-48 flex-col gap-2 rounded-xl border p-2 transition-[opacity,box-shadow,background-color] duration-150",
                   drag && !allowed && "opacity-40",
-                  target && "bg-accent/10 ring-accent ring-2",
+                  target && "bg-accent-soft ring-accent/60 ring-2",
                 )}
               >
-                <h2 id={`col-${c}`} className="flex items-center gap-2 px-2 pt-1 text-sm font-medium">
+                <h2 id={`col-${c}`} className="flex h-9 items-center gap-2 px-2 text-[13px] font-medium">
                   <span className={cn("size-2 rounded-full", DOT[c])} aria-hidden />
                   {column(c)}
-                  <span className="text-muted tabular ml-auto text-xs">{rows.length}</span>
+                  <span className="text-muted tabular text-[13px] font-normal">{rows.length}</span>
                 </h2>
                 {rows.length === 0 ? (
-                  <p className="text-muted px-2 py-6 text-center text-xs">{t("columnEmpty")}</p>
+                  <p className="border-border text-faint mx-0.5 rounded-lg border border-dashed px-2 py-6 text-center text-xs">
+                    {t("columnEmpty")}
+                  </p>
                 ) : (
-                  <ul className="flex flex-col gap-3">
+                  <ul className="flex flex-col gap-2">
                     {rows.map((r) => {
                       const draggable = canWrite && r.status !== "done";
                       return (
@@ -318,7 +320,7 @@ export function MaintenanceBoard({
                           onPointerDown={draggable ? (e) => begin(e, r) : undefined}
                           onDragStart={draggable ? (e) => e.preventDefault() : undefined}
                           className={cn(
-                            "bg-surface border-border rounded-[16px] border p-4 shadow-sm transition-opacity",
+                            "bg-surface border-border shadow-card hover:border-faint rounded-lg border p-3 transition-[opacity,border-color]",
                             draggable && "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing",
                             drag?.id === r.id && "opacity-40",
                           )}
@@ -343,7 +345,7 @@ export function MaintenanceBoard({
               className="pointer-events-none fixed z-[70] cursor-grabbing"
               style={{ left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width }}
             >
-              <div className="bg-surface border-border shadow-float scale-[1.03] rotate-1 rounded-[16px] border p-4">
+              <div className="bg-surface border-border shadow-float scale-[1.02] rotate-1 rounded-lg border p-3">
                 {dragged.card}
               </div>
             </div>,
@@ -357,9 +359,9 @@ export function MaintenanceBoard({
         <div
           key={notice.key}
           role="alert"
-          className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-[22px] border py-2 pr-2 pl-4 text-sm lg:bottom-8"
+          className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-xl border py-2 pr-2 pl-4 text-sm lg:bottom-8"
         >
-          <AlertCircle className="text-danger size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+          <AlertCircle className="text-danger size-5 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className="flex-1">{notice.text}</span>
           <button
             type="button"

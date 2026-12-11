@@ -447,7 +447,17 @@
       "flightReports": "To review ({count})",
       "toInvoice": "To invoice ({count})",
       "overdueInvoices": "Overdue invoices ({count})"
-    }
+    },
+    "actions": {
+      "label": "Quick actions",
+      "newMaintenance": "Schedule maintenance",
+      "inviteOwner": "Invite an owner",
+      "newOwner": "New owner"
+    },
+    "allFlights": "All flights",
+    "todayCount": "{count, plural, =0 {No flights} one {# flight} other {# flights}}",
+    "arrives": "Arrives {time}",
+    "atAGlance": "The fleet in numbers"
   },
   "owners": {
     "title": "Owners",
@@ -520,7 +530,14 @@
       "active": "With an account"
     },
     "noResultsFilterBody": "No owners match this filter.",
-    "noLoginsYet": "Nobody has portal access yet."
+    "noLoginsYet": "Nobody has portal access yet.",
+    "formSections": {
+      "identity": "Identity",
+      "contact": "Contact details",
+      "contactBody": "For invoices, notices and the language we write in.",
+      "team": "For the team",
+      "teamBody": "Only the Univair team sees this."
+    }
   },
   "invitations": {
     "title": "Invitations",
@@ -788,7 +805,30 @@
     "noHoldingCompany": "No company",
     "ownedBy": "Owned by",
     "assignedWarning": "Shares assigned: {percent} (not 100%)",
-    "owners": "Owners"
+    "owners": "Owners",
+    "columns": {
+      "aircraft": "Aircraft",
+      "company": "Company",
+      "owners": "Owners",
+      "status": "Status"
+    },
+    "stats": {
+      "fleet": "Fleet",
+      "fleetCaption": "{count, plural, one {# aircraft managed} other {# aircraft managed}}",
+      "available": "Available",
+      "flying": "In flight",
+      "maintenance": "In maintenance",
+      "toComplete": "{count, plural, =0 {All shares at 100%} one {# aircraft to complete} other {# aircraft to complete}}"
+    },
+    "listLabel": "The fleet",
+    "formSections": {
+      "identity": "Identification",
+      "identityBody": "How the aircraft is registered and named across the portal.",
+      "operations": "Operations",
+      "operationsBody": "Its base, its status and its transponder for live tracking.",
+      "ownership": "Ownership",
+      "ownershipBody": "The company that owns the aircraft and invoices its owners."
+    }
   },
   "team": {
     "settingsTitle": "Settings",
@@ -1246,7 +1286,19 @@
     "chooseShare": "Choose who pays for the hours",
     "close": "Close",
     "older": "Older",
-    "cancelledCount": "{count, plural, one {# cancelled flight} other {# cancelled flights}}"
+    "cancelledCount": "{count, plural, one {# cancelled flight} other {# cancelled flights}}",
+    "formSections": {
+      "aircraft": "Aircraft and billing",
+      "aircraftBody": "The flight’s hours come off the chosen share.",
+      "route": "Route",
+      "schedule": "Schedule"
+    },
+    "columns": {
+      "time": "Time",
+      "route": "Route",
+      "aircraft": "Aircraft",
+      "billedTo": "Billed to"
+    }
   },
   "maintenance": {
     "title": "Maintenance",
@@ -1324,7 +1376,13 @@
     "doneOn": "Completed {date}",
     "startedOn": "Started {date}",
     "seeHistory": "See in the aircraft's history",
-    "awaitingOther": "Waiting for someone else to approve."
+    "awaitingOther": "Waiting for someone else to approve.",
+    "formSections": {
+      "work": "The work",
+      "when": "When",
+      "whenBody": "A window blocks the aircraft’s availability; a due date alone does not.",
+      "notes": "For the team"
+    }
   },
   "availability": {
     "title": "Calendar",
@@ -1750,7 +1808,13 @@
     "archiveTitle": "Archive the company",
     "archiveBody": "Only possible when no aircraft is attached to it.",
     "archive": "Archive",
-    "archiveConfirm": "Archive this company?"
+    "archiveConfirm": "Archive this company?",
+    "formSections": {
+      "identity": "The company",
+      "contact": "Contact details",
+      "team": "For the team",
+      "teamBody": "Only the Univair team sees this."
+    }
   },
   "brand": {
     "footer": "Univair · Saint-Hubert, Québec",
@@ -2539,7 +2603,16 @@
     },
     "noJobs": "No maintenance planned or under way.",
     "allMaintenance": "All maintenance",
-    "back": "Aircraft"
+    "back": "Aircraft",
+    "stats": {
+      "owners": "Owners",
+      "rate": "Hourly rate",
+      "noRate": "No rate",
+      "upcoming": "Upcoming flights",
+      "upcomingCaption": "Next 60 days",
+      "jobs": "Open maintenance",
+      "jobsCaption": "Planned or in progress"
+    }
   },
   "teamInvite": {
     "title": "Invite to the team",

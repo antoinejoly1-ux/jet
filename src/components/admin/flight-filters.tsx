@@ -25,7 +25,7 @@ export function AircraftFilter({
       name="aircraft"
       defaultValue={value}
       aria-label={label}
-      className="w-44"
+      className="h-9 w-auto min-w-40 rounded-full pl-4 text-sm"
       onChange={(e) => {
         const next = new URLSearchParams(params.toString());
         if (e.target.value) next.set("aircraft", e.target.value);

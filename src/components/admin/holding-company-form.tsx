@@ -8,6 +8,7 @@ import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextareaField } from "@/components/ui/textarea";
 import { idle, submitted, type FormState } from "@/lib/forms";
+import { FieldRow, FormActions, FormSection } from "./page-parts";
 
 type Defaults = {
   legalName: string;
@@ -33,57 +34,63 @@ export function HoldingCompanyForm({
     state.status === "error" && state.fields?.[field] ? tf(`fields.${field}`) : undefined;
 
   return (
-    <form action={formAction} className="flex max-w-xl flex-col gap-5" noValidate>
+    <form action={formAction} className="flex flex-col gap-5 sm:gap-6" noValidate>
       <FormAlert state={state} />
-      <Field
-        id="legalName"
-        name="legalName"
-        label={t("legalName")}
-        defaultValue={submitted(state, "legalName", defaults?.legalName)}
-        error={err("legalName")}
-        required
-        autoFocus
-      />
-      <Field
-        id="registrationNumber"
-        name="registrationNumber"
-        label={t("registrationNumber")}
-        hint={t("registrationNumberHint")}
-        defaultValue={submitted(state, "registrationNumber", defaults?.registrationNumber)}
-        error={err("registrationNumber")}
-      />
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <FormSection title={t("formSections.identity")}>
         <Field
-          id="email"
-          name="email"
-          type="email"
-          label={t("email")}
-          defaultValue={submitted(state, "email", defaults?.email)}
-          error={err("email")}
+          id="legalName"
+          name="legalName"
+          label={t("legalName")}
+          defaultValue={submitted(state, "legalName", defaults?.legalName)}
+          error={err("legalName")}
+          required
+          autoFocus
         />
         <Field
-          id="phone"
-          name="phone"
-          type="tel"
-          label={t("phone")}
-          defaultValue={submitted(state, "phone", defaults?.phone)}
-          error={err("phone")}
+          id="registrationNumber"
+          name="registrationNumber"
+          label={t("registrationNumber")}
+          hint={t("registrationNumberHint")}
+          defaultValue={submitted(state, "registrationNumber", defaults?.registrationNumber)}
+          error={err("registrationNumber")}
         />
-      </div>
-      <TextareaField
-        id="notes"
-        name="notes"
-        label={t("notes")}
-        defaultValue={submitted(state, "notes", defaults?.notes)}
-      />
-      <div className="flex flex-wrap gap-2">
+      </FormSection>
+      <FormSection title={t("formSections.contact")}>
+        <FieldRow>
+          <Field
+            id="email"
+            name="email"
+            type="email"
+            label={t("email")}
+            defaultValue={submitted(state, "email", defaults?.email)}
+            error={err("email")}
+          />
+          <Field
+            id="phone"
+            name="phone"
+            type="tel"
+            label={t("phone")}
+            defaultValue={submitted(state, "phone", defaults?.phone)}
+            error={err("phone")}
+          />
+        </FieldRow>
+      </FormSection>
+      <FormSection title={t("formSections.team")} description={t("formSections.teamBody")}>
+        <TextareaField
+          id="notes"
+          name="notes"
+          label={t("notes")}
+          defaultValue={submitted(state, "notes", defaults?.notes)}
+        />
+      </FormSection>
+      <FormActions>
         <Button type="submit" disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
         <Button asChild variant="ghost">
           <Link href={cancelHref as never}>{t("cancel")}</Link>
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

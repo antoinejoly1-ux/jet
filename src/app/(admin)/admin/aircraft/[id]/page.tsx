@@ -1,12 +1,12 @@
-import { AlertTriangle, BarChart3, Building2, ChevronLeft, ChevronRight, MailPlus, Pencil, Wrench } from "lucide-react";
+import { AlertTriangle, BarChart3, Building2, ChevronRight, MailPlus, Pencil, Plus, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { SettingsNav } from "@/components/account/settings-nav";
 import { History } from "@/components/admin/history";
+import { DetailHeader } from "@/components/admin/page-parts";
 import { AddBlockForm, RemoveBlockButton } from "@/components/admin/block-forms";
 import { AddShareForm, EndShareForm } from "@/components/admin/share-forms";
 import { RateForm } from "@/components/billing/rate-form";
@@ -17,7 +17,9 @@ import { AvailabilityCalendar } from "@/components/operations/availability-calen
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
+import { Money } from "@/components/ui/money";
 import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { isMonth, monthRange } from "@/lib/availability-days";
@@ -37,6 +39,7 @@ import { hourlyTotal, listRates, perHour, RATE_PARTS } from "@/lib/services/rate
 import { getAircraftReserves } from "@/lib/services/reserves";
 import { FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import {
   addBlockAction,
   addShareAction,
@@ -63,19 +66,6 @@ const JOB_TONE = {
   done: "success",
   cancelled: "neutral",
 } as const;
-
-/** One section of the aircraft page: a title, a line of context, then its content. */
-function Section({ id, title, body, children }: { id: string; title: string; body?: string; children: ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
-      <h2 id={`${id}-title`} className="text-2xl font-light tracking-tight">
-        {title}
-      </h2>
-      {body ? <p className="text-muted mt-1.5 max-w-2xl text-sm leading-relaxed">{body}</p> : null}
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
 
 /**
  * Everything about one aircraft in one place: its owners (and inviting them),
@@ -148,169 +138,192 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
   const openJobs = jobs.open;
   const photoUrl = aircraftPhotoUrl(plane.id, plane.photoFileId);
 
-  const sections = [
-    { id: "owners", title: th("sections.owners") },
-    { id: "company", title: th("sections.company") },
-    ...(seesMoney ? [{ id: "rate", title: th("sections.rate") }] : []),
-    { id: "flights", title: th("sections.flights") },
-    { id: "maintenance", title: th("sections.maintenance") },
-    { id: "availability", title: th("sections.availability") },
-    { id: "history", title: th("sections.history") },
-  ];
+  const upcomingCount = flights.filter((f) => f.departsAt >= now && f.status === "scheduled").length;
+  // A small round-cornered thumbnail beside the name: no photo bands inside the app.
+  const thumb = (
+    <span className="bg-surface-muted border-border relative size-14 shrink-0 overflow-hidden rounded-xl border sm:size-16">
+      <Image
+        src={photoUrl ?? aircraftPhoto(plane.model)}
+        unoptimized={Boolean(photoUrl)}
+        alt=""
+        fill
+        priority
+        sizes="64px"
+        className="object-cover"
+      />
+    </span>
+  );
+  const rowLink = "hover:bg-surface-sunken -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors";
 
   return (
     <>
-      <Link
-        href="/admin/aircraft"
-        className="text-muted hover:text-text mb-2 -ml-1 inline-flex h-11 items-center gap-1 text-sm"
-      >
-        <ChevronLeft className="size-4" aria-hidden />
-        {th("back")}
-      </Link>
-      {/* The aircraft itself, large. */}
-      <div className="bg-surface-muted relative -mx-4 mb-8 h-80 overflow-hidden sm:mx-0 sm:h-72 sm:rounded-[28px] lg:h-80">
-        <Image
-          src={photoUrl ?? aircraftPhoto(plane.model)}
-          unoptimized={Boolean(photoUrl)}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1024px) 1200px, 100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 text-white sm:p-7">
-          <div>
-            <p className="text-xs font-medium tracking-[0.2em] text-white/80 uppercase">
-              {[plane.model, plane.homeBase].filter(Boolean).join(" · ")}
-            </p>
-            <h1 className="mt-1 text-4xl font-light tracking-tight sm:text-5xl">{plane.registration}</h1>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={STATUS_TONE[plane.status]} className="bg-surface/90 border-transparent">
-              {t(`statuses.${plane.status}`)}
-            </Badge>
-            {canWrite ? <AircraftPhotoPicker save={setAircraftPhotoAction.bind(null, plane.id)} /> : null}
-            {canWrite ? (
-              <Button asChild size="sm" variant="glass">
+      <DetailHeader
+        back={{ href: "/admin/aircraft", label: th("back") }}
+        media={thumb}
+        title={plane.registration}
+        badges={<Badge tone={STATUS_TONE[plane.status]}>{t(`statuses.${plane.status}`)}</Badge>}
+        meta={[plane.model, plane.homeBase, company?.company.legalName].filter(Boolean).join(" · ")}
+        actions={
+          canWrite ? (
+            <>
+              <AircraftPhotoPicker
+                save={setAircraftPhotoAction.bind(null, plane.id)}
+                className="[&>label]:border-border [&>label]:bg-surface [&>label]:shadow-card [&>label]:hover:bg-surface-sunken [&>label]:h-9 [&>label]:border [&>label]:backdrop-blur-none"
+              />
+              <Button asChild size="md" variant="outline">
                 <Link href={`/admin/aircraft/${plane.id}/edit`}>
                   <Pencil aria-hidden />
                   {t("edit")}
                 </Link>
               </Button>
-            ) : null}
-          </div>
-        </div>
-      </div>
+            </>
+          ) : null
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-12">
-        <SettingsNav label={th("sectionsLabel")} sections={sections} />
+      <div className="flex flex-col gap-6 sm:gap-8">
+        <InstrumentStrip>
+          <Instrument
+            label={th("stats.owners")}
+            value={active.length}
+            caption={t("assigned", { percent: pct(assignedBp) })}
+            href={"#owners" as never}
+          />
+          {seesMoney ? (
+            <Instrument
+              label={th("stats.rate")}
+              value={current ? <Money cents={hourlyTotal(current)} locale={viewer.locale} round /> : th("stats.noRate")}
+              caption={current ? tr("perHour") : null}
+              href={"#rate" as never}
+            />
+          ) : null}
+          <Instrument
+            label={th("stats.upcoming")}
+            value={upcomingCount}
+            caption={th("stats.upcomingCaption")}
+            href={"#flights" as never}
+          />
+          <Instrument
+            label={th("stats.jobs")}
+            value={openJobs.length}
+            caption={th("stats.jobsCaption")}
+            href={"#maintenance" as never}
+          />
+        </InstrumentStrip>
 
-        <div className="flex min-w-0 flex-col gap-14">
-          <Section id="owners" title={th("sections.owners")} body={th("ownersBody")}>
-            {assignedBp !== 10_000 ? (
-              <p className="text-warning mb-4 flex items-center gap-1.5 text-sm font-medium">
-                <AlertTriangle className="size-4" aria-hidden />
-                {t("assignedWarning", { percent: pct(assignedBp) })}
-              </p>
-            ) : null}
-            {active.length === 0 ? (
-              <p className="text-muted text-sm">{t("noShares")}</p>
-            ) : (
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {active.map((s) => (
-                  <li key={s.id} className="border-border bg-surface flex flex-col gap-4 rounded-lg border p-5">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={s.ownerName} image={s.ownerImage} className="size-12 text-sm" />
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/admin/owners/${s.ownerId}`}
-                          className="block truncate font-medium hover:underline"
-                        >
-                          {s.ownerName}
-                        </Link>
-                        <p className="text-muted text-xs">
-                          {s.annualHoursMinutes
+        <Card id="owners" aria-labelledby="owners-title" className="scroll-mt-28">
+          <CardHeader id="owners-title" title={th("sections.owners")} description={th("ownersBody")} />
+          {assignedBp !== 10_000 ? (
+            <p className="bg-warning/10 text-warning mb-4 flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium">
+              <AlertTriangle className="size-4 shrink-0" aria-hidden />
+              {t("assignedWarning", { percent: pct(assignedBp) })}
+            </p>
+          ) : null}
+          {active.length === 0 ? (
+            <p className="text-muted text-sm">{t("noShares")}</p>
+          ) : (
+            <ul className="divide-border border-border divide-y border-y">
+              {active.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
+                  <div className="order-1 flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar name={s.ownerName} image={s.ownerImage} className="size-10 text-xs" />
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/admin/owners/${s.ownerId}`} className="block truncate font-medium hover:underline">
+                        {s.ownerName}
+                      </Link>
+                      <p className="text-muted truncate text-[13px]">
+                        {[
+                          s.annualHoursMinutes
                             ? t("perYear", { hours: formatHours(s.annualHoursMinutes, viewer.locale) })
-                            : t("since", { date: day(s.startsOn) })}
-                        </p>
-                      </div>
-                      <span className="tabular text-2xl font-light">{pct(s.percentageBp)}</span>
+                            : t("since", { date: day(s.startsOn) }),
+                          s.logins > 0 || !can(viewer, "owners:invite") ? th("logins", { count: s.logins }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {s.logins === 0 && can(viewer, "owners:invite") ? (
-                        <Button asChild size="sm" variant="secondary">
-                          <Link href={`/admin/invitations?owner=${s.ownerId}`}>
-                            <MailPlus aria-hidden />
-                            {th("invite")}
-                          </Link>
-                        </Button>
-                      ) : (
-                        <span className="text-muted text-xs">{th("logins", { count: s.logins })}</span>
-                      )}
-                      {seesMoney ? (
-                        <Button asChild size="sm" variant="ghost">
-                          <Link href={`/admin/budgets?share=${s.id}`}>
-                            <BarChart3 aria-hidden />
-                            {th("budget")}
-                          </Link>
-                        </Button>
-                      ) : null}
-                      {canWrite ? (
-                        <span className="ml-auto has-[form]:ml-0 has-[form]:basis-full">
-                          <EndShareForm action={endShareAction.bind(null, plane.id, s.id)} ownerName={s.ownerName} />
-                        </span>
-                      ) : null}
-                    </div>
+                  </div>
+                  <span className="tabular order-2 w-16 shrink-0 text-right text-xl font-normal tracking-[-0.01em] sm:order-3">
+                    {pct(s.percentageBp)}
+                  </span>
+                  <div className="order-3 -ml-2 flex basis-full flex-wrap items-center gap-1.5 pl-[52px] has-[form]:basis-full sm:order-2 sm:ml-0 sm:basis-auto sm:justify-end sm:pl-0">
+                    {s.logins === 0 && can(viewer, "owners:invite") ? (
+                      <Button asChild size="sm" variant="secondary">
+                        <Link href={`/admin/invitations?owner=${s.ownerId}`}>
+                          <MailPlus aria-hidden />
+                          {th("invite")}
+                        </Link>
+                      </Button>
+                    ) : null}
+                    {seesMoney ? (
+                      <Button asChild size="sm" variant="ghost">
+                        <Link href={`/admin/budgets?share=${s.id}`}>
+                          <BarChart3 aria-hidden />
+                          {th("budget")}
+                        </Link>
+                      </Button>
+                    ) : null}
+                    {canWrite ? (
+                      <span className="has-[form]:basis-full">
+                        <EndShareForm action={endShareAction.bind(null, plane.id, s.id)} ownerName={s.ownerName} />
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {past.length > 0 ? (
+            <details className="group mt-4">
+              <summary className="text-muted hover:text-text inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+                {t("pastOwners", { count: past.length })}
+              </summary>
+              <ul className="mt-2 flex flex-col gap-1 pl-5 text-[13px]">
+                {past.map((s) => (
+                  <li key={s.id} className="text-muted">
+                    {s.ownerName} · {pct(s.percentageBp)} · {day(s.startsOn)} – {day(s.endsOn!)}
                   </li>
                 ))}
               </ul>
-            )}
-            {past.length > 0 ? (
-              <details className="mt-4">
-                <summary className="text-muted cursor-pointer text-sm">
-                  {t("pastOwners", { count: past.length })}
-                </summary>
-                <ul className="mt-2 flex flex-col gap-1 text-sm">
-                  {past.map((s) => (
-                    <li key={s.id} className="text-muted">
-                      {s.ownerName} · {pct(s.percentageBp)} · {day(s.startsOn)} – {day(s.endsOn!)}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
-            {canWrite ? (
-              <details className="border-border bg-surface mt-4 rounded-lg border p-5">
-                <summary className="cursor-pointer text-sm font-medium">{t("addShareTitle")}</summary>
-                <div className="mt-4">
-                  <AddShareForm
-                    action={addShareAction.bind(null, plane.id)}
-                    owners={owners
-                      .filter((o) => !active.some((s) => s.ownerId === o.id))
-                      .map(({ id, legalName }) => ({ id, legalName }))}
-                    remainingPercent={(10_000 - assignedBp) / 100}
-                  />
-                </div>
-              </details>
-            ) : null}
-          </Section>
+            </details>
+          ) : null}
+          {canWrite ? (
+            <details className="group border-border mt-4 rounded-lg border">
+              <summary className="hover:bg-surface-sunken flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                <Plus className="text-muted size-4 transition-transform group-open:rotate-45" aria-hidden />
+                {t("addShareTitle")}
+              </summary>
+              <div className="border-border border-t p-4 sm:p-5">
+                <AddShareForm
+                  action={addShareAction.bind(null, plane.id)}
+                  owners={owners
+                    .filter((o) => !active.some((s) => s.ownerId === o.id))
+                    .map(({ id, legalName }) => ({ id, legalName }))}
+                  remainingPercent={(10_000 - assignedBp) / 100}
+                />
+              </div>
+            </details>
+          ) : null}
+        </Card>
 
-          <Section id="company" title={th("sections.company")} body={th("companyBody")}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <Card id="company" aria-labelledby="company-title" className="scroll-mt-28">
+            <CardHeader id="company-title" title={th("sections.company")} description={th("companyBody")} />
             {company ? (
-              <Card>
-                <div className="flex flex-wrap items-start gap-4">
-                  <span className="border-border text-muted flex size-12 items-center justify-center rounded-full border">
-                    <Building2 className="size-5" strokeWidth={1.5} aria-hidden />
+              <>
+                <div className="flex items-start gap-3">
+                  <span className="bg-surface-muted text-muted flex size-10 shrink-0 items-center justify-center rounded-full">
+                    <Building2 className="size-[18px]" strokeWidth={1.75} aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/admin/holding-companies/${company.company.id}`}
-                      className="text-lg font-medium hover:underline"
+                      className="font-medium hover:underline"
                     >
                       {company.company.legalName}
                     </Link>
-                    <p className="text-muted text-sm">
+                    <p className="text-muted text-[13px]">
                       {[
                         company.company.registrationNumber ? `NEQ ${company.company.registrationNumber}` : null,
                         company.company.gstNumber || company.company.qstNumber
@@ -322,7 +335,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                         .join(" · ")}
                     </p>
                     {company.aircraft.length > 1 ? (
-                      <p className="text-muted mt-1 text-xs">
+                      <p className="text-muted mt-1 text-[13px]">
                         {th("alsoOwns", {
                           list: company.aircraft
                             .filter((a) => a.id !== plane.id)
@@ -332,21 +345,21 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                       </p>
                     ) : null}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {seesMoney ? (
-                      <Button asChild size="sm" variant="secondary">
-                        <Link href={`/admin/holding-companies/${company.company.id}/results`}>{th("results")}</Link>
-                      </Button>
-                    ) : null}
-                    <Button asChild size="sm" variant="ghost">
-                      <Link href={`/admin/holding-companies/${company.company.id}#billing`}>
-                        {th("companyPage")}
-                        <ChevronRight aria-hidden />
-                      </Link>
-                    </Button>
-                  </div>
                 </div>
-              </Card>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {seesMoney ? (
+                    <Button asChild size="sm" variant="secondary">
+                      <Link href={`/admin/holding-companies/${company.company.id}/results`}>{th("results")}</Link>
+                    </Button>
+                  ) : null}
+                  <Button asChild size="sm" variant="ghost">
+                    <Link href={`/admin/holding-companies/${company.company.id}#billing`}>
+                      {th("companyPage")}
+                      <ChevronRight aria-hidden />
+                    </Link>
+                  </Button>
+                </div>
+              </>
             ) : (
               <p className="text-muted text-sm">
                 {t("noHoldingCompany")}
@@ -355,7 +368,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                     {" "}
                     <Link
                       href={`/admin/aircraft/${plane.id}/edit`}
-                      className="text-accent underline underline-offset-4"
+                      className="text-accent underline-offset-4 hover:underline"
                     >
                       {th("chooseCompany")}
                     </Link>
@@ -363,203 +376,212 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                 ) : null}
               </p>
             )}
-          </Section>
+          </Card>
 
-          {seesMoney ? (
-            <Section id="rate" title={th("sections.rate")} body={tr("body")}>
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                <Card>
-                  {current ? (
-                    <>
-                      <p className="flex flex-wrap items-baseline gap-x-3">
-                        <span className="tabular text-4xl font-light tracking-tight">{cad(hourlyTotal(current))}</span>
-                        <span className="text-muted text-sm">
-                          {tr("perHour")} · {tr("since", { date: day(current.effectiveFrom) })}
-                        </span>
-                      </p>
-                      <dl className="divide-border mt-5 divide-y text-sm">
-                        {RATE_PARTS.map((p) => (
-                          <div key={p} className="flex justify-between gap-4 py-2.5">
-                            <dt className="text-muted">{tr(`parts.${p}`)}</dt>
-                            <dd className="tabular font-medium">{cad(perHour(current, p))}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </>
-                  ) : (
-                    <p className="text-muted text-sm">{tr("none")}</p>
-                  )}
-                  {upcomingRates.length ? (
-                    <p className="text-muted mt-4 text-sm">
-                      {upcomingRates
-                        .map((r) => tr("upcoming", { date: day(r.effectiveFrom), total: cad(hourlyTotal(r)) }))
-                        .join(" · ")}
-                    </p>
-                  ) : null}
-                  {canSetRate ? (
-                    <details className="border-border mt-6 border-t pt-5">
-                      <summary className="cursor-pointer text-sm font-medium">{tr("setTitle")}</summary>
-                      <div className="mt-4">
-                        <RateForm
-                          action={setRateAction.bind(null, plane.id)}
-                          today={todayLocal}
-                          defaults={
-                            current ? Object.fromEntries(RATE_PARTS.map((p) => [p, dollars(perHour(current, p))])) : {}
-                          }
-                        />
-                      </div>
-                    </details>
-                  ) : null}
-                </Card>
-                {reserves ? (
-                  <Card id="reserves">
-                    <CardTitle className="mb-1">{tres("title")}</CardTitle>
-                    <p className="text-muted mb-5 text-sm">{tres("body")}</p>
-                    <ReserveBars components={reserves.components} locale={viewer.locale} />
-                    {reserves.history.length ? (
-                      <details className="mt-6">
-                        <summary className="text-muted cursor-pointer text-sm">{tres("movements")}</summary>
-                        <ul className="divide-border mt-2 divide-y text-sm">
-                          {reserves.history.map((h) => (
-                            <li key={h.id} className="flex justify-between gap-4 py-2">
-                              <span className="text-muted">
-                                {day(h.occurredOn)} · {tres(`components.${h.component}`)} · {h.note}
-                              </span>
-                              <span className="tabular">{cad(h.amountCents)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    ) : null}
-                    {canSetRate ? (
-                      <>
-                        <details className="border-border mt-6 border-t pt-5">
-                          <summary className="cursor-pointer text-sm font-medium">{tres("payTitle")}</summary>
-                          <div className="mt-4">
-                            <ReserveWorkForm action={payFromReserveAction.bind(null, plane.id)} today={todayLocal} />
-                          </div>
-                        </details>
-                        <details className="border-border mt-4 border-t pt-5">
-                          <summary className="cursor-pointer text-sm font-medium">{tres("targetTitle")}</summary>
-                          <div className="mt-4">
-                            <ReserveTargetForm action={setReserveTargetAction.bind(null, plane.id)} />
-                          </div>
-                        </details>
-                      </>
-                    ) : null}
-                  </Card>
-                ) : null}
-              </div>
-            </Section>
-          ) : null}
-
-          <Section id="flights" title={th("sections.flights")}>
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {[
-                { key: "upcoming", list: upcomingFlights },
-                { key: "recent", list: recentFlights },
-              ].map(({ key, list }) => (
-                <Card key={key}>
-                  <CardTitle className="mb-3">{th(`flights.${key}`)}</CardTitle>
-                  {list.length === 0 ? (
-                    <p className="text-muted text-sm">{th(`flights.${key}Empty`)}</p>
-                  ) : (
-                    <ul className="divide-border divide-y">
-                      {list.map((f) => (
-                        <li key={f.id}>
-                          <Link
-                            href={`/admin/flights/${f.id}`}
-                            className="hover:bg-surface-muted/60 -mx-2 flex items-center gap-3 rounded-[12px] px-2 py-2.5"
-                          >
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-medium">
-                                {f.fromAirport} → {f.toAirport}
-                              </span>
-                              <span className="text-muted block truncate text-xs first-letter:uppercase">
-                                {when(f.departsAt)} · {f.ownerName ?? tf("noShare")}
-                              </span>
-                            </span>
-                            <Badge tone={FLIGHT_STATUS_TONE[flightDisplayStatus(f, now)]}>
-                              {tf(`statuses.${flightDisplayStatus(f, now)}`)}
-                            </Badge>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Card>
-              ))}
-            </div>
-          </Section>
-
-          <Section id="maintenance" title={th("sections.maintenance")}>
-            <Card>
-              {openJobs.length === 0 ? (
-                <p className="text-muted text-sm">{th("noJobs")}</p>
-              ) : (
-                <ul className="divide-border divide-y">
-                  {openJobs.map((j) => (
-                    <li key={j.id} className="flex items-center gap-3 py-2.5">
-                      <Wrench className="text-muted size-4 shrink-0" strokeWidth={1.5} aria-hidden />
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{j.title}</span>
-                        <span className="text-muted block text-xs">
-                          {[
-                            j.startsAt ? when(j.startsAt) : null,
-                            j.dueOn ? tm("dueOnDate", { date: day(j.dueOn) }) : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                      <Badge tone={JOB_TONE[j.status]}>{tm(`statuses.${j.status}`)}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button asChild size="sm" variant="ghost">
+          <Card id="maintenance" aria-labelledby="maintenance-title" className="scroll-mt-28">
+            <CardHeader
+              id="maintenance-title"
+              title={th("sections.maintenance")}
+              actions={
+                <Button asChild size="sm" variant="ghost" className="text-muted hover:text-text -mr-2">
                   <Link href="/admin/maintenance">
                     {th("allMaintenance")}
                     <ChevronRight aria-hidden />
                   </Link>
                 </Button>
-              </div>
-            </Card>
-          </Section>
+              }
+            />
+            {openJobs.length === 0 ? (
+              <p className="text-muted text-sm">{th("noJobs")}</p>
+            ) : (
+              <ul className="divide-border -my-2.5 divide-y">
+                {openJobs.map((j) => (
+                  <li key={j.id} className="flex items-center gap-3 py-2.5">
+                    <span className="bg-surface-muted text-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+                      <Wrench className="size-4" strokeWidth={1.75} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{j.title}</span>
+                      <span className="text-muted block truncate text-[13px] first-letter:uppercase">
+                        {[
+                          j.startsAt ? when(j.startsAt) : null,
+                          j.dueOn ? tm("dueOnDate", { date: day(j.dueOn) }) : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <Badge tone={JOB_TONE[j.status]}>{tm(`statuses.${j.status}`)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
-          <Section id="availability" title={th("sections.availability")}>
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-              <Card>
-                <AvailabilityCalendar
-                  staff
-                  month={month}
-                  periods={periods}
-                  hrefFor={(m) => `/admin/aircraft/${plane.id}?month=${m}#availability`}
-                  periodAction={(p) =>
-                    canOperate && p.blockId ? (
-                      <RemoveBlockButton action={removeBlockAction.bind(null, plane.id, p.blockId)} />
-                    ) : null
-                  }
-                />
-              </Card>
-              {canOperate ? (
-                <Card>
-                  <CardTitle className="mb-1">{ta("blockTitle")}</CardTitle>
-                  <p className="text-muted mb-4 text-sm">{ta("blockBody")}</p>
-                  <AddBlockForm action={addBlockAction.bind(null, plane.id)} />
-                </Card>
+          {seesMoney ? (
+            <Card id="rate" aria-labelledby="rate-title" className="scroll-mt-28">
+              <CardHeader id="rate-title" title={th("sections.rate")} description={tr("body")} />
+              {current ? (
+                <>
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <Money
+                      cents={hourlyTotal(current)}
+                      locale={viewer.locale}
+                      className="text-[28px] leading-9 tracking-[-0.01em]"
+                    />
+                    <span className="text-muted text-[13px]">
+                      {tr("perHour")} · {tr("since", { date: day(current.effectiveFrom) })}
+                    </span>
+                  </p>
+                  <dl className="divide-border mt-4 divide-y text-sm">
+                    {RATE_PARTS.map((p) => (
+                      <div key={p} className="flex justify-between gap-4 py-2.5">
+                        <dt className="text-muted">{tr(`parts.${p}`)}</dt>
+                        <dd className="tabular">{cad(perHour(current, p))}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              ) : (
+                <p className="text-muted text-sm">{tr("none")}</p>
+              )}
+              {upcomingRates.length ? (
+                <p className="text-muted mt-4 text-[13px]">
+                  {upcomingRates
+                    .map((r) => tr("upcoming", { date: day(r.effectiveFrom), total: cad(hourlyTotal(r)) }))
+                    .join(" · ")}
+                </p>
               ) : null}
-            </div>
-          </Section>
-
-          <Section id="history" title={th("sections.history")}>
-            <Card>
-              <History entries={history} />
+              {canSetRate ? (
+                <Disclosure title={tr("setTitle")}>
+                  <RateForm
+                    action={setRateAction.bind(null, plane.id)}
+                    today={todayLocal}
+                    defaults={
+                      current ? Object.fromEntries(RATE_PARTS.map((p) => [p, dollars(perHour(current, p))])) : {}
+                    }
+                  />
+                </Disclosure>
+              ) : null}
             </Card>
-          </Section>
+          ) : null}
+
+          {seesMoney && reserves ? (
+            <Card id="reserves" aria-labelledby="reserves-title" className="scroll-mt-28">
+              <CardHeader id="reserves-title" title={tres("title")} description={tres("body")} />
+              <ReserveBars components={reserves.components} locale={viewer.locale} />
+              {reserves.history.length ? (
+                <Disclosure title={tres("movements")} quiet>
+                  <ul className="divide-border divide-y text-sm">
+                    {reserves.history.map((h) => (
+                      <li key={h.id} className="flex justify-between gap-4 py-2">
+                        <span className="text-muted min-w-0">
+                          {day(h.occurredOn)} · {tres(`components.${h.component}`)} · {h.note}
+                        </span>
+                        <span className="tabular shrink-0">{cad(h.amountCents)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Disclosure>
+              ) : null}
+              {canSetRate ? (
+                <>
+                  <Disclosure title={tres("payTitle")}>
+                    <ReserveWorkForm action={payFromReserveAction.bind(null, plane.id)} today={todayLocal} />
+                  </Disclosure>
+                  <Disclosure title={tres("targetTitle")}>
+                    <ReserveTargetForm action={setReserveTargetAction.bind(null, plane.id)} />
+                  </Disclosure>
+                </>
+              ) : null}
+            </Card>
+          ) : null}
+
+          {[
+            { key: "upcoming", list: upcomingFlights },
+            { key: "recent", list: recentFlights },
+          ].map(({ key, list }) => (
+            <Card
+              key={key}
+              id={key === "upcoming" ? "flights" : undefined}
+              aria-labelledby={`flights-${key}`}
+              className="scroll-mt-28"
+            >
+              <CardHeader id={`flights-${key}`} title={th(`flights.${key}`)} />
+              {list.length === 0 ? (
+                <p className="text-muted text-sm">{th(`flights.${key}Empty`)}</p>
+              ) : (
+                <ul className="-my-1">
+                  {list.map((f) => (
+                    <li key={f.id}>
+                      <Link href={`/admin/flights/${f.id}`} className={rowLink}>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium">
+                            {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
+                          </span>
+                          <span className="text-muted block truncate text-[13px] first-letter:uppercase">
+                            {when(f.departsAt)} · {f.ownerName ?? tf("noShare")}
+                          </span>
+                        </span>
+                        <Badge tone={FLIGHT_STATUS_TONE[flightDisplayStatus(f, now)]}>
+                          {tf(`statuses.${flightDisplayStatus(f, now)}`)}
+                        </Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ))}
         </div>
+
+        <Card id="availability" aria-labelledby="availability-title" className="scroll-mt-28">
+          <CardHeader id="availability-title" title={th("sections.availability")} />
+          <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <AvailabilityCalendar
+              staff
+              month={month}
+              periods={periods}
+              hrefFor={(m) => `/admin/aircraft/${plane.id}?month=${m}#availability`}
+              periodAction={(p) =>
+                canOperate && p.blockId ? (
+                  <RemoveBlockButton action={removeBlockAction.bind(null, plane.id, p.blockId)} />
+                ) : null
+              }
+            />
+            {canOperate ? (
+              <div className="border-border border-t pt-6 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8">
+                <h3 className="text-[15px] font-medium">{ta("blockTitle")}</h3>
+                <p className="text-muted mt-0.5 mb-4 text-[13px] leading-relaxed">{ta("blockBody")}</p>
+                <AddBlockForm action={addBlockAction.bind(null, plane.id)} />
+              </div>
+            ) : null}
+          </div>
+        </Card>
+
+        <Card id="history" aria-labelledby="history-title" className="scroll-mt-28">
+          <CardHeader id="history-title" title={th("sections.history")} />
+          <History entries={history} />
+        </Card>
       </div>
     </>
+  );
+}
+
+/** A form folded under a quiet title inside a card, opened when needed. */
+function Disclosure({ title, quiet = false, children }: { title: string; quiet?: boolean; children: ReactNode }) {
+  return (
+    <details className="group border-border mt-5 border-t pt-4">
+      <summary
+        className={cn(
+          "flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden",
+          quiet ? "text-muted hover:text-text" : "text-text",
+        )}
+      >
+        <ChevronRight className="text-muted size-4 transition-transform group-open:rotate-90" aria-hidden />
+        {title}
+      </summary>
+      <div className="mt-4">{children}</div>
+    </details>
   );
 }
