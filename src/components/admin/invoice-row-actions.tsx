@@ -35,10 +35,10 @@ export function InvoiceRowActions({
     return (
       <form
         action={paidAction}
-        className="border-border bg-surface-muted flex w-full flex-col gap-3 rounded-lg border p-3 sm:w-auto"
+        className="border-border bg-surface-sunken @container flex w-full flex-col gap-3 rounded-xl border p-3"
       >
         <FormAlert state={paidState} />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
           <Field
             id="paid-on"
             name="paidOn"
@@ -71,7 +71,7 @@ export function InvoiceRowActions({
     return (
       <form
         action={voidFormAction}
-        className="border-border bg-surface-muted flex w-full flex-col gap-3 rounded-lg border p-3 sm:w-auto"
+        className="border-border bg-surface-sunken @container flex w-full flex-col gap-3 rounded-xl border p-3"
       >
         <FormAlert state={voidState} />
         <Field

@@ -139,7 +139,7 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                       className="block"
                     />
                     {/* Month labels sit under the curve's points: the first and last flush with the edges. */}
-                    <div aria-hidden className="border-border text-faint relative h-10 border-t text-[11px]">
+                    <div aria-hidden className="border-border text-muted relative h-10 border-t text-[11px]">
                       {s.months.map((m, i) => {
                         const x = (i / Math.max(1, s.months.length - 1)) * 100;
                         const edge =
