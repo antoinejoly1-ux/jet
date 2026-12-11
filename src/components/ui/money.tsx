@@ -21,7 +21,8 @@ export function Money({
   const parts = new Intl.NumberFormat(tag, {
     style: "currency",
     currency,
-    currencyDisplay: "narrowSymbol",
+    // CAD reads as a bare "$"; any other currency keeps its code so it is never mistaken for CAD.
+    currencyDisplay: currency === "CAD" ? "narrowSymbol" : "symbol",
     minimumFractionDigits: round ? 0 : 2,
     maximumFractionDigits: round ? 0 : 2,
   }).formatToParts(cents / 100);

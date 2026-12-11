@@ -16,7 +16,7 @@ export function TeamFaces({ count = 4, size = 44, className }: { count?: number;
           alt={m.name}
           width={size}
           height={size}
-          className="ring-background rounded-full object-cover object-top ring-2"
+          className="ring-surface rounded-full object-cover object-top ring-2"
           style={{ width: size, height: size }}
         />
       ))}
