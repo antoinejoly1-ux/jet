@@ -43,7 +43,7 @@ export default async function PrepareInvoicePage({ params }: PageProps<"/billing
         title={`${draft.flight.fromAirport} → ${draft.flight.toAirport}`}
         description={t("prepareBody")}
       />
-      <Card className="max-w-2xl">
+      <Card className="max-w-3xl">
         <InvoicePreview
           draft={draft}
           locale={await getLocale()}
