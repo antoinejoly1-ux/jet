@@ -2,16 +2,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+/** Status labels: small, soft-tinted, slightly rounded, as in Mercury's tables. */
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-[0.04em]",
+  "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs leading-5 font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
-        neutral: "border-border text-muted",
-        success: "border-success/30 bg-success/8 text-success",
-        warning: "border-warning/30 bg-warning/8 text-warning",
-        danger: "border-danger/30 bg-danger/8 text-danger",
-        accent: "border-accent/30 bg-accent/8 text-accent",
+        neutral: "bg-surface-muted text-muted",
+        success: "bg-success/12 text-success",
+        warning: "bg-warning/12 text-warning",
+        danger: "bg-danger/12 text-danger",
+        accent: "bg-accent-soft text-accent",
       },
     },
     defaultVariants: { tone: "neutral" },

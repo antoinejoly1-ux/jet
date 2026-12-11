@@ -1,7 +1,6 @@
 import { Eye } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { cookies } from "next/headers";
 import { exitViewAsAction } from "@/app/actions/view-as";
 import type { ReactNode } from "react";
 import { can, financeOwnerIds } from "@/lib/auth/policy";
@@ -11,10 +10,10 @@ import { unreadMessageCount } from "@/lib/services/messages";
 import { unreadNotificationCount } from "@/lib/services/notification-center";
 import { countReportsWaiting } from "@/lib/services/flight-reports";
 import { NotificationBell } from "./bell";
-import { Logo, ProductMark, Star } from "@/components/brand/logo";
+import { Star } from "@/components/brand/logo";
 import { TeamReach } from "@/components/brand/team";
 import { env } from "@/lib/env";
-import { BottomTabs, RAIL_COOKIE, Sidebar, type Fab, type Side } from "./nav";
+import { BottomTabs, FloatingAction, Sidebar, type Fab, type Side } from "./nav";
 import { CommandPalette } from "./command-palette";
 import { SideToggle } from "./side-toggle";
 import { UserMenu } from "./user-menu";
@@ -25,14 +24,23 @@ import { Toast } from "@/components/ui/toast";
 const FINANCE_PAGES = ["finances", "invoices"];
 const OWNER_PAGES = ["home", "availability", "flights", "messages", "aircraft"];
 
-/** The Univair wordmark, centered at the top of every signed-in page. */
-function CenterLogo({ side }: { side: Side }) {
+/** Univair's star in a dark rounded square, then the name: Mercury's company row. */
+function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
   return (
-    <Link href={side === "admin" ? "/admin" : "/"} className="text-text flex flex-col items-center gap-1">
-      <Logo className="h-[18px] w-auto sm:h-[22px]" title="Univair Management" />
-      <span aria-hidden className="text-muted hidden text-[8px] font-medium tracking-[0.5em] uppercase sm:block">
-        Management
+    <Link
+      href={side === "admin" ? "/admin" : "/"}
+      aria-label="Univair Management"
+      className="text-text flex min-w-0 items-center gap-2.5 rounded-lg"
+    >
+      <span aria-hidden className="bg-text text-background grid size-7 shrink-0 place-items-center rounded-lg">
+        <Star className="h-3 w-auto" />
       </span>
+      {compact ? null : (
+        <span aria-hidden className="flex min-w-0 flex-col leading-tight">
+          <span className="font-brand truncate text-[14px] font-medium tracking-[0.18em] uppercase">Univair</span>
+          <span className="text-faint truncate text-[11px]">Management</span>
+        </span>
+      )}
     </Link>
   );
 }
@@ -75,8 +83,7 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
       : viewer.viewingAs || (!viewer.staffRole && viewer.ownerIds.length === 0)
         ? null
         : { kind: "request", callHref: phone ? telHref(phone) : null };
-  // The rail starts open, with names, until someone collapses it.
-  const expanded = (await cookies()).get(RAIL_COOKIE)?.value !== "closed";
+  const showToggle = Boolean(viewer.staffRole && (viewer.ownerIds.length > 0 || side === "client"));
   const toast = await readFlash();
   const tToast = await getTranslations("toasts");
   return (
@@ -97,43 +104,36 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
           </form>
         </div>
       ) : null}
-      <div
-        data-shell
-        className="min-h-dvh lg:grid lg:grid-cols-[var(--rail)_1fr]"
-        style={{ "--rail": expanded ? "232px" : "76px" } as React.CSSProperties}
-      >
+      <div data-shell className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
         <Sidebar
           side={side}
           badges={badges}
           hidden={hidden}
-          fab={fab}
-          expanded={expanded}
-          home={
-            <Link
-              href={side === "admin" ? "/admin" : "/"}
-              aria-label="Univair Management"
-              className="text-text flex size-11 items-center justify-center"
-            >
-              <Star className="h-3 w-auto" />
-            </Link>
-          }
-          brand={
-            <Link href={side === "admin" ? "/admin" : "/"} className="text-text flex px-3.5 pt-1 pb-2">
-              <ProductMark />
-            </Link>
-          }
+          brand={<Brand side={side} />}
+          switcher={showToggle ? <SideToggle current={side} /> : null}
         />
         <div className="flex min-w-0 flex-col">
-          <header className="bg-background/75 sticky top-0 z-30 grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 backdrop-blur-xl sm:px-6 lg:h-[76px] lg:px-10">
-            <p className="eyebrow hidden truncate sm:block">{tShell(side === "admin" ? "admin" : "client")}</p>
-            {/* On a desktop the full logo heads the sidebar; phones and tablets show it here. */}
-            <div className="col-start-2 lg:invisible">
-              <CenterLogo side={side} />
+          <header className="border-border bg-background/85 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-xl sm:px-6 lg:h-16 lg:px-8">
+            {/* The sidebar carries the brand on a desktop; phones and tablets show it here. */}
+            <div className="lg:hidden">
+              <Brand side={side} compact />
             </div>
-            <div className="col-start-3 flex items-center justify-end gap-2 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center">
               {viewer.staffRole && side === "admin" ? <CommandPalette /> : null}
-              {viewer.staffRole && (viewer.ownerIds.length > 0 || side === "client") ? (
-                <SideToggle current={side} />
+              {side === "client" ? (
+                <p className="text-muted hidden truncate text-sm lg:block">{tShell("client")}</p>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {showToggle ? (
+                <div className="w-44 lg:hidden">
+                  <SideToggle current={side} />
+                </div>
+              ) : null}
+              {fab ? (
+                <div className="hidden lg:block">
+                  <FloatingAction fab={fab} />
+                </div>
               ) : null}
               <NotificationBell side={side} unread={notifications} />
               <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} />
@@ -141,7 +141,7 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
           </header>
           <main
             id="main"
-            className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-4 pb-28 sm:px-6 lg:px-10 lg:pt-6 lg:pb-16"
+            className="mx-auto w-full max-w-[1180px] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
           >
             {children}
           </main>

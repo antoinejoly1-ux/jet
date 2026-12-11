@@ -3,21 +3,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** A row of readings with hairlines between them and no boxes, like a panel of instruments. */
+/** Key figures side by side: a grid of quiet cards (Mercury's balance cards, Midday's invoice totals). */
 export function InstrumentStrip({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <dl
-      className={cn(
-        "stagger divide-border border-border grid grid-cols-2 border-y lg:grid-cols-4 lg:divide-x [&>div]:py-7 lg:[&>div]:px-8 lg:[&>div:first-child]:pl-0",
-        className,
-      )}
-    >
-      {children}
-    </dl>
-  );
+  return <dl className={cn("stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4", className)}>{children}</dl>;
 }
 
-/** One reading: a small caption, a large light number, an optional line and a thin meter. */
+/** One figure: a label, the number set large and regular, an optional line and a thin meter. */
 export function Instrument({
   label,
   value,
@@ -29,37 +20,39 @@ export function Instrument({
   value: ReactNode;
   caption?: ReactNode;
   meter?: number | null;
-  /** Where the reading leads: the number becomes a link. */
+  /** Where the figure leads: the whole card becomes a link. */
   href?: Route;
 }) {
   const percent = meter != null ? Math.min(100, Math.max(0, Math.round(meter * 100))) : null;
-  return (
-    <div className="min-w-0 pr-4">
-      <dt className="eyebrow">{label}</dt>
-      <dd className="tabular mt-3 text-3xl font-light tracking-tight sm:text-[2.6rem]">
-        {href ? (
-          <Link href={href} className="decoration-border underline-offset-8 hover:underline">
-            {value}
-          </Link>
-        ) : (
-          value
-        )}
+  const body = (
+    <>
+      <dt className="text-muted text-[13px] font-medium">{label}</dt>
+      <dd className="tabular mt-2 text-2xl leading-8 font-normal tracking-[-0.01em] sm:text-[28px] sm:leading-9">
+        {value}
       </dd>
-      {caption ? <dd className="text-muted mt-1 text-sm">{caption}</dd> : null}
+      {caption ? <dd className="text-muted mt-0.5 text-[13px]">{caption}</dd> : null}
       {percent != null ? (
-        <dd className="mt-4">
+        <dd className="mt-3">
           <div
-            className="bg-border h-px w-full max-w-48"
+            className="bg-surface-muted h-1.5 w-full overflow-hidden rounded-full"
             role="meter"
             aria-label={label}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
           >
-            <div className="bg-accent h-px" style={{ width: `${percent}%` }} />
+            <div className="bg-accent h-full rounded-full" style={{ width: `${percent}%` }} />
           </div>
         </dd>
       ) : null}
-    </div>
+    </>
+  );
+  const box = "bg-surface border-border shadow-card min-w-0 rounded-xl border p-4 sm:p-5";
+  return href ? (
+    <Link href={href} className={cn(box, "hover:border-faint block transition-colors")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }

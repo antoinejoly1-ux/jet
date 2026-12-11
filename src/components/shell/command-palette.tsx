@@ -158,14 +158,18 @@ export function CommandPalette() {
         onClick={open}
         aria-label={t("open")}
         title={`${t("open")} (⌘K)`}
-        className="ai-trigger border-border hover:bg-surface-muted text-muted hover:text-text hidden size-11 items-center justify-center rounded-full border sm:inline-flex"
+        className="ai-trigger border-border bg-surface-muted/60 hover:bg-surface-muted text-muted hover:text-text hidden h-9 w-full max-w-[420px] items-center gap-2.5 rounded-full border px-3.5 text-sm transition-colors sm:inline-flex"
       >
-        <AnimatedIcon name="search" size={18} />
+        <AnimatedIcon name="search" size={16} />
+        <span className="flex-1 truncate text-left">{t("open")}</span>
+        <kbd className="border-border bg-surface text-faint hidden rounded-md border px-1.5 font-sans text-[11px] leading-5 md:inline">
+          ⌘K
+        </kbd>
       </button>
       <dialog
         ref={dialog}
         aria-label={t("open")}
-        className="bg-surface text-text border-border fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl rounded-[22px] border p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:inset-x-0"
+        className="bg-surface text-text border-border shadow-float fixed inset-x-4 top-[12vh] m-0 mx-auto w-auto max-w-xl rounded-2xl border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:inset-x-0"
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current?.close();
         }}

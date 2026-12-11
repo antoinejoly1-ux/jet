@@ -8,14 +8,15 @@ import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 import "@/components/animated-icons/animated-icons.css";
 
-// Montserrat is Univair's brand face; Inter is only the fallback while it loads.
+// Inter is the portal's face, as in Mercury; Montserrat stays for the few brand moments (font-brand).
 const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500"],
   variable: "--font-montserrat",
   display: "swap",
+  preload: false,
 });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -27,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0b0a" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
   ],
 };
 

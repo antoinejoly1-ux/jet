@@ -58,12 +58,12 @@ export function UserMenu({
         onClick={() => setOpen((o) => !o)}
         className="rounded-full"
       >
-        <Avatar name={name} image={image} className="size-11" />
+        <Avatar name={name} image={image} className="size-8" />
       </button>
       {open ? (
         <div
           role="menu"
-          className="border-border bg-surface shadow-float absolute right-0 z-40 mt-2 w-64 rounded-[18px] border p-1.5"
+          className="border-border bg-surface shadow-float absolute right-0 z-40 mt-2 w-64 rounded-xl border p-1.5"
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-semibold">{name}</p>
@@ -74,7 +74,7 @@ export function UserMenu({
               role="menuitem"
               href="/account"
               onClick={() => setOpen(false)}
-              className="ai-trigger hover:bg-surface-muted flex h-11 items-center gap-2 rounded-full px-3 text-sm"
+              className="ai-trigger hover:bg-surface-muted flex h-9 items-center gap-2 rounded-lg px-3 text-sm"
             >
               <AnimatedIcon name="user" size={18} />
               {t("account")}
@@ -85,7 +85,7 @@ export function UserMenu({
               <button
                 role="menuitem"
                 type="submit"
-                className="ai-trigger hover:bg-surface-muted flex h-11 w-full items-center gap-2 rounded-full px-3 text-sm"
+                className="ai-trigger hover:bg-surface-muted flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm"
               >
                 <AnimatedIcon name="bulb" size={18} />
                 {t("tour")}
@@ -96,7 +96,7 @@ export function UserMenu({
             role="menuitem"
             type="button"
             onClick={signOut}
-            className="ai-trigger hover:bg-surface-muted flex h-11 w-full items-center gap-2 rounded-full px-3 text-sm"
+            className="ai-trigger hover:bg-surface-muted flex h-9 w-full items-center gap-2 rounded-lg px-3 text-sm"
           >
             <AnimatedIcon name="logout" size={18} />
             {t("signOut")}

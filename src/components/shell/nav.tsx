@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -21,7 +21,7 @@ function Count({ n, className, item }: { n: number | undefined; className?: stri
   return (
     <span
       className={cn(
-        "bg-accent text-accent-foreground tabular inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-5 font-semibold",
+        "bg-accent text-accent-foreground tabular inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-[18px] font-semibold",
         className,
       )}
     >
@@ -89,59 +89,44 @@ function useIsActive() {
   return (href: string) => (href === "/" || href === "/admin" ? pathname === href : pathname.startsWith(href));
 }
 
-/** Cookie remembering whether the desktop rail shows its labels. */
+/** Cookie once used to remember a collapsed rail; the sidebar now always shows its labels. */
 export const RAIL_COOKIE = "rail";
 
 /**
- * The desktop sidebar: a 76px rail of icons (names as tooltips) that opens to
- * 232px with labels; the choice is remembered. The current page sits in an
- * ivory pill.
+ * The desktop sidebar, after Mercury: the workspace row at the top, the
+ * Client | Admin switch for staff, quiet 36 px rows with the current page on a
+ * grey pill, small section labels, and the way to reach the team at the foot.
  */
 export function Sidebar({
   side,
   badges = {},
   hidden,
-  fab,
-  expanded: initial,
-  home,
   brand,
+  switcher,
+  footer,
 }: {
   side: Side;
   badges?: Badges;
   hidden?: readonly string[];
-  fab: Fab | null;
-  expanded: boolean;
-  /** The brand mark at the top: the star in the narrow rail, the full logo when it's open. */
-  home: React.ReactNode;
+  /** The workspace row: the Univair mark and name. */
   brand: React.ReactNode;
+  /** Staff only: the Client | Admin segmented switch. */
+  switcher?: React.ReactNode;
+  /** At the foot: help and the team. */
+  footer?: React.ReactNode;
 }) {
   const t = useTranslations("nav");
   const isActive = useIsActive();
-  const [expanded, setExpanded] = useState(initial);
-  const toggle = () => {
-    const next = !expanded;
-    setExpanded(next);
-    document.cookie = `${RAIL_COOKIE}=${next ? "open" : "closed"}; path=/; max-age=31536000; samesite=lax`;
-    document.querySelector<HTMLElement>("[data-shell]")?.style.setProperty("--rail", next ? "232px" : "76px");
-  };
   return (
-    <aside
-      className={cn(
-        "border-border sticky top-0 z-40 hidden h-dvh flex-col justify-between overflow-visible border-r py-6 lg:flex",
-        expanded ? "items-stretch px-4" : "items-center",
-      )}
-    >
-      <div className={cn("flex flex-col gap-6", expanded ? "items-stretch" : "items-center")}>
-        {expanded ? brand : home}
-        <nav aria-label={t("label")} className={cn("flex flex-col gap-3", !expanded && "items-center")}>
-          {groupsFor(side, hidden).map((group, i) => (
-            <div key={group.key ?? "main"} className={cn("flex flex-col gap-1", !expanded && "items-center")}>
-              {i > 0 ? (
-                expanded && group.key ? (
-                  <p className="eyebrow mt-3 mb-1 px-3">{t(`groups.${group.key}`)}</p>
-                ) : (
-                  <div className="bg-border my-2 h-px w-6" aria-hidden />
-                )
+    <aside className="border-border bg-sidebar sticky top-0 z-40 hidden h-dvh w-[248px] flex-col border-r lg:flex">
+      <div className="border-border flex h-16 shrink-0 items-center border-b px-4">{brand}</div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4">
+        {switcher ? <div className="mb-4 px-1">{switcher}</div> : null}
+        <nav aria-label={t("label")} className="flex flex-col gap-5">
+          {groupsFor(side, hidden).map((group) => (
+            <div key={group.key ?? "main"} className="flex flex-col gap-0.5">
+              {group.key ? (
+                <p className="text-faint mb-1 px-3 text-xs font-medium">{t(`groups.${group.key}`)}</p>
               ) : null}
               {group.items.map(({ href, key, icon }) => (
                 <Link
@@ -149,65 +134,25 @@ export function Sidebar({
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "group ai-trigger text-muted hover:text-text hover:bg-surface-muted relative flex items-center rounded-full transition-colors duration-300",
+                    "ai-trigger text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+                    "aria-[current=page]:bg-surface-muted aria-[current=page]:text-text aria-[current=page]:font-medium",
                     isActive(href) && "is-active",
-                    "aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground",
-                    expanded ? "h-11 gap-3 px-3.5" : "size-11 justify-center",
                   )}
                 >
-                  <AnimatedIcon name={icon} size={20} className="shrink-0" />
-                  {expanded ? (
-                    <>
-                      <span className="min-w-0 flex-1 text-sm leading-tight">{t(`items.${key}`)}</span>
-                      <Count n={badges[key]} item={key} />
-                    </>
-                  ) : (
-                    <>
-                      {badges[key] ? (
-                        <span
-                          className="bg-accent text-accent-foreground ring-background tabular absolute -top-0.5 -right-0.5 flex min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-[18px] font-semibold ring-2"
-                          aria-hidden
-                        >
-                          {badges[key]! > 9 ? "9+" : badges[key]}
-                        </span>
-                      ) : null}
-                      {/* The tooltip doubles as the link's name, so the name is the visible label. */}
-                      <span className="bg-primary text-primary-foreground shadow-float pointer-events-none absolute left-full z-50 ml-4 translate-x-1 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
-                        {t(`items.${key}`)}
-                      </span>
-                      {badges[key] ? (
-                        <span className="sr-only">
-                          {" "}
-                          · {t(key === "messages" ? "unread" : "pending", { count: badges[key]! })}
-                        </span>
-                      ) : null}
-                    </>
-                  )}
+                  <AnimatedIcon
+                    name={icon}
+                    size={18}
+                    className={cn("shrink-0", isActive(href) ? "text-text" : "text-muted")}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{t(`items.${key}`)}</span>
+                  <Count n={badges[key]} item={key} />
                 </Link>
               ))}
             </div>
           ))}
         </nav>
       </div>
-      <div className={cn("flex flex-col gap-4 pt-6", expanded ? "items-stretch" : "items-center")}>
-        {fab ? <FloatingAction fab={fab} expanded={expanded} /> : null}
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={expanded}
-          className={cn(
-            "text-muted hover:text-text hover:bg-surface-muted flex h-10 items-center gap-3 rounded-full text-xs transition-colors",
-            expanded ? "px-3.5" : "w-10 justify-center",
-          )}
-        >
-          {expanded ? (
-            <PanelLeftClose className="size-4" strokeWidth={1.5} aria-hidden />
-          ) : (
-            <PanelLeftOpen className="size-4" strokeWidth={1.5} aria-hidden />
-          )}
-          <span className={cn(!expanded && "sr-only")}>{expanded ? t("collapse") : t("expand")}</span>
-        </button>
-      </div>
+      {footer ? <div className="border-border shrink-0 border-t p-3">{footer}</div> : null}
     </aside>
   );
 }
@@ -229,7 +174,9 @@ function MenuList({
     <nav aria-label={t("label")} className="flex flex-col gap-6">
       {groupsFor(side, hidden).map((group) => (
         <div key={group.key ?? "main"}>
-          {group.key && group.items.length > 1 ? <p className="eyebrow mb-2">{t(`groups.${group.key}`)}</p> : null}
+          {group.key && group.items.length > 1 ? (
+            <p className="text-faint mb-1 text-xs font-medium">{t(`groups.${group.key}`)}</p>
+          ) : null}
           <ul className="divide-border divide-y">
             {group.items.map(({ href, key, icon }) => (
               <li key={href}>
@@ -237,11 +184,11 @@ function MenuList({
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "ai-trigger text-muted aria-[current=page]:text-text flex h-14 items-center gap-4 text-lg font-light",
+                    "ai-trigger text-text aria-[current=page]:text-accent flex h-13 items-center gap-3.5 text-base",
                     isActive(href) && "is-active",
                   )}
                 >
-                  <AnimatedIcon name={icon} size={22} />
+                  <AnimatedIcon name={icon} size={20} className="text-muted" />
                   <span className="flex-1">{t(`items.${key}`)}</span>
                   <Count n={badges[key]} item={key} />
                 </Link>
@@ -261,23 +208,24 @@ function MenuList({
 export type Fab =
   { kind: "request"; callHref: string | null } | { kind: "call"; href: string } | { kind: "newFlight"; href: Route };
 
-export function FloatingAction({ fab, expanded = false }: { fab: Fab; expanded?: boolean }) {
+export function FloatingAction({ fab, compact = false }: { fab: Fab; compact?: boolean }) {
   const t = useTranslations("nav");
   const request = useRequestFlight();
   const kind = fab.kind === "request" && !request ? (fab.callHref ? "call" : null) : fab.kind;
   if (!kind) return null;
   const label = kind === "request" ? t("fabRequest") : kind === "call" ? t("fabCall") : t("fabNewFlight");
+  // The top bar's main action, an outlined pill with accent text, as Mercury's « Move Money ».
   const className = cn(
-    "ai-trigger bg-accent text-accent-foreground shadow-float relative flex items-center justify-center gap-2.5 rounded-full transition-transform duration-300 hover:scale-105",
-    expanded ? "h-12 px-5 text-sm font-medium" : "size-12",
+    "ai-trigger border-border bg-surface text-accent shadow-card hover:bg-accent-soft inline-flex h-9 items-center justify-center gap-2 rounded-full border text-sm font-medium transition-colors",
+    compact ? "w-9" : "px-4",
   );
   const icon = (
-    <AnimatedIcon name={kind === "request" ? "planeTakeoff" : kind === "call" ? "phone" : "plus"} size={22} />
+    <AnimatedIcon name={kind === "request" ? "planeTakeoff" : kind === "call" ? "phone" : "plus"} size={18} />
   );
   const content = (
     <>
       {icon}
-      {expanded ? <span>{label}</span> : null}
+      {compact ? null : <span>{label}</span>}
     </>
   );
   if (kind === "request")
@@ -285,7 +233,7 @@ export function FloatingAction({ fab, expanded = false }: { fab: Fab; expanded?:
       <button
         type="button"
         onClick={() => request?.()}
-        aria-label={expanded ? undefined : label}
+        aria-label={compact ? label : undefined}
         title={label}
         className={className}
       >
@@ -294,7 +242,7 @@ export function FloatingAction({ fab, expanded = false }: { fab: Fab; expanded?:
     );
   const href = fab.kind === "request" ? fab.callHref! : fab.href;
   return (
-    <a href={href} aria-label={expanded ? undefined : label} title={label} className={className}>
+    <a href={href} aria-label={compact ? label : undefined} title={label} className={className}>
       {content}
     </a>
   );
@@ -344,9 +292,8 @@ export function BottomTabs({
   }
 
   const tab =
-    "group ai-trigger flex h-16 w-full flex-col items-center justify-center gap-1 text-[11.5px] font-medium tracking-[0.01em] text-muted aria-[current=page]:text-text";
-  const pill =
-    "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground";
+    "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-accent";
+  const pill = "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200";
   return (
     <>
       {moreOpen ? (
@@ -354,7 +301,7 @@ export function BottomTabs({
           role="dialog"
           aria-modal="true"
           aria-label={t("more")}
-          className="bg-background animate-rise fixed inset-0 z-40 flex flex-col overflow-y-auto px-6 pt-20 pb-28 lg:hidden"
+          className="bg-background animate-rise fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-20 pb-28 lg:hidden"
         >
           <MenuList side={side} badges={badges} hidden={[...(hidden ?? []), ...inTabs]} />
           {footer ? <div className="mt-10">{footer}</div> : null}
@@ -362,7 +309,7 @@ export function BottomTabs({
       ) : null}
       <nav
         aria-label={t("label")}
-        className="border-border bg-background fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="border-border bg-surface/95 fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
         <ul
           className="grid"
@@ -374,8 +321,8 @@ export function BottomTabs({
                 <li>
                   {center === "request" ? (
                     <button type="button" onClick={() => request?.()} className={tab}>
-                      <span className="bg-accent text-accent-foreground shadow-float flex size-11 items-center justify-center rounded-full">
-                        <AnimatedIcon name="planeTakeoff" size={22} />
+                      <span className="bg-accent text-accent-foreground shadow-card flex size-10 items-center justify-center rounded-full">
+                        <AnimatedIcon name="planeTakeoff" size={20} />
                       </span>
                       <span>{t("tabs.request")}</span>
                     </button>

@@ -1,101 +1,109 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: Univair's ink, ivory and champagne. "Ivoire" (light) is the
- * default; "Hangar Night" (dark) is chosen in Settings, or follows the device
- * with "system". The base block below is the dark palette that light
- * overrides. Components use only these semantic names.
+ * Design tokens, after Mercury: neutral greys, white cards with a hairline,
+ * one blue accent (docs/design.md). Light is the default; dark is chosen in
+ * Settings or follows the device with "system". The base block below is the
+ * dark palette that light overrides. Components use only these semantic names.
  */
 :root {
-  --background: #0c0b0a;
-  --surface: #141311;
-  --surface-muted: #1b1a17;
-  --surface-sunken: #080807;
-  --text: #f2ede4;
-  --text-muted: #a8a196;
-  --border: #2a2723;
-  --primary: #f2ede4;
-  --primary-foreground: #0c0b0a;
-  /* Champagne: readable as text on the dark surfaces and on its own tint. --bronze is for lines and marks. */
-  --accent: #d2b48c;
-  --accent-foreground: #0c0b0a;
+  --background: #111113;
+  --sidebar: #141416;
+  --surface: #18181b;
+  --surface-muted: #232327;
+  --surface-sunken: #1d1d21;
+  --text: #ededf0;
+  --text-muted: #9b9ba6;
+  --text-faint: #6e6e78;
+  --border: #2a2a30;
+  --primary: #ededf0;
+  --primary-foreground: #111113;
+  --accent: #8593ff;
+  --accent-foreground: #0d0f24;
+  --accent-soft: rgb(133 147 255 / 0.14);
   --bronze: #b8895a;
-  --success: #7fcf9f;
-  --warning: #e6b866;
-  --danger: #f0918a;
-  --live: #7fcf9f;
-  --ring: #d2b48c;
-  --glass: rgb(16 15 13 / 0.55);
-  --glass-strong: rgb(16 15 13 / 0.78);
+  --success: #4cc489;
+  --warning: #f0b458;
+  --danger: #ff8a7d;
+  --live: #4cc489;
+  --ring: #8593ff;
+  --glass: rgb(17 17 19 / 0.6);
+  --glass-strong: rgb(17 17 19 / 0.8);
   --glass-line: rgb(255 255 255 / 0.12);
-  --shadow-card: none;
-  --shadow-float: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-  --card-border: #2a2723;
-  --map-water: #0a0a09;
-  --map-land: #141311;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 16px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --card-border: #2a2a30;
+  --map-water: #0e0f12;
+  --map-land: #18181b;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
-  --background: #f5f2ec;
+  --background: #ffffff;
+  --sidebar: #fbfbfc;
   --surface: #ffffff;
-  --surface-muted: #efeae2;
-  --surface-sunken: #e9e3d9;
-  --text: #161514;
-  --text-muted: #625c54;
-  --border: #e5dfd5;
-  --primary: #161514;
+  --surface-muted: #f3f3f6;
+  --surface-sunken: #f8f8fa;
+  --text: #1b1b1f;
+  --text-muted: #6c6c78;
+  --text-faint: #9e9ea8;
+  --border: #e7e7ec;
+  --primary: #1b1b1f;
   --primary-foreground: #ffffff;
-  --accent: #7a5530;
+  --accent: #5266eb;
   --accent-foreground: #ffffff;
+  --accent-soft: rgb(82 102 235 / 0.1);
   --bronze: #9c7247;
-  --success: #1f6b3a;
-  --warning: #92400e;
-  --danger: #a1311f;
-  --live: #1f7a45;
-  --ring: #9c7247;
-  --glass: rgb(16 15 13 / 0.5);
-  --glass-strong: rgb(16 15 13 / 0.72);
+  --success: #12804a;
+  --warning: #a35a00;
+  --danger: #c93a2c;
+  --live: #12804a;
+  --ring: #5266eb;
+  --glass: rgb(17 17 19 / 0.5);
+  --glass-strong: rgb(17 17 19 / 0.72);
   --glass-line: rgb(255 255 255 / 0.16);
-  --shadow-card: none;
-  --shadow-float: 0 24px 60px -24px rgb(22 21 20 / 0.35);
-  --card-border: #e5dfd5;
-  --map-water: #dfe2e0;
-  --map-land: #f3f1ed;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-float: 0 16px 40px -12px rgb(16 24 40 / 0.18), 0 0 0 1px rgb(16 24 40 / 0.05);
+  --card-border: #e7e7ec;
+  --map-water: #dde3ea;
+  --map-land: #f5f6f8;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
-    --background: #f5f2ec;
+    --background: #ffffff;
+    --sidebar: #fbfbfc;
     --surface: #ffffff;
-    --surface-muted: #efeae2;
-    --surface-sunken: #e9e3d9;
-    --text: #161514;
-    --text-muted: #625c54;
-    --border: #e5dfd5;
-    --primary: #161514;
+    --surface-muted: #f3f3f6;
+    --surface-sunken: #f8f8fa;
+    --text: #1b1b1f;
+    --text-muted: #6c6c78;
+    --text-faint: #9e9ea8;
+    --border: #e7e7ec;
+    --primary: #1b1b1f;
     --primary-foreground: #ffffff;
-    --accent: #7a5530;
+    --accent: #5266eb;
     --accent-foreground: #ffffff;
+    --accent-soft: rgb(82 102 235 / 0.1);
     --bronze: #9c7247;
-    --success: #1f6b3a;
-    --warning: #92400e;
-    --danger: #a1311f;
-    --live: #1f7a45;
-    --ring: #9c7247;
-    --glass: rgb(16 15 13 / 0.5);
-    --glass-strong: rgb(16 15 13 / 0.72);
+    --success: #12804a;
+    --warning: #a35a00;
+    --danger: #c93a2c;
+    --live: #12804a;
+    --ring: #5266eb;
+    --glass: rgb(17 17 19 / 0.5);
+    --glass-strong: rgb(17 17 19 / 0.72);
     --glass-line: rgb(255 255 255 / 0.16);
-    --shadow-card: none;
-    --shadow-float: 0 24px 60px -24px rgb(22 21 20 / 0.35);
-    --card-border: #e5dfd5;
-    --map-water: #dfe2e0;
-    --map-land: #f3f1ed;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+    --shadow-float: 0 16px 40px -12px rgb(16 24 40 / 0.18), 0 0 0 1px rgb(16 24 40 / 0.05);
+    --card-border: #e7e7ec;
+    --map-water: #dde3ea;
+    --map-land: #f5f6f8;
     color-scheme: light;
   }
 }
@@ -105,6 +113,9 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-surface-sunken: var(--surface-sunken);
+  --color-sidebar: var(--sidebar);
+  --color-faint: var(--text-faint);
+  --color-accent-soft: var(--accent-soft);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-border: var(--border);
@@ -126,7 +137,8 @@
   --radius-lg: var(--radius-lg);
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
-  --font-sans: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes shake {
@@ -188,13 +200,12 @@
   }
 }
 
-/* Small uppercase labels, widely spaced, as on univairaviation.com. */
+/* Small labels over figures and sections: sentence case, muted, as in Mercury. */
 @utility eyebrow {
-  /* 11.5px: the smallest size that stays legible in capitals on dark, outdoors. */
-  font-size: 0.71875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-muted);
 }
 
