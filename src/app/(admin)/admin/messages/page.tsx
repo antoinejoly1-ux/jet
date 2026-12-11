@@ -30,12 +30,16 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
     <>
       <PageHeader title={t("inboxTitle")} description={t("inboxSubtitle")} />
       <AutoRefresh />
-      <div className="bg-surface border-border grid overflow-hidden rounded-lg border lg:h-[70dvh] lg:grid-cols-[320px_1fr]">
-        <div className="lg:border-border lg:border-r">
+      <div className="bg-surface border-border shadow-card grid overflow-hidden rounded-xl border lg:h-[calc(100dvh-17rem)] lg:min-h-[30rem] lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="lg:border-border flex min-h-0 flex-col lg:border-r">
           <InboxList rows={rows} filter={filter} />
         </div>
-        <div className="hidden items-center justify-center p-10 lg:flex">
-          <EmptyState icon={Inbox} title={t("pickTitle")} body={t("pickBody")} />
+        <div className="hidden flex-col items-center justify-center px-10 text-center lg:flex">
+          <span className="bg-surface-muted text-muted mb-4 flex size-11 items-center justify-center rounded-full">
+            <Inbox className="size-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <p className="text-[15px] font-medium">{t("pickTitle")}</p>
+          <p className="text-muted mt-1 max-w-xs text-sm leading-relaxed">{t("pickBody")}</p>
         </div>
       </div>
     </>
