@@ -287,7 +287,21 @@
     "inTheAir": "In flight",
     "planNext": "Thinking of your next trip? Tell us where and when; we take care of the rest.",
     "planNextCta": "Or call us",
-    "seeInvoice": "View invoice"
+    "seeInvoice": "View invoice",
+    "writeTeam": "Write to the team",
+    "books": {
+      "title": "Your bookkeeping space",
+      "body": "You keep the books of an aircraft-owning company: flight billing and the year's results are here.",
+      "billing": "Billing",
+      "billingBody": "Flights approved by Univair, ready to bill, and the invoices already issued.",
+      "results": "Results",
+      "resultsBody": "The company's revenue, expenses and net result, month by month."
+    },
+    "staff": {
+      "title": "No share in your name",
+      "admin": "Admin side",
+      "adminBody": "Operations, owners and the live fleet."
+    }
   },
   "account": {
     "title": "My account",
@@ -1371,7 +1385,9 @@
     "noPastTitle": "No past flights",
     "noPastBody": "Your flight history will appear here.",
     "exportCsv": "Download for Excel",
-    "inFlight": "In flight"
+    "inFlight": "In flight",
+    "count": "{count, plural, one {# flight} other {# flights}}",
+    "requestsTitle": "Requests in progress"
   },
   "ownerAircraft": {
     "title": "Your aircraft",
@@ -1387,7 +1403,10 @@
     "noMaintenance": "No maintenance recorded.",
     "window": "Maintenance from {from} to {to}",
     "windowOpen": "Maintenance from {from}",
-    "ownedBy": "Owned by"
+    "ownedBy": "Owned by",
+    "annualHours": "Hours per year",
+    "details": "Details",
+    "maintenanceBody": "When the aircraft is not available."
   },
   "integrations": {
     "title": "Integrations",
@@ -2569,7 +2588,13 @@
     "invoice": "View the invoice",
     "inAir": "In the air",
     "noMap": "No map for this route.",
-    "question": "A question about this flight? Write to us"
+    "question": "A question about this flight? Write to us",
+    "itinerary": "Itinerary",
+    "details": "Details",
+    "aircraft": "Aircraft",
+    "status": "Status",
+    "map": "Route",
+    "direct": "Nonstop"
   },
   "notFound": {
     "metaTitle": "Page not found",

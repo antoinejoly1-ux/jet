@@ -287,7 +287,21 @@
     "inTheAir": "En vol",
     "planNext": "Un prochain départ en tête? Dites-nous où et quand, nous nous occupons du reste.",
     "planNextCta": "Ou appelez-nous",
-    "seeInvoice": "Voir la facture"
+    "seeInvoice": "Voir la facture",
+    "writeTeam": "Écrire à l'équipe",
+    "books": {
+      "title": "Votre espace de gestion",
+      "body": "Vous tenez les livres d'une société propriétaire : la facturation des vols et les résultats de l'année sont ici.",
+      "billing": "Facturation",
+      "billingBody": "Les vols approuvés par Univair, prêts à facturer, et les factures déjà émises.",
+      "results": "Résultats",
+      "resultsBody": "Les revenus, les dépenses et le résultat de la société, mois par mois."
+    },
+    "staff": {
+      "title": "Aucune part à votre nom",
+      "admin": "Côté Admin",
+      "adminBody": "Les opérations, les propriétaires et la flotte en direct."
+    }
   },
   "account": {
     "title": "Mon compte",
@@ -1371,7 +1385,9 @@
     "noPastTitle": "Aucun vol passé",
     "noPastBody": "L'historique de vos vols apparaîtra ici.",
     "exportCsv": "Télécharger pour Excel",
-    "inFlight": "En vol"
+    "inFlight": "En vol",
+    "count": "{count, plural, one {# vol} other {# vols}}",
+    "requestsTitle": "Demandes en cours"
   },
   "ownerAircraft": {
     "title": "Votre appareil",
@@ -1387,7 +1403,10 @@
     "noMaintenance": "Aucune maintenance enregistrée.",
     "window": "Maintenance du {from} au {to}",
     "windowOpen": "Maintenance à partir du {from}",
-    "ownedBy": "Propriété de"
+    "ownedBy": "Propriété de",
+    "annualHours": "Heures par année",
+    "details": "Fiche",
+    "maintenanceBody": "Les périodes où l'appareil n'est pas disponible."
   },
   "integrations": {
     "title": "Intégrations",
@@ -2569,7 +2588,13 @@
     "invoice": "Voir la facture",
     "inAir": "En vol",
     "noMap": "Carte non disponible pour ce trajet.",
-    "question": "Une question sur ce vol? Écrivez-nous"
+    "question": "Une question sur ce vol? Écrivez-nous",
+    "itinerary": "Itinéraire",
+    "details": "Détails",
+    "aircraft": "Appareil",
+    "status": "Statut",
+    "map": "Trajet",
+    "direct": "Sans escale"
   },
   "notFound": {
     "metaTitle": "Page introuvable",
