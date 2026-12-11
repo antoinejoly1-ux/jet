@@ -2,17 +2,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Status labels: small, soft-tinted, slightly rounded, as in Mercury's tables. */
+/** Status labels (text mixed toward the body colour so it passes AA on its tint): small, soft-tinted, slightly rounded, as in Mercury's tables. */
 const badgeVariants = cva(
   "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs leading-5 font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
         neutral: "bg-surface-muted text-muted",
-        success: "bg-success/12 text-success",
-        warning: "bg-warning/12 text-warning",
-        danger: "bg-danger/12 text-danger",
-        accent: "bg-accent-soft text-accent",
+        success: "bg-success/12 text-[color-mix(in_srgb,var(--success)_72%,var(--text))]",
+        warning: "bg-warning/12 text-[color-mix(in_srgb,var(--warning)_72%,var(--text))]",
+        danger: "bg-danger/12 text-[color-mix(in_srgb,var(--danger)_72%,var(--text))]",
+        accent: "bg-accent-soft text-[color-mix(in_srgb,var(--accent)_72%,var(--text))]",
       },
     },
     defaultVariants: { tone: "neutral" },

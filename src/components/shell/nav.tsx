@@ -126,7 +126,7 @@ export function Sidebar({
           {groupsFor(side, hidden).map((group) => (
             <div key={group.key ?? "main"} className="flex flex-col gap-0.5">
               {group.key ? (
-                <p className="text-faint mb-1 px-3 text-xs font-medium">{t(`groups.${group.key}`)}</p>
+                <p className="text-muted mb-1 px-3 text-xs font-medium">{t(`groups.${group.key}`)}</p>
               ) : null}
               {group.items.map(({ href, key, icon }) => (
                 <Link
@@ -175,7 +175,7 @@ function MenuList({
       {groupsFor(side, hidden).map((group) => (
         <div key={group.key ?? "main"}>
           {group.key && group.items.length > 1 ? (
-            <p className="text-faint mb-1 text-xs font-medium">{t(`groups.${group.key}`)}</p>
+            <p className="text-muted mb-1 text-xs font-medium">{t(`groups.${group.key}`)}</p>
           ) : null}
           <ul className="divide-border divide-y">
             {group.items.map(({ href, key, icon }) => (

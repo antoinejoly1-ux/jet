@@ -38,7 +38,7 @@ function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
       {compact ? null : (
         <span aria-hidden className="flex min-w-0 flex-col leading-tight">
           <span className="font-brand truncate text-[14px] font-medium tracking-[0.18em] uppercase">Univair</span>
-          <span className="text-faint truncate text-[11px]">Management</span>
+          <span className="text-muted truncate text-[11px]">Management</span>
         </span>
       )}
     </Link>
