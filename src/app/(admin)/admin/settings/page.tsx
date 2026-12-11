@@ -1,13 +1,11 @@
-import { ChevronRight, Settings, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Settings, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { TeamInviteDialog } from "@/components/admin/team-invite-dialog";
 import { StaffRoleForm } from "@/components/admin/staff-role-form";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
-import { AnimatedIcon } from "@/components/animated-icons/AnimatedIcon";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -23,7 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsPage() {
   const viewer = await requireStaff();
   const t = await getTranslations("team");
-  const tn = await getTranslations("userMenu");
   const format = await getFormatter();
 
   if (!can(viewer, "team:manage")) {
@@ -36,58 +33,47 @@ export default async function SettingsPage() {
   }
 
   const staff = await listStaff(db, viewer);
-
-  const links = [
-    { href: "/account" as const, icon: "user" as const, title: tn("account"), body: t("profileBody") },
-    { href: "/admin/settings/audit" as const, icon: "list" as const, title: t("auditTitle"), body: t("auditBody") },
-    {
-      href: "/admin/settings/developers" as const,
-      icon: "code" as const,
-      title: t("developersTitle"),
-      body: t("developersBody"),
-    },
-    {
-      href: "/admin/settings/privacy" as const,
-      icon: "shield" as const,
-      title: t("privacyTitle"),
-      body: t("privacyBody"),
-    },
-  ];
+  const secured = staff.filter((s) => s.twoFactorEnabled).length;
 
   return (
     <>
       <PageHeader title={t("settingsTitle")} description={t("settingsSubtitle")} />
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-12">
-        <section aria-labelledby="team-title">
-          <div className="mb-5 flex items-end justify-between gap-3">
-            <div>
-              <h2 id="team-title" className="text-2xl font-light tracking-tight">
+      <div className="flex flex-col gap-6">
+        <section
+          aria-labelledby="team-title"
+          className="bg-surface border-border shadow-card overflow-hidden rounded-xl border"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+            <div className="min-w-0">
+              <h2 id="team-title" className="text-[15px] leading-6 font-medium">
                 {t("title")}
               </h2>
-              <p className="text-muted mt-1 text-sm">{t("members", { count: staff.length })}</p>
+              <p className="text-muted mt-0.5 text-[13px]">
+                {t("members", { count: staff.length })} · {t("securedCount", { count: secured, total: staff.length })}
+              </p>
             </div>
             <TeamInviteDialog />
           </div>
-          <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
+          <ul className="border-border divide-border divide-y border-t">
             {staff.map((s) => (
-              <li key={s.id} className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center sm:px-7">
-                <div className="flex min-w-0 flex-1 items-center gap-4">
-                  <Avatar name={s.name} image={s.image} className="size-12 text-sm" />
+              <li key={s.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <Avatar name={s.name} image={s.image} className="size-10 text-xs" />
                   <div className="min-w-0">
-                    <p className="flex items-center gap-2 font-medium">
-                      {s.name}
-                      {s.id === viewer.id ? <Badge>{t("you")}</Badge> : null}
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className="truncate">{s.name}</span>
+                      {s.id === viewer.id ? <Badge tone="accent">{t("you")}</Badge> : null}
                     </p>
-                    <p className="text-muted truncate text-sm">{s.email}</p>
+                    <p className="text-muted truncate text-[13px]">{s.email}</p>
                     <p className="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                       {s.twoFactorEnabled ? (
                         <span className="text-success inline-flex items-center gap-1">
-                          <ShieldCheck className="size-3.5" strokeWidth={1.5} aria-hidden />
+                          <ShieldCheck className="size-3.5" strokeWidth={1.75} aria-hidden />
                           {t("twoFactorOn")}
                         </span>
                       ) : (
                         <span className="text-warning inline-flex items-center gap-1">
-                          <ShieldAlert className="size-3.5" strokeWidth={1.5} aria-hidden />
+                          <ShieldAlert className="size-3.5" strokeWidth={1.75} aria-hidden />
                           {t("twoFactorOff")}
                         </span>
                       )}
@@ -99,40 +85,14 @@ export default async function SettingsPage() {
                     </p>
                   </div>
                 </div>
-                <StaffRoleForm action={setStaffRoleAction.bind(null, s.id)} current={s.staffRole!} name={s.name} />
+                <div className="pl-[54px] sm:shrink-0 sm:pl-0 [&_select]:w-44 [&>form]:items-start sm:[&>form]:items-end">
+                  <StaffRoleForm action={setStaffRoleAction.bind(null, s.id)} current={s.staffRole!} name={s.name} />
+                </div>
               </li>
             ))}
           </ul>
         </section>
-
-        <div className="flex flex-col gap-6">
-          <nav
-            aria-label={t("settingsTitle")}
-            className="border-border bg-surface divide-border divide-y rounded-lg border"
-          >
-            {links.map(({ href, icon, title, body }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group ai-trigger hover:bg-surface-muted/60 flex items-center gap-4 px-6 py-5 transition-colors first:rounded-t-lg last:rounded-b-lg"
-              >
-                <span className="border-border text-muted group-hover:text-text flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors">
-                  <AnimatedIcon name={icon} size={18} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{title}</span>
-                  <span className="text-muted block text-sm">{body}</span>
-                </span>
-                <ChevronRight
-                  className="text-muted size-4 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-              </Link>
-            ))}
-          </nav>
-          <IntegrationsCard viewer={viewer} />
-        </div>
+        <IntegrationsCard viewer={viewer} />
       </div>
     </>
   );

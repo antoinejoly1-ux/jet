@@ -818,7 +818,12 @@
     "developersTitle": "Développeurs",
     "developersBody": "Clés d'API et webhooks pour relier d'autres logiciels.",
     "members": "{count, plural, one {# personne} other {# personnes}} dans l'équipe Univair",
-    "profileBody": "Votre nom, votre photo, l'apparence et la sécurité."
+    "profileBody": "Votre nom, votre photo, l'apparence et la sécurité.",
+    "sectionsNav": "Sections des paramètres d'administration",
+    "groupOrganization": "Univair",
+    "groupPersonal": "Vous",
+    "privacyShort": "Confidentialité",
+    "securedCount": "{count} sur {total} avec la vérification en 2 étapes"
   },
   "audit": {
     "empty": "Rien à afficher pour l'instant.",
@@ -947,7 +952,10 @@
       "transaction": "transaction",
       "user": "utilisateur",
       "webhook": "webhook"
-    }
+    },
+    "when": "Date",
+    "what": "Action",
+    "ip": "Adresse IP"
   },
   "files": {
     "uploading": "Envoi de {name}…",
@@ -1072,7 +1080,15 @@
     "added": "Entrée ajoutée.",
     "ledgerRule": "Une entrée n'est jamais modifiée : pour corriger, contrepassez-la puis saisissez la bonne.",
     "exportCsv": "Exporter (CSV)",
-    "truncated": "Les {count} entrées les plus récentes sont affichées. Choisissez une part pour voir les autres."
+    "truncated": "Les {count} entrées les plus récentes sont affichées. Choisissez une part pour voir les autres.",
+    "totals": {
+      "cost": "Coûts {year}",
+      "revenue": "Revenus {year}",
+      "payment": "Paiements {year}",
+      "count": "{count, plural, =0 {Aucune entrée} one {# entrée} other {# entrées}}",
+      "entries": "Entrées affichées",
+      "truncated": "Les plus récentes seulement"
+    }
   },
   "budgets": {
     "title": "Budgets et heures",
@@ -1161,7 +1177,9 @@
       "dmy": "Jour/mois/année (31/01/2026)",
       "mdy": "Mois/jour/année (01/31/2026)"
     },
-    "sampleCaption": "Les {count} premières lignes, telles qu'elles seront importées"
+    "sampleCaption": "Les {count} premières lignes, telles qu'elles seront importées",
+    "columnsTitle": "Colonnes attendues",
+    "columnsBody": "Les noms peuvent différer : vous les associez à l'étape 2. Le type, la catégorie et la description sont facultatifs."
   },
   "finances": {
     "title": "Finances",
@@ -1667,7 +1685,15 @@
     "mustReport": "À déclarer à la CAI",
     "reportedToCaiOn": "Déclaré à la CAI le",
     "peopleNotifiedOn": "Personnes avisées le",
-    "saveReporting": "Enregistrer"
+    "saveReporting": "Enregistrer",
+    "stats": {
+      "open": "Demandes ouvertes",
+      "closed": "Demandes fermées",
+      "closedCaption": "Traitées ou refusées",
+      "incidents": "Incidents consignés",
+      "toReport": "{count, plural, one {# à déclarer à la CAI} other {# à déclarer à la CAI}}",
+      "nothingToReport": "Rien à déclarer"
+    }
   },
   "developers": {
     "title": "Développeurs",
@@ -2298,7 +2324,42 @@
     "usdAtApproval": "Les reçus en dollars américains sont convertis au taux saisi à l'approbation.",
     "usdRate": "Taux de change USD → CAD",
     "usdRateHint": "Dollars canadiens pour 1 $ US, d'après le relevé de la carte. Ex. 1,3850",
-    "approvedRate": "Taux USD → CAD : {rate}."
+    "approvedRate": "Taux USD → CAD : {rate}.",
+    "filters": "Filtrer les rapports",
+    "views": {
+      "all": "Tous",
+      "waiting": "À vérifier",
+      "toInvoice": "À facturer",
+      "decided": "Traités"
+    },
+    "receipts": "{count, plural, =0 {Aucun reçu} one {# dépense} other {# dépenses}}",
+    "stats": {
+      "waiting": "Rapports à vérifier",
+      "oldest": "Depuis le {date}",
+      "nothingWaiting": "Rien en attente",
+      "hours": "Heures à vérifier",
+      "hoursCaption": "{count, plural, =0 {Aucun rapport} one {Sur # rapport} other {Sur # rapports}}",
+      "expenses": "Dépenses à vérifier",
+      "toInvoice": "À facturer",
+      "toInvoiceCaption": "Approuvés, sans facture"
+    },
+    "cols": {
+      "flight": "Vol",
+      "pilot": "Pilote",
+      "owner": "Propriétaire",
+      "company": "Société",
+      "time": "Temps de vol",
+      "expenses": "Dépenses",
+      "status": "Statut",
+      "open": "Ouvrir"
+    },
+    "noneToInvoiceTitle": "Rien à facturer",
+    "noneToInvoiceBody": "Les rapports approuvés attendent ici leur facture.",
+    "noneDecidedTitle": "Aucun rapport traité",
+    "noneDecidedBody": "Les rapports approuvés ou renvoyés s'afficheront ici.",
+    "details": "Détails",
+    "aircraft": "Appareil",
+    "departure": "Départ"
   },
   "invoiceDetail": {
     "title": "Facture",
