@@ -49,7 +49,7 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
 
   return (
     <section aria-labelledby="fleet-live" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="border-border bg-surface relative h-64 overflow-hidden rounded-[22px] border sm:h-80 lg:h-[440px]">
+      <div className="border-border bg-surface-sunken shadow-card relative h-64 overflow-hidden rounded-xl border sm:h-80 lg:h-[440px]">
         <MapCanvas
           aircraft={fleet}
           locale={locale}
@@ -57,13 +57,13 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
           onSelect={(id) => router.push(`/admin/aircraft/${id}`)}
         />
       </div>
-      <div className="border-border bg-surface flex flex-col rounded-[22px] border p-5 lg:h-[440px]">
+      <div className="border-border bg-surface shadow-card flex flex-col rounded-xl border p-5 lg:h-[440px]">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="fleet-live" className="text-lg font-light tracking-tight">
+          <h2 id="fleet-live" className="text-[15px] leading-6 font-medium">
             {t("fleetTitle")}
           </h2>
-          <p className="eyebrow flex items-center gap-2">
-            <LiveDot tone={airborne ? "live" : "muted"} />
+          <p className="text-muted flex items-center gap-2 text-[13px]">
+            <LiveDot tone={airborne ? "live" : "muted"} className="size-2" />
             {t("airborneCount", { count: airborne, total: fleet.length })}
           </p>
         </div>
@@ -72,15 +72,15 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
             <li key={a.aircraftId}>
               <Link
                 href={`/admin/aircraft/${a.aircraftId}`}
-                className="group hover:bg-surface-muted -mx-2 flex items-center gap-3 rounded-[14px] px-2 py-2"
+                className="group hover:bg-surface-sunken -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors"
               >
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-[12px]">
+                <span className="bg-surface-muted relative size-10 shrink-0 overflow-hidden rounded-lg">
                   <Image
                     src={a.photoUrl ?? aircraftPhoto(a.model)}
                     unoptimized={Boolean(a.photoUrl)}
                     alt=""
                     fill
-                    sizes="48px"
+                    sizes="40px"
                     className="object-cover"
                   />
                   <span
@@ -108,7 +108,7 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
                   </span>
                 </span>
                 <ChevronRight
-                  className="text-muted size-4 transition-transform group-hover:translate-x-0.5"
+                  className="text-faint size-4 transition-transform group-hover:translate-x-0.5"
                   strokeWidth={1.5}
                   aria-hidden
                 />

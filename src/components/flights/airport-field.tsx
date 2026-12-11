@@ -120,7 +120,7 @@ export function AirportField({
           id={`${id}-list`}
           role="listbox"
           aria-label={label}
-          className="border-border bg-surface shadow-float absolute top-[4.6rem] right-0 left-0 z-50 max-h-72 overflow-y-auto rounded-[14px] border p-1"
+          className="border-border bg-surface shadow-float absolute top-[4.6rem] right-0 left-0 z-50 max-h-72 overflow-y-auto rounded-lg border p-1"
         >
           {items.map((s, i) => (
             <li
@@ -134,7 +134,7 @@ export function AirportField({
               }}
               onMouseEnter={() => setActive(i)}
               className={cn(
-                "flex cursor-pointer items-baseline gap-3 rounded-[10px] px-3 py-2.5",
+                "flex cursor-pointer items-baseline gap-3 rounded-md px-3 py-2.5",
                 i === active && "bg-surface-muted",
               )}
             >
