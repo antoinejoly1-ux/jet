@@ -1,4 +1,4 @@
-import { CalendarDays, Phone, PlaneTakeoff } from "lucide-react";
+import { CalendarDays, Info, Phone, Plane, PlaneTakeoff } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { RequestFlightButton } from "@/components/flights/request-flight";
@@ -13,8 +13,8 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getAvailability, listOwnerAircraft } from "@/lib/services/availability";
 import { zonedDay } from "@/lib/time";
-import { scenes } from "@/lib/imagery";
 import { telHref } from "@/lib/phone";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("availability") };
@@ -40,7 +40,7 @@ export default async function OwnerAvailabilityPage({ searchParams }: PageProps<
     return (
       <>
         <PageHeader title={t("title")} />
-        <EmptyState icon={CalendarDays} image={scenes.hangar} title={t("noAircraftTitle")} body={t("noAircraftBody")} />
+        <EmptyState icon={CalendarDays} title={t("noAircraftTitle")} body={t("noAircraftBody")} />
       </>
     );
 
@@ -64,7 +64,7 @@ export default async function OwnerAvailabilityPage({ searchParams }: PageProps<
               {tr("open")}
             </RequestFlightButton>
             {phone ? (
-              <Button asChild variant="secondary">
+              <Button asChild variant="outline">
                 <a href={telHref(phone)}>
                   <Phone aria-hidden />
                   {t("callToBook")}
@@ -75,23 +75,38 @@ export default async function OwnerAvailabilityPage({ searchParams }: PageProps<
         }
       />
       {unique.length > 1 ? (
-        <nav aria-label={t("chooseAircraft")} className="mb-4 flex flex-wrap gap-2">
+        <nav
+          aria-label={t("chooseAircraft")}
+          className="bg-surface-muted mb-4 inline-flex flex-wrap gap-1 rounded-full p-1"
+        >
           {unique.map((a) => (
-            <Button key={a.id} asChild size="sm" variant={a.id === chosen.id ? "primary" : "secondary"}>
-              <a href={href(month, a.id)} aria-current={a.id === chosen.id ? "page" : undefined}>
-                {a.registration}
-              </a>
-            </Button>
+            <a
+              key={a.id}
+              href={href(month, a.id)}
+              aria-current={a.id === chosen.id ? "page" : undefined}
+              className={cn(
+                "inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors",
+                a.id === chosen.id ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
+              )}
+            >
+              {a.registration}
+            </a>
           ))}
         </nav>
       ) : null}
       <Card>
-        <p className="text-muted mb-4 text-sm">
-          {chosen.registration} · {chosen.model}
+        <p className="text-muted mb-5 flex items-center gap-2 text-[13px]">
+          <Plane className="size-3.5" strokeWidth={1.75} aria-hidden />
+          <span className="text-text font-medium">{chosen.registration}</span>
+          <span aria-hidden>·</span>
+          <span>{chosen.model}</span>
         </p>
         <AvailabilityCalendar month={month} periods={periods} hrefFor={(m) => href(m)} requestable />
       </Card>
-      <p className="text-muted mt-4 text-sm">{phone ? t("bookingHint") : t("bookingHintNoPhone")}</p>
+      <p className="text-muted mt-4 flex items-start gap-2 text-[13px] leading-relaxed">
+        <Info className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+        {phone ? t("bookingHint") : t("bookingHintNoPhone")}
+      </p>
     </>
   );
 }

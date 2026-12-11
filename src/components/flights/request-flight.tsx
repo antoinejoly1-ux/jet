@@ -60,7 +60,7 @@ export function RequestFlightProvider({ shares, children }: { shares: Requestabl
         <dialog
           ref={dialog}
           aria-labelledby="request-flight-title"
-          className="bg-surface text-text border-border fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[28px] border p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:inset-0 sm:m-auto sm:max-w-xl sm:rounded-[28px]"
+          className="bg-surface text-text border-border shadow-float fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-[2px] sm:inset-0 sm:m-auto sm:max-w-lg sm:rounded-2xl"
           onClick={(e) => {
             // A click on the backdrop (the dialog itself, outside the panel) closes it.
             if (e.target === dialog.current) dialog.current?.close();
@@ -112,13 +112,15 @@ function RequestFlightForm({
 
   if (state.status === "success")
     return (
-      <div className="flex flex-col items-start gap-5 p-7 sm:p-9">
-        <CheckCircle2 className="text-success size-10" strokeWidth={1.25} aria-hidden />
-        <h2 ref={heading} tabIndex={-1} className="text-3xl font-light tracking-tight outline-none">
+      <div className="flex flex-col items-start gap-4 p-6 sm:p-8">
+        <span className="bg-success/12 text-success flex size-11 items-center justify-center rounded-full">
+          <CheckCircle2 className="size-5" strokeWidth={1.75} aria-hidden />
+        </span>
+        <h2 ref={heading} tabIndex={-1} className="text-xl leading-7 font-normal tracking-[-0.01em] outline-none">
           {t("sentTitle")}
         </h2>
-        <p className="text-muted leading-relaxed">{t("sentBody")}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-muted -mt-2 text-sm leading-relaxed">{t("sentBody")}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
           <Button type="button" onClick={onClose}>
             {t("close")}
           </Button>
@@ -132,21 +134,21 @@ function RequestFlightForm({
     );
 
   return (
-    <form action={action} onInput={markEdited} className="flex flex-col gap-5 p-6 sm:p-9" noValidate>
+    <form action={action} onInput={markEdited} className="flex flex-col gap-5 p-6 sm:p-8" noValidate>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="request-flight-title" className="text-3xl font-light tracking-tight">
+          <h2 id="request-flight-title" className="text-xl leading-7 font-normal tracking-[-0.01em]">
             {t("title")}
           </h2>
-          <p className="text-muted mt-2 text-sm leading-relaxed">{t("body")}</p>
+          <p className="text-muted mt-1 text-sm leading-relaxed">{t("body")}</p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t("close")}
-          className="text-muted hover:text-text hover:bg-surface-muted -mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full"
+          className="text-muted hover:text-text hover:bg-surface-muted -mt-1.5 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
         >
-          <X className="size-5" strokeWidth={1.5} aria-hidden />
+          <X className="size-[18px]" strokeWidth={1.75} aria-hidden />
         </button>
       </div>
       <FormAlert state={state} />
@@ -231,30 +233,30 @@ function RequestFlightForm({
       ) : null}
 
       <div className="flex items-center justify-between gap-4">
-        <span id="rf-pax-label" className="text-muted text-xs font-medium tracking-[0.04em]">
+        <span id="rf-pax-label" className="text-[13px] font-medium">
           {t("passengers")}
         </span>
         <div
           role="group"
           aria-labelledby="rf-pax-label"
-          className="border-border flex items-center rounded-full border"
+          className="border-border bg-surface flex items-center rounded-full border"
         >
           <button
             type="button"
             onClick={() => setPassengers((p) => Math.max(1, p - 1))}
             aria-label={t("fewer")}
-            className="hover:bg-surface-muted flex size-11 items-center justify-center rounded-full"
+            className="hover:bg-surface-muted flex size-10 items-center justify-center rounded-full transition-colors"
           >
             <Minus className="size-4" aria-hidden />
           </button>
-          <output aria-live="polite" className="tabular w-8 text-center text-lg font-light">
+          <output aria-live="polite" className="tabular w-8 text-center text-[15px]">
             {passengers}
           </output>
           <button
             type="button"
             onClick={() => setPassengers((p) => Math.min(19, p + 1))}
             aria-label={t("more")}
-            className="hover:bg-surface-muted flex size-11 items-center justify-center rounded-full"
+            className="hover:bg-surface-muted flex size-10 items-center justify-center rounded-full transition-colors"
           >
             <Plus className="size-4" aria-hidden />
           </button>

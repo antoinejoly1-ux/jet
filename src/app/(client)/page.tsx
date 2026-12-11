@@ -1,26 +1,41 @@
-import { Clock3, Plane, PlaneTakeoff, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronRight,
+  Clock3,
+  MessageCircle,
+  Plane,
+  PlaneTakeoff,
+  ReceiptText,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { TeamFaces } from "@/components/brand/team";
 import { ContactButtons } from "@/components/common/contact-buttons";
+import { DateLeaf } from "@/components/flights/date-leaf";
 import { RouteLabel } from "@/components/flights/route-label";
 import { RequestFlightButton } from "@/components/flights/request-flight";
+import { DAY_DOT, DAY_FILL } from "@/components/operations/day-status";
 import { LiveAircraft } from "@/components/tracking/live-aircraft";
-import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { AnimatedIcon, type AnimatedIconName } from "@/components/animated-icons/AnimatedIcon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader } from "@/components/ui/card";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
 import { LiveDot } from "@/components/ui/live-dot";
+import { Money } from "@/components/ui/money";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
-import { daysFrom, dayStart, type DayStatus } from "@/lib/availability-days";
+import { daysFrom, dayStart } from "@/lib/availability-days";
 import type { Viewer } from "@/lib/auth/session";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { formatHours, formatMoney, formatMoneyRounded } from "@/lib/format";
-import { scenes } from "@/lib/imagery";
+import { env } from "@/lib/env";
+import { formatHours } from "@/lib/format";
 import { insightsFor, type Insight } from "@/lib/insights";
 import { getAvailability } from "@/lib/services/availability";
 import { getOwnerActivity, getOwnerHome, type ActivityItem, type ShareSummary } from "@/lib/services/dashboard";
@@ -50,41 +65,125 @@ const shortModel = (model: string) =>
     .replace(/\s+(NGX|NG|i|E)$/i, "")
     .trim();
 
-/** The hero photograph: the PC-12 with its pilot for PC-12 owners, the type's own photo otherwise. */
-const heroPhoto = (model: string): StaticImageData =>
-  /pc-?12/i.test(model) ? scenes.hangarPilot : aircraftPhoto(model);
+/** A link in a card's top right corner, Mercury's « View › ». */
+function CardLink({ href, children }: { href: Route; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="text-accent inline-flex items-center gap-0.5 text-[13px] font-medium whitespace-nowrap hover:underline"
+    >
+      {children}
+      <ChevronRight className="size-3.5" aria-hidden />
+    </Link>
+  );
+}
 
 export default async function HomePage() {
   const viewer = await requireAccess();
   const t = await getTranslations("home");
+  const tr = await getTranslations("requestFlight");
+  const format = await getFormatter();
   const [summaries, activity, flights, requests] = await Promise.all([
     getOwnerHome(db, viewer),
     getOwnerActivity(db, viewer),
     listOwnerFlights(db, viewer),
     listOpenFlightRequests(db, viewer),
   ]);
+  const now = new Date();
+  const firstName = viewer.viewingAs ? viewer.viewingAs.ownerName : (viewer.name.split(" ")[0] ?? "");
+  const today = format.dateTime(now, { weekday: "long", day: "numeric", month: "long", timeZone: OPERATOR_TIME_ZONE });
 
-  if (summaries.length === 0)
-    return (
-      <div className="pt-6">
-        <EmptyState
-          icon={Plane}
-          image={scenes.hangar}
-          title={t("noShareTitle")}
-          body={viewer.staffRole ? t("noShareStaffBody") : t("noShareBody")}
-        />
-      </div>
-    );
+  // Mercury's « Welcome, Sam »: the greeting at title size, the date under it.
+  const greeting = (
+    <div className="animate-rise">
+      <p className="text-[26px] leading-8 font-normal tracking-[-0.015em] sm:text-[28px] sm:leading-9">
+        {t(`greetings.${partOfDay(now)}`, { name: firstName })}
+      </p>
+      <p className="text-muted mt-1 text-sm first-letter:uppercase">{today}</p>
+    </div>
+  );
+
+  if (summaries.length === 0) return <NoShareHome viewer={viewer} greeting={greeting} />;
+
+  const day0 = zonedDay(new Date());
+  const from = dayStart(day0);
+  const shares = await Promise.all(
+    summaries.map(async (s) => {
+      const [{ periods }, live] = await Promise.all([
+        getAvailability(db, viewer, s.aircraft.id, from, new Date(from.getTime() + (AHEAD + 1) * 86_400_000), {
+          ownerView: true,
+        }),
+        getAircraftLive(db, viewer, s.aircraft.id, { ownerView: true }),
+      ]);
+      return { summary: s, live, ahead: daysFrom(day0, AHEAD, periods) };
+    }),
+  );
+  const first = shares[0]!;
+  const money = shares.filter((x) => x.summary.showFinances);
 
   return (
-    <div className="flex flex-col gap-16 pb-8 sm:gap-20">
-      {summaries.map((s, i) => (
-        <ShareSection key={s.shareId} summary={s} viewer={viewer} first={i === 0} showOwner={summaries.length > 1} />
+    <div className="flex flex-col gap-6 pb-8 sm:gap-8">
+      <div className="flex flex-col gap-5">
+        {greeting}
+        {/* The page's actions, as Mercury's Send · Transfer · Deposit row. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <RequestFlightButton>
+            <PlaneTakeoff aria-hidden />
+            {tr("open")}
+          </RequestFlightButton>
+          <Button asChild variant="secondary">
+            <a href="#live">
+              <LiveDot tone={first.live.state === "in_flight" ? "live" : "muted"} className="size-2" />
+              {first.live.state === "in_flight" ? t("hero.follow") : t("hero.seeOnMap")}
+            </a>
+          </Button>
+          <Button asChild variant="secondary" className="hidden sm:inline-flex">
+            <Link href={`/availability?aircraft=${first.summary.aircraft.id}`}>
+              <CalendarDays aria-hidden />
+              {t("seeCalendar")}
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {shares.map((x, i) => (
+        <ShareSection
+          key={x.summary.shareId}
+          summary={x.summary}
+          live={x.live}
+          freeDays={x.ahead.filter((d) => d.status === "free").length}
+          first={i === 0}
+          showOwner={summaries.length > 1}
+        />
       ))}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      {/* Mercury's widgets: two columns of cards, the wide one on the left. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <UpcomingFlights flights={flights.upcoming.slice(0, 4)} requests={requests} />
-        <TeamPanel />
+        {money.length ? (
+          <>
+            {money.map((x) => (
+              <InvoiceCard key={x.summary.shareId} summary={x.summary} />
+            ))}
+            {shares.map((x) => (
+              <FortnightCard key={x.summary.shareId} summary={x.summary} ahead={x.ahead} today={day0} />
+            ))}
+            <TeamCard />
+          </>
+        ) : (
+          <>
+            <TeamCard />
+            {shares.map((x) => (
+              <FortnightCard
+                key={x.summary.shareId}
+                summary={x.summary}
+                ahead={x.ahead}
+                today={day0}
+                className="lg:col-span-2"
+              />
+            ))}
+          </>
+        )}
       </div>
 
       <ActivityFeed items={activity} />
@@ -93,38 +192,23 @@ export default async function HomePage() {
 }
 
 const AHEAD = 14;
-// The same colours as the Calendrier page: free is green, booked is grey.
-const DOT: Record<DayStatus, string> = {
-  free: "bg-success/30 ring-1 ring-inset ring-success/40",
-  mine: "bg-accent",
-  booked: "bg-muted/35",
-  maintenance: "bg-warning/50",
-};
 
 async function ShareSection({
   summary: s,
-  viewer,
+  live,
+  freeDays,
   first,
   showOwner,
 }: {
   summary: ShareSummary;
-  viewer: Viewer;
+  live: AircraftLive;
+  freeDays: number;
   first: boolean;
   showOwner: boolean;
 }) {
   const t = await getTranslations("home");
   const format = await getFormatter();
   const locale = await getLocale();
-  const day0 = zonedDay(new Date());
-  const from = dayStart(day0);
-  const [{ periods }, live] = await Promise.all([
-    getAvailability(db, viewer, s.aircraft.id, from, new Date(from.getTime() + (AHEAD + 1) * 86_400_000), {
-      ownerView: true,
-    }),
-    getAircraftLive(db, viewer, s.aircraft.id, { ownerView: true }),
-  ]);
-  const ahead = daysFrom(day0, AHEAD, periods);
-  const freeDays = ahead.filter((d) => d.status === "free").length;
   const year = new Date().getFullYear();
   const remaining = s.annualMinutes ? Math.min(1, Math.max(0, s.minutesRemaining / s.annualMinutes)) : null;
   const shortDay = (d: Date) => format.dateTime(d, { day: "numeric", month: "short" });
@@ -137,16 +221,9 @@ async function ShareSection({
   });
 
   return (
-    <section aria-labelledby={`share-${s.shareId}`} className="flex flex-col gap-10 sm:gap-12">
-      <Hero
-        summary={s}
-        live={live}
-        greeting={first}
-        showOwner={showOwner}
-        firstName={viewer.viewingAs ? viewer.viewingAs.ownerName : (viewer.name.split(" ")[0] ?? "")}
-      />
+    <section aria-labelledby={`share-${s.shareId}`} className="flex flex-col gap-6 sm:gap-8">
+      <StatusCard summary={s} live={live} heading={first ? "h1" : "h2"} showOwner={showOwner} />
 
-      {/* The instrument strip: four readings, hairlines between, no boxes. */}
       <InstrumentStrip>
         <Instrument
           label={t("hoursRemaining")}
@@ -162,11 +239,16 @@ async function ShareSection({
         {s.showFinances ? (
           <Instrument
             label={t("spentThisYear", { year })}
-            value={s.budget ? formatMoneyRounded(s.budget.spentCents, s.budget.currency, locale) : "—"}
+            value={s.budget ? <Money cents={s.budget.spentCents} currency={s.budget.currency} locale={locale} /> : "—"}
             caption={
               s.budget
                 ? t("ofPlannedShort", {
-                    amount: formatMoneyRounded(s.budget.plannedCents, s.budget.currency, locale),
+                    amount: format.number(s.budget.plannedCents / 100, {
+                      style: "currency",
+                      currency: s.budget.currency,
+                      currencyDisplay: "narrowSymbol",
+                      maximumFractionDigits: 0,
+                    }),
                   })
                 : t("budgetEmpty")
             }
@@ -194,225 +276,265 @@ async function ShareSection({
 
       {insights.length ? <InsightLine items={insights} /> : null}
 
-      <LiveAircraft initial={live} photo={heroPhoto(s.aircraft.model)} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <Card className="group">
-          <div className="flex items-baseline justify-between gap-4">
-            <CardTitle>{t("availability")}</CardTitle>
-            <Link
-              href={`/availability?aircraft=${s.aircraft.id}`}
-              className="text-accent text-xs font-medium tracking-[0.04em] hover:underline"
-            >
-              {t("seeCalendar")}
-            </Link>
-          </div>
-          <p className="mt-4 text-2xl font-light tracking-tight">{t("freeDays", { count: freeDays, days: AHEAD })}</p>
-          <ol className="mt-6 grid grid-cols-14 gap-1.5" aria-hidden>
-            {ahead.map((d) => (
-              <li key={d.day} className="flex flex-col items-center gap-2">
-                <span className={cn("h-10 w-full rounded-full", DOT[d.status])} title={d.day} />
-                <span className="text-muted text-xs">
-                  {format.dateTime(new Date(`${d.day}T12:00:00`), { day: "numeric" })}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="text-muted mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-            <Legend className={DOT.free} label={t("legendFree")} />
-            <Legend className={DOT.mine} label={t("legendMine")} />
-            <Legend className={DOT.booked} label={t("legendBooked")} />
-            <Legend className={DOT.maintenance} label={t("legendMaintenance")} />
-          </div>
-        </Card>
-
-        {s.showFinances ? (
-          <Card className="group flex flex-col">
-            <CardTitle>{t("latestInvoice")}</CardTitle>
-            {s.latestInvoice ? (
-              <>
-                <p className="tabular mt-4 text-3xl font-light tracking-tight">
-                  {formatMoney(s.latestInvoice.totalCents, s.latestInvoice.currency, locale)}
-                </p>
-                <p className="text-muted mt-1 text-sm">
-                  {s.latestInvoice.number} ·{" "}
-                  {format.dateTime(new Date(`${s.latestInvoice.issuedOn}T12:00:00`), { dateStyle: "long" })}
-                </p>
-                <div className="mt-auto pt-6">
-                  <Button asChild variant="secondary" size="sm">
-                    <Link href={`/invoices/${s.latestInvoice.id}`}>{t("seeInvoice")}</Link>
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <p className="text-muted mt-4 text-sm">{t("latestInvoiceEmpty")}</p>
-            )}
-          </Card>
-        ) : null}
-      </div>
+      <LiveAircraft initial={live} />
     </section>
   );
 }
 
-/** The cinematic top of the page: the aircraft, where it is, and the one thing that matters now. */
-async function Hero({
+/** The next two weeks at a glance: one soft bar per day. */
+async function FortnightCard({
+  summary: s,
+  ahead,
+  today: day0,
+  className,
+}: {
+  summary: ShareSummary;
+  ahead: ReturnType<typeof daysFrom>;
+  today: string;
+  className?: string;
+}) {
+  const t = await getTranslations("home");
+  const format = await getFormatter();
+  const freeDays = ahead.filter((d) => d.status === "free").length;
+  return (
+    <Card className={className}>
+      <CardHeader
+        title={t("availability")}
+        description={t("freeDays", { count: freeDays, days: AHEAD })}
+        actions={<CardLink href={`/availability?aircraft=${s.aircraft.id}` as Route}>{t("seeCalendar")}</CardLink>}
+      />
+      <ol className="grid grid-cols-14 gap-1 sm:gap-1.5" aria-hidden>
+        {ahead.map((d) => {
+          const date = new Date(`${d.day}T12:00:00`);
+          const isToday = d.day === day0;
+          return (
+            <li key={d.day} className="flex min-w-0 flex-col items-center gap-1.5">
+              <span className="text-muted text-[11px] leading-4">{format.dateTime(date, { weekday: "narrow" })}</span>
+              <span className={cn("h-9 w-full rounded-md sm:h-10", DAY_FILL[d.status])} title={d.day} />
+              <span
+                className={cn(
+                  "tabular flex size-6 items-center justify-center rounded-full text-xs",
+                  isToday ? "bg-text text-background font-medium" : "text-muted",
+                )}
+              >
+                {format.dateTime(date, { day: "numeric" })}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="text-muted mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+        <Legend className={DAY_DOT.free} label={t("legendFree")} />
+        <Legend className={DAY_DOT.mine} label={t("legendMine")} />
+        <Legend className={DAY_DOT.booked} label={t("legendBooked")} />
+        <Legend className={DAY_DOT.maintenance} label={t("legendMaintenance")} />
+      </div>
+    </Card>
+  );
+}
+
+/** The latest invoice, its total first. */
+async function InvoiceCard({ summary: s }: { summary: ShareSummary }) {
+  const t = await getTranslations("home");
+  const format = await getFormatter();
+  const locale = await getLocale();
+  return (
+    <Card className="flex flex-col">
+      <CardHeader title={t("latestInvoice")} actions={<CardLink href="/invoices">{t("seeInvoices")}</CardLink>} />
+      {s.latestInvoice ? (
+        <>
+          <p className="text-[28px] leading-9 font-normal tracking-[-0.01em]">
+            <Money cents={s.latestInvoice.totalCents} currency={s.latestInvoice.currency} locale={locale} />
+          </p>
+          <p className="text-muted mt-1 text-[13px]">
+            <span className="tabular">{s.latestInvoice.number}</span> ·{" "}
+            {format.dateTime(new Date(`${s.latestInvoice.issuedOn}T12:00:00`), { dateStyle: "long" })}
+          </p>
+          <div className="mt-auto pt-6">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/invoices/${s.latestInvoice.id}`}>
+                <ReceiptText aria-hidden />
+                {t("seeInvoice")}
+              </Link>
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p className="text-muted text-sm">{t("latestInvoiceEmpty")}</p>
+      )}
+    </Card>
+  );
+}
+
+/**
+ * The aircraft right now, in one calm card: a small photo, its state, where
+ * it's going and how far along. Its headline is the page's h1.
+ */
+async function StatusCard({
   summary: s,
   live,
-  greeting,
+  heading,
   showOwner,
-  firstName,
 }: {
   summary: ShareSummary;
   live: AircraftLive;
-  greeting: boolean;
+  heading: "h1" | "h2";
   showOwner: boolean;
-  firstName: string;
 }) {
   const t = await getTranslations("home");
-  const tr = await getTranslations("requestFlight");
   const tl = await getTranslations("live");
   const format = await getFormatter();
-  const now = new Date();
   const model = shortModel(s.aircraft.model);
-  const today = format.dateTime(now, { weekday: "long", day: "numeric", month: "long", timeZone: OPERATOR_TIME_ZONE });
   // With the zone (« 22 h 13 HAE »): owners travel, and an arrival time means nothing without it.
   const time = (iso: string) =>
     format.dateTime(new Date(iso), { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const flying = live.state === "in_flight";
 
-  const [headline, subline] =
-    live.state === "in_flight"
+  const [headline, subline] = flying
+    ? [
+        t("hero.flying", { model }),
+        live.leg
+          ? t("hero.flyingTo", {
+              city: live.leg.to.city || live.leg.to.icao,
+              time: live.leg.eta ? time(live.leg.eta) : "—",
+            })
+          : live.flightOf === "co_owner" && live.coOwnerName
+            ? tl("coOwnerFlight", { name: live.coOwnerName })
+            : null,
+      ]
+    : live.state === "maintenance"
       ? [
-          t("hero.flying", { model }),
-          live.leg
-            ? t("hero.flyingTo", {
-                city: live.leg.to.city || live.leg.to.icao,
-                time: live.leg.eta ? time(live.leg.eta) : "—",
+          t("hero.maintenance", { model }),
+          s.nextMaintenance?.endsAt
+            ? t("hero.maintenanceUntil", {
+                date: format.dateTime(s.nextMaintenance.endsAt, { day: "numeric", month: "long" }),
               })
-            : live.flightOf === "co_owner" && live.coOwnerName
-              ? tl("coOwnerFlight", { name: live.coOwnerName })
-              : null,
+            : null,
         ]
-      : live.state === "maintenance"
-        ? [
-            t("hero.maintenance", { model }),
-            s.nextMaintenance?.endsAt
-              ? t("hero.maintenanceUntil", {
-                  date: format.dateTime(s.nextMaintenance.endsAt, { day: "numeric", month: "long" }),
-                })
+      : [
+          t("hero.waiting", { model }),
+          live.nextFlight
+            ? t("hero.nextDeparture", {
+                date: format.dateTime(new Date(live.nextFlight.departsAt), {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  hour: "numeric",
+                  minute: "2-digit",
+                }),
+                route: `${live.nextFlight.fromCode} → ${live.nextFlight.toCode}`,
+              })
+            : live.place
+              ? t("hero.waitingAt", { city: live.place.city || live.place.icao })
               : null,
-          ]
-        : [
-            t("hero.waiting", { model }),
-            live.nextFlight
-              ? t("hero.nextDeparture", {
-                  date: format.dateTime(new Date(live.nextFlight.departsAt), {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  }),
-                  route: `${live.nextFlight.fromCode} → ${live.nextFlight.toCode}`,
-                })
-              : live.place
-                ? t("hero.waitingAt", { city: live.place.city || live.place.icao })
-                : null,
-          ];
-  // One h1 per page: the first aircraft's headline; any others are section headings.
-  const Heading = greeting ? "h1" : "h2";
+        ];
+  const Heading = heading;
+  const progress = live.leg ? Math.round(live.leg.progress * 100) : 0;
 
   return (
-    <header className="theme-dark relative isolate -mx-4 overflow-hidden sm:mx-0 sm:rounded-[28px]">
-      {/* Phones: the content sets the height (it never runs under the chips); wider screens: a fixed cinematic frame. */}
-      <div className="relative flex min-h-[64vh] flex-col justify-end sm:block sm:h-[68vh] sm:max-h-[700px] sm:min-h-0">
-        <Image
-          src={heroPhoto(s.aircraft.model)}
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 1400px) 1320px, 100vw"
-          placeholder="blur"
-          className="animate-ken-burns object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent" aria-hidden />
-
-        <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-3 sm:inset-x-8 sm:top-8">
-          <p className="border-glass-line bg-glass rounded-full border px-4 py-2 text-[11px] font-medium tracking-[0.18em] text-white/85 uppercase backdrop-blur-md">
-            <span id={`share-${s.shareId}`}>{s.aircraft.registration}</span>
-            <span className="text-white/45"> · {s.aircraft.model}</span>
-          </p>
-          <p className="hidden text-[11px] tracking-[0.18em] text-white/70 uppercase sm:block">
-            {t("shareOf", { percent: format.number(s.percentageBp / 10000, { style: "percent" }) })}
-            {showOwner ? ` · ${s.ownerName}` : ""}
-          </p>
-        </div>
-
-        <div className="animate-rise relative px-5 pt-24 pb-7 sm:absolute sm:inset-x-10 sm:bottom-10 sm:p-0">
-          {greeting ? (
-            <p className="eyebrow mb-4 text-white/70">
-              {t(`greetings.${partOfDay(now)}`, { name: firstName })} ·{" "}
-              <span className="first-letter:uppercase">{today}</span>
+    <Card className="animate-rise p-0 sm:p-0">
+      <div className="flex items-start gap-4 p-5 sm:gap-5 sm:p-6">
+        <span className="bg-surface-muted border-border relative size-12 shrink-0 overflow-hidden rounded-xl border sm:size-16">
+          <Image
+            src={live.photoUrl ?? aircraftPhoto(s.aircraft.model)}
+            unoptimized={Boolean(live.photoUrl)}
+            alt=""
+            fill
+            sizes="64px"
+            className="object-cover"
+          />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-muted flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-5">
+              <span id={`share-${s.shareId}`} className="text-text font-medium">
+                {s.aircraft.registration}
+              </span>
+              <span aria-hidden className="hidden sm:inline">
+                ·
+              </span>
+              <span>{s.aircraft.model}</span>
+              <span aria-hidden className="hidden sm:inline">
+                ·
+              </span>
+              <span className="hidden sm:inline">
+                {t("shareOf", { percent: format.number(s.percentageBp / 10000, { style: "percent" }) })}
+                {showOwner ? ` · ${s.ownerName}` : ""}
+              </span>
             </p>
-          ) : null}
-          <Heading className="max-w-3xl text-[2.4rem] leading-[1.02] font-light tracking-[-0.03em] text-white sm:text-7xl">
+            {flying ? (
+              <Badge tone="success" className="shrink-0 gap-1.5">
+                <LiveDot className="size-2" />
+                {tl("states.in_flight")}
+              </Badge>
+            ) : live.state === "maintenance" ? (
+              <Badge tone="warning" className="shrink-0">
+                {tl("states.maintenance")}
+              </Badge>
+            ) : (
+              <Badge tone="neutral" className="shrink-0">
+                {tl(`states.${live.state}`)}
+              </Badge>
+            )}
+          </div>
+          <Heading className="mt-2 text-[22px] leading-7 font-normal tracking-[-0.015em] text-balance sm:mt-1.5 sm:text-2xl sm:leading-8">
             {headline}
           </Heading>
-          {subline ? (
-            <p className="mt-4 max-w-2xl text-lg text-white/85 first-letter:uppercase sm:text-2xl sm:font-light">
-              {subline}
-            </p>
-          ) : null}
-
-          {live.state === "in_flight" && live.leg ? (
-            <div className="mt-8 max-w-xl">
-              <div className="flex items-center gap-4 text-xs font-medium tracking-[0.16em] text-white/80">
-                <span>{live.leg.from.icao}</span>
-                <div className="relative h-px flex-1 bg-white/25">
-                  <div
-                    className="absolute inset-y-0 left-0 bg-white"
-                    style={{ width: `${Math.round(live.leg.progress * 100)}%` }}
-                  />
-                  <Plane
-                    className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rotate-45 text-white"
-                    strokeWidth={1.5}
-                    style={{ left: `${Math.round(live.leg.progress * 100)}%` }}
-                    aria-hidden
-                  />
-                </div>
-                <span>{live.leg.to.icao}</span>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <RequestFlightButton className="!bg-white !text-black">
-              <PlaneTakeoff aria-hidden />
-              {tr("open")}
-            </RequestFlightButton>
-            <Button asChild variant="glass">
-              <a href="#live">
-                <LiveDot tone={live.state === "in_flight" ? "live" : "muted"} />
-                {live.state === "in_flight" ? t("hero.follow") : t("hero.seeOnMap")}
-              </a>
-            </Button>
-          </div>
+          {subline ? <p className="text-muted mt-1 text-sm first-letter:uppercase">{subline}</p> : null}
         </div>
       </div>
-    </header>
+
+      {flying && live.leg ? (
+        <div className="border-border bg-sidebar rounded-b-xl border-t px-5 py-4 sm:px-6">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 sm:gap-6">
+            <p className="text-[15px] font-medium">{live.leg.from.icao}</p>
+            <div className="relative h-px" aria-hidden>
+              <div className="bg-border absolute inset-0" />
+              <div className="bg-accent absolute inset-y-0 left-0" style={{ width: `${progress}%` }} />
+              <span
+                className="bg-surface border-accent absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
+                style={{ left: `${progress}%` }}
+              />
+            </div>
+            <p className="text-[15px] font-medium">{live.leg.to.icao}</p>
+          </div>
+          <div className="text-muted mt-1 flex justify-between gap-6 text-xs leading-5">
+            <p className="min-w-0">
+              <span className="block sm:inline">{live.leg.from.city || live.leg.from.name}</span>
+              {live.leg.departsAt ? (
+                <span className="tabular block sm:inline">
+                  <span className="hidden sm:inline"> · </span>
+                  {time(live.leg.departsAt)}
+                </span>
+              ) : null}
+            </p>
+            <p className="min-w-0 text-right">
+              <span className="block sm:inline">{live.leg.to.city || live.leg.to.name}</span>
+              {live.leg.eta ? (
+                <span className="tabular block sm:inline">
+                  <span className="hidden sm:inline"> · </span>
+                  {time(live.leg.eta)}
+                </span>
+              ) : null}
+            </p>
+          </div>
+          <p className="sr-only">{tl("progress", { percent: progress })}</p>
+        </div>
+      ) : null}
+    </Card>
   );
 }
 
 function Legend({ className, label }: { className: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className={cn("size-2.5 rounded-full", className)} aria-hidden />
+      <span className={cn("h-2 w-3.5 rounded-full", className)} aria-hidden />
       {label}
     </span>
   );
 }
 
-/** Upcoming flights as routes, each with its date set large like a boarding pass. */
+/** Upcoming flights as itinerary rows, the confirmed ones and the requests still being planned. */
 async function UpcomingFlights({
   flights,
   requests,
@@ -424,77 +546,67 @@ async function UpcomingFlights({
   const tr = await getTranslations("requestFlight");
   const format = await getFormatter();
   const now = new Date();
+  const month = (d: Date) => format.dateTime(d, { month: "short" }).replace(".", "");
   return (
     <Card className="flex flex-col">
-      <div className="flex items-baseline justify-between gap-4">
-        <CardTitle>{t("upcomingTitle")}</CardTitle>
-        <Link href="/flights" className="text-accent text-xs font-medium tracking-[0.04em] hover:underline">
-          {t("allFlights")}
-        </Link>
-      </div>
+      <CardHeader title={t("upcomingTitle")} actions={<CardLink href="/flights">{t("allFlights")}</CardLink>} />
       {flights.length === 0 && requests.length === 0 ? (
-        <p className="text-muted mt-6 text-sm">{t("nextFlightEmpty")}</p>
+        <div className="flex flex-1 flex-col items-start justify-center gap-4 py-4">
+          <p className="text-muted text-sm">{t("nextFlightEmpty")}</p>
+        </div>
       ) : (
-        <ul className="divide-border mt-4 divide-y">
+        <ul className="divide-border -mx-2 -mb-2 divide-y">
           {/* Asked for, not yet confirmed: shown first so the owner knows it was heard. */}
-          {requests.map((r) => (
-            <li key={r.id} className="flex items-center gap-5 py-5">
-              <div className="border-warning/50 text-warning flex w-14 shrink-0 flex-col items-center rounded-[14px] border border-dashed py-2">
-                <span className="text-[11px] font-medium tracking-[0.12em] uppercase">
-                  {format.dateTime(new Date(`${r.date}T12:00:00`), { month: "short" }).replace(".", "")}
-                </span>
-                <span className="tabular text-2xl font-light">
-                  {format.dateTime(new Date(`${r.date}T12:00:00`), { day: "numeric" })}
-                </span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-lg font-light">
-                  <RouteLabel from={r.from} to={r.to} />
-                </p>
-                <p className="text-muted mt-1 text-xs">
-                  <span className="text-warning font-medium">{tr("pending")}</span> · {tr("pendingHint")} ·{" "}
-                  <span className="whitespace-nowrap">{r.registration}</span>
-                </p>
-              </div>
-            </li>
-          ))}
+          {requests.map((r) => {
+            const d = new Date(`${r.date}T12:00:00`);
+            return (
+              <li key={r.id} className="flex items-center gap-4 px-2 py-3">
+                <DateLeaf month={month(d)} day={format.dateTime(d, { day: "numeric" })} pending />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    <RouteLabel from={r.from} to={r.to} />
+                  </p>
+                  <p className="text-muted mt-0.5 text-[13px]">
+                    {tr("pendingHint")} · <span className="whitespace-nowrap">{r.registration}</span>
+                  </p>
+                </div>
+                <Badge tone="warning" className="hidden sm:inline-flex">
+                  {tr("pending")}
+                </Badge>
+              </li>
+            );
+          })}
           {flights.map((f) => {
             const flying = f.status === "scheduled" && f.departsAt <= now;
             return (
               <li key={f.id}>
                 <Link
                   href={`/flights/${f.id}`}
-                  className="hover:bg-surface-muted/60 -mx-3 flex items-center gap-5 rounded-[14px] px-3 py-5"
+                  className="hover:bg-surface-sunken flex items-center gap-4 rounded-lg px-2 py-3 transition-colors"
                 >
-                  <div className="border-border flex w-14 shrink-0 flex-col items-center rounded-[14px] border py-2">
-                    <span className="text-muted text-xs font-medium tracking-[0.16em] uppercase">
-                      {format.dateTime(f.departsAt, { month: "short" }).replace(".", "")}
-                    </span>
-                    <span className="tabular text-2xl font-light">
-                      {format.dateTime(f.departsAt, { day: "numeric" })}
-                    </span>
-                  </div>
+                  <DateLeaf month={month(f.departsAt)} day={format.dateTime(f.departsAt, { day: "numeric" })} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg font-light">
+                    <p className="text-sm font-medium">
                       <RouteLabel from={f.fromAirport} to={f.toAirport} />
                     </p>
-                    <p className="text-muted mt-1 text-xs">
-                      {flying ? (
-                        <span className="text-live inline-flex items-center gap-1.5">
-                          <LiveDot className="size-2" /> {t("inTheAir")}
-                        </span>
-                      ) : (
-                        format.dateTime(f.departsAt, {
-                          weekday: "long",
-                          hour: "numeric",
-                          minute: "2-digit",
-                          timeZoneName: "short",
-                        })
-                      )}
+                    <p className="text-muted mt-0.5 text-[13px] first-letter:uppercase">
+                      {format.dateTime(f.departsAt, {
+                        weekday: "long",
+                        hour: "numeric",
+                        minute: "2-digit",
+                        timeZoneName: "short",
+                      })}
                       {" · "}
                       <span className="whitespace-nowrap">{f.registration}</span>
                     </p>
                   </div>
+                  {flying ? (
+                    <Badge tone="success" className="gap-1.5">
+                      <LiveDot className="size-2" /> {t("inTheAir")}
+                    </Badge>
+                  ) : (
+                    <ChevronRight className="text-faint size-4 shrink-0" aria-hidden />
+                  )}
                 </Link>
               </li>
             );
@@ -505,31 +617,29 @@ async function UpcomingFlights({
   );
 }
 
-/** The people behind the aircraft, over a photograph of a toast in the cabin. */
-async function TeamPanel() {
+/** The people behind the aircraft: their faces, one line, and how to reach them. */
+async function TeamCard() {
   const t = await getTranslations("home");
   const tt = await getTranslations("teamReach");
   return (
-    <section className="theme-dark relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-[22px]">
-      <Image
-        src={scenes.toast}
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 40vw, 100vw"
-        placeholder="blur"
-        className="object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/10" aria-hidden />
-      <div className="relative p-7">
-        <TeamFaces />
-        <p className="eyebrow mt-6 text-white/70">{t("teamEyebrow")}</p>
-        <h2 className="mt-2 text-3xl leading-tight font-light text-white">{tt("title")}</h2>
-        <p className="mt-2 text-sm text-white/75">{tt("body")}</p>
-        <div className="[&_a]:border-glass-line mt-6 [&_a:last-child]:bg-white/10 [&_a:last-child]:text-white">
+    <Card className="flex flex-col">
+      <CardHeader title={t("teamEyebrow")} />
+      <TeamFaces size={40} />
+      <p className="mt-4 text-[15px] font-medium">{tt("title")}</p>
+      <p className="text-muted mt-1 text-sm leading-relaxed">{tt("body")}</p>
+      <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        {env.OPERATOR_PHONE ? (
           <ContactButtons />
-        </div>
+        ) : (
+          <Button asChild variant="outline" size="sm">
+            <Link href="/messages">
+              <MessageCircle aria-hidden />
+              {t("writeTeam")}
+            </Link>
+          </Button>
+        )}
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -542,36 +652,31 @@ const NOTICE_ICON: Record<string, AnimatedIconName> = {
   "flight.confirmed": "planeTakeoff",
 };
 
-/** "Activité": what happened lately, as a quiet hairline list. */
+/** "Activité": what happened lately, as quiet rows in a card (Mercury's recent transactions). */
 async function ActivityFeed({ items }: { items: ActivityItem[] }) {
   const t = await getTranslations("home");
   const tn = await getTranslations("notifications");
   const format = await getFormatter();
   return (
-    <section aria-labelledby="activity">
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <h2 id="activity" className="flex items-center gap-3 text-2xl font-light tracking-tight">
-          <LiveDot />
-          {t("activityTitle")}
-        </h2>
-        <Link href="/flights" className="text-accent text-xs font-medium tracking-[0.04em] hover:underline">
-          {t("activityAll")}
-        </Link>
-      </div>
+    <Card aria-labelledby="activity">
+      <CardHeader
+        id="activity"
+        title={t("activityTitle")}
+        actions={<CardLink href="/flights">{t("activityAll")}</CardLink>}
+      />
       {items.length === 0 ? (
-        <p className="text-muted py-6 text-sm">{t("activityEmpty")}</p>
+        <p className="text-muted text-sm">{t("activityEmpty")}</p>
       ) : (
-        <ul className="divide-border border-border divide-y border-t">
+        <ul className="divide-border -mx-2 -mb-2 divide-y">
           {items.map((item) => {
             const glyph: AnimatedIconName = item.kind === "flight" ? "plane" : (NOTICE_ICON[item.type] ?? "bell");
             const body =
               item.kind === "flight" ? (
                 <>
-                  {t("flightCompleted")}{" "}
-                  <span>
-                    <RouteLabel from={item.from} to={item.to} codes={false} />
+                  <span className="block">
+                    {t("flightCompleted")} · <RouteLabel from={item.from} to={item.to} codes={false} />
                   </span>
-                  <span className="text-muted block text-xs">
+                  <span className="text-muted block text-[13px]">
                     {item.registration}
                     {item.minutes
                       ? ` · ${t("flightLength", { hours: Math.floor(item.minutes / 60), minutes: String(item.minutes % 60).padStart(2, "0") })}`
@@ -579,54 +684,46 @@ async function ActivityFeed({ items }: { items: ActivityItem[] }) {
                   </span>
                 </>
               ) : (
-                <span className={cn(item.unread && "text-text")}>
+                <span className={cn("line-clamp-2", item.unread ? "text-text font-medium" : "text-text")}>
                   {tn(`types.${item.type}`, notificationValues(item.data))}
                 </span>
               );
-            const row = (
-              <>
-                <span className="border-border relative flex size-10 shrink-0 items-center justify-center rounded-full border">
-                  <AnimatedIcon name={glyph} size={18} />
-                  {item.kind === "notice" && item.unread ? (
-                    <span
-                      className="bg-accent ring-background absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2"
-                      aria-hidden
-                    />
-                  ) : null}
-                </span>
-                <span className="min-w-0 flex-1 text-[15px] leading-snug font-light">{body}</span>
-                <time dateTime={item.at.toISOString()} className="text-muted shrink-0 text-xs">
-                  {format.relativeTime(item.at)}
-                </time>
-              </>
-            );
             return (
               <li key={`${item.kind}-${item.id}`}>
-                {item.kind === "notice" ? (
-                  <Link
-                    href={item.href as Route}
-                    className="ai-trigger hover:bg-surface/60 -mx-3 flex items-center gap-4 rounded-[14px] px-3 py-4"
-                  >
-                    {row}
-                  </Link>
-                ) : (
-                  <Link
-                    href={`/flights/${item.id}`}
-                    className="hover:bg-surface/60 -mx-3 flex items-center gap-4 rounded-[14px] px-3 py-4"
-                  >
-                    {row}
-                  </Link>
-                )}
+                <Link
+                  href={(item.kind === "notice" ? item.href : `/flights/${item.id}`) as Route}
+                  className={cn(
+                    "hover:bg-surface-sunken flex items-center gap-3.5 rounded-lg px-2 py-3 transition-colors",
+                    item.kind === "notice" && "ai-trigger",
+                  )}
+                >
+                  <span className="bg-surface-muted text-muted relative flex size-9 shrink-0 items-center justify-center rounded-full">
+                    <AnimatedIcon name={glyph} size={16} />
+                    {item.kind === "notice" && item.unread ? (
+                      <span
+                        className="bg-accent ring-surface absolute -top-0.5 -right-0.5 size-2.5 rounded-full ring-2"
+                        aria-hidden
+                      />
+                    ) : null}
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm leading-snug">
+                    {body}
+                    <span className="text-muted block text-[13px] sm:hidden">{format.relativeTime(item.at)}</span>
+                  </span>
+                  <time dateTime={item.at.toISOString()} className="text-muted hidden shrink-0 text-[13px] sm:block">
+                    {format.relativeTime(item.at)}
+                  </time>
+                </Link>
               </li>
             );
           })}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }
 
-/** One quiet line of perspective under the instruments, instead of boxes of advice. */
+/** A line or two of perspective under the figures, each in a quiet card. */
 async function InsightLine({ items }: { items: Insight[] }) {
   const t = await getTranslations("home.insights");
   const format = await getFormatter();
@@ -643,24 +740,25 @@ async function InsightLine({ items }: { items: Insight[] }) {
             year: pct(i.yearShare),
           });
   return (
-    <ul aria-label={t("label")} className="-mt-4 grid gap-3 md:grid-cols-2">
+    <ul aria-label={t("label")} className={cn("-mt-2 grid gap-3 sm:-mt-4", items.length > 1 && "md:grid-cols-2")}>
       {items.map((i) => {
         const money = i.kind === "budgetPace";
         const Glyph = money ? Wallet : Clock3;
+        const warn = i.tone === "warning";
         return (
           <li
             key={i.kind}
-            className={cn(
-              "flex items-start gap-3 rounded-[18px] border px-4 py-3.5 text-sm leading-relaxed",
-              i.tone === "warning" ? "border-warning/40 bg-warning/5" : "border-border",
-            )}
+            className="bg-surface border-border shadow-card flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm leading-relaxed"
           >
-            <Glyph
-              strokeWidth={1.75}
-              aria-hidden
-              className={cn("mt-0.5 size-4 shrink-0", i.tone === "warning" ? "text-warning" : "text-muted")}
-            />
-            <span className="flex-1">
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center rounded-full",
+                warn ? "bg-warning/12 text-warning" : "bg-surface-muted text-muted",
+              )}
+            >
+              <Glyph strokeWidth={1.75} aria-hidden className="size-3.5" />
+            </span>
+            <span className="text-muted flex-1 pt-0.5">
               {text(i)}
               {money ? (
                 <>
@@ -675,5 +773,80 @@ async function InsightLine({ items }: { items: Insight[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Home for someone with no share of their own: a holding company's
+ * bookkeeper gets their two tools up front; staff, the way back to Admin;
+ * anyone else, a calm word on what will appear.
+ */
+async function NoShareHome({ viewer, greeting }: { viewer: Viewer; greeting: ReactNode }) {
+  const t = await getTranslations("home");
+  const companies = viewer.managedCompanyIds ?? [];
+  const books = !viewer.staffRole && companies.length > 0;
+
+  const tiles: { href: Route; icon: typeof Plane; title: string; body: string }[] = books
+    ? [
+        { href: "/billing", icon: ReceiptText, title: t("books.billing"), body: t("books.billingBody") },
+        {
+          href: `/results/${companies[0]}` as Route,
+          icon: ChartNoAxesColumn,
+          title: t("books.results"),
+          body: t("books.resultsBody"),
+        },
+      ]
+    : viewer.staffRole
+      ? [{ href: "/admin", icon: ShieldCheck, title: t("staff.admin"), body: t("staff.adminBody") }]
+      : [];
+
+  return (
+    <div className="flex flex-col gap-6 pb-8 sm:gap-8">
+      {greeting}
+      <Card className="animate-rise p-0 sm:p-0">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+          <span className="bg-accent-soft text-accent flex size-14 shrink-0 items-center justify-center rounded-xl sm:size-16">
+            {books ? (
+              <ReceiptText className="size-6" strokeWidth={1.5} aria-hidden />
+            ) : (
+              <Plane className="size-6" strokeWidth={1.5} aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[22px] leading-7 font-normal tracking-[-0.015em] text-balance sm:text-2xl sm:leading-8">
+              {books ? t("books.title") : viewer.staffRole ? t("staff.title") : t("noShareTitle")}
+            </h1>
+            <p className="text-muted mt-1 max-w-2xl text-sm leading-relaxed">
+              {books ? t("books.body") : viewer.staffRole ? t("noShareStaffBody") : t("noShareBody")}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {tiles.length ? (
+        <ul className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {tiles.map(({ href, icon: Glyph, title, body }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="group bg-surface border-border shadow-card hover:border-faint flex h-full items-start gap-4 rounded-xl border p-5 transition-colors sm:p-6"
+              >
+                <span className="bg-surface-muted text-text flex size-10 shrink-0 items-center justify-center rounded-full">
+                  <Glyph className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{title}</span>
+                  <span className="text-muted mt-1 block text-sm leading-relaxed">{body}</span>
+                </span>
+                <ChevronRight
+                  className="text-faint group-hover:text-text mt-0.5 size-4 shrink-0 transition-colors"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }

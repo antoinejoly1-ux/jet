@@ -2,7 +2,6 @@
 
 import { Gauge, MapPin, Mountain, Navigation, PlaneLanding, PlaneTakeoff, Wrench } from "lucide-react";
 import dynamic from "next/dynamic";
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -61,30 +60,29 @@ function Metric({
 }) {
   return (
     <div className="min-w-0">
-      <dt className="text-muted flex items-center gap-1.5 text-xs font-medium">
+      <dt className="text-muted flex items-center gap-1.5 text-xs">
         <Glyph className="size-3.5" strokeWidth={1.75} aria-hidden />
         {label}
       </dt>
-      <dd className="tabular mt-1 truncate text-xl font-light">
+      <dd className="tabular mt-1 truncate text-[17px] leading-6 font-normal">
         {value}
-        {hint ? <span className="text-muted block text-xs font-medium">{hint}</span> : null}
+        {hint ? <span className="text-muted block text-xs">{hint}</span> : null}
       </dd>
     </div>
   );
 }
 
 /**
- * "Where is my plane": the live map with a status panel beside it (below it
- * on phones). The map is fetched only once this card is on screen.
+ * "Where is my plane": the live map in a hairline card, with a status panel
+ * floating over its left side (below it on phones). The map is fetched only
+ * once this card is on screen.
  */
 export function LiveAircraft({
   initial,
-  photo,
   side = "client",
   className,
 }: {
   initial: AircraftLive;
-  photo: StaticImageData;
   side?: "client" | "admin";
   className?: string;
 }) {
@@ -112,73 +110,76 @@ export function LiveAircraft({
         : t("unknown");
 
   const status = flying ? (live.stale ? t("signalLost") : t("states.in_flight")) : t(`states.${live.state}`);
+  const progress = live.leg ? Math.round(live.leg.progress * 100) : 0;
 
   return (
     <section
       id="live"
       aria-labelledby={`live-${live.aircraftId}`}
-      className={cn("border-border bg-surface relative overflow-hidden rounded-[28px] border", className)}
+      className={cn(
+        "border-border bg-surface shadow-card relative scroll-mt-24 overflow-hidden rounded-xl border",
+        className,
+      )}
     >
-      <div className="relative h-80 sm:h-[26rem] lg:h-[580px]">
-        {/* The photo shows while the map loads, and stays if WebGL isn't available. */}
-        <Image src={photo} alt="" fill sizes="100vw" placeholder="blur" className="object-cover opacity-30" />
+      <div className="bg-surface-sunken relative h-64 sm:h-80 lg:h-[460px]">
         <div className="absolute inset-0">
           <MapCanvas
             aircraft={[live]}
             focusId={live.aircraftId}
             locale={locale}
-            insetLeft={410}
+            insetLeft={380}
             label={`${live.registration} · ${headline}`}
           />
         </div>
       </div>
 
-      <div className="lg:border-border lg:bg-surface/90 lg:shadow-float flex flex-col gap-6 p-6 sm:p-8 lg:absolute lg:top-6 lg:left-6 lg:w-[380px] lg:rounded-[22px] lg:border lg:p-7 lg:backdrop-blur-xl">
+      <div className="border-border lg:bg-surface lg:shadow-float flex flex-col gap-5 border-t p-5 sm:p-6 lg:absolute lg:top-4 lg:left-4 lg:w-[340px] lg:rounded-xl lg:border lg:p-5">
         <div>
-          <p className="eyebrow flex items-center gap-2">
-            <LiveDot tone={flying && !live.stale ? "live" : "muted"} />
-            <span>{status}</span>
+          <p className="text-muted flex items-center gap-2 text-[13px]">
+            <LiveDot tone={flying && !live.stale ? "live" : "muted"} className="size-2" />
+            <span className={cn(flying && !live.stale && "text-success font-medium")}>{status}</span>
             <span aria-hidden>·</span>
             <span>{live.registration}</span>
           </p>
           <h2
             id={`live-${live.aircraftId}`}
-            className="mt-3 text-2xl leading-tight font-light tracking-tight sm:text-3xl"
+            className="mt-2 text-xl leading-7 font-normal tracking-[-0.01em] text-balance"
           >
             {headline}
           </h2>
           {live.leg ? (
-            <p className="text-muted mt-1 text-sm">
+            <p className="text-muted mt-0.5 text-[13px]">
               {live.leg.from.icao} → {live.leg.to.icao}
             </p>
           ) : live.place && !flying ? (
-            <p className="text-muted mt-1 text-sm">{live.place.name}</p>
+            <p className="text-muted mt-0.5 text-[13px]">{live.place.name}</p>
           ) : null}
         </div>
 
         {live.leg ? (
           <div>
-            <div className="text-muted mb-2 flex justify-between text-xs font-semibold">
-              <span>{live.leg.from.icao}</span>
-              <span>{live.leg.to.icao}</span>
-            </div>
-            <div className="bg-surface-muted relative h-1.5 rounded-full">
+            <div className="bg-surface-muted relative h-1 rounded-full">
               <div
-                className="bg-bronze absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000"
-                style={{ width: `${Math.round(live.leg.progress * 100)}%` }}
+                className="bg-accent absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000"
+                style={{ width: `${progress}%` }}
               />
               <span
-                className="bg-surface border-bronze absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-[left] duration-1000"
-                style={{ left: `${Math.round(live.leg.progress * 100)}%` }}
+                className="bg-surface border-accent absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-[left] duration-1000"
+                style={{ left: `${progress}%` }}
                 aria-hidden
               />
             </div>
-            <p className="sr-only">{t("progress", { percent: Math.round(live.leg.progress * 100) })}</p>
+            <div className="text-muted mt-2 flex justify-between text-xs">
+              <span>{live.leg.from.icao}</span>
+              <span className="tabular">{progress} %</span>
+              <span>{live.leg.to.icao}</span>
+            </div>
+            <p className="sr-only">{t("progress", { percent: progress })}</p>
           </div>
         ) : null}
 
         {flying && live.position ? (
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
+          <dl className="border-border grid grid-cols-2 gap-x-4 gap-y-4 border-t pt-4">
             <Metric
               icon={Mountain}
               label={t("altitude")}
@@ -208,15 +209,15 @@ export function LiveAircraft({
             />
           </dl>
         ) : live.nextFlight ? (
-          <div className="bg-surface-muted rounded-[18px] p-4">
-            <p className="text-muted flex items-center gap-1.5 text-xs font-medium">
+          <div className="bg-surface-sunken border-border rounded-lg border p-3.5">
+            <p className="text-muted flex items-center gap-1.5 text-xs">
               <PlaneTakeoff className="size-3.5" strokeWidth={1.75} aria-hidden />
               {t("nextFlight")}
             </p>
-            <p className="mt-1 font-semibold">
+            <p className="mt-1 text-sm font-medium">
               {live.nextFlight.fromCode} → {live.nextFlight.toCode}
             </p>
-            <p className="text-muted text-sm">
+            <p className="text-muted text-[13px] first-letter:uppercase">
               {format.dateTime(new Date(live.nextFlight.departsAt), {
                 weekday: "long",
                 day: "numeric",
@@ -227,14 +228,14 @@ export function LiveAircraft({
             </p>
           </div>
         ) : live.state === "maintenance" ? (
-          <p className="text-muted flex items-center gap-2 text-sm">
-            <Wrench className="size-4" aria-hidden />
+          <p className="text-muted flex items-start gap-2 text-sm">
+            <Wrench className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
             {t("maintenanceBody")}
           </p>
         ) : live.state === "unknown" ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-muted flex items-center gap-2 text-sm">
-              <MapPin className="size-4" aria-hidden />
+            <p className="text-muted flex items-start gap-2 text-sm">
+              <MapPin className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
               {t("unknownBody")}
             </p>
             {side === "client" ? (
@@ -244,14 +245,17 @@ export function LiveAircraft({
             ) : null}
           </div>
         ) : (
-          <p className="text-muted flex items-center gap-2 text-sm">
-            <MapPin className="size-4" aria-hidden />
+          <p className="text-muted flex items-start gap-2 text-sm">
+            <MapPin className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden />
             {t("parkedBody")}
           </p>
         )}
 
         {flying && live.stale && seenAgo != null ? (
-          <p role="status" className="border-warning/40 text-warning rounded-[14px] border px-3.5 py-2.5 text-sm">
+          <p
+            role="status"
+            className="border-warning/30 bg-warning/8 text-warning rounded-lg border px-3.5 py-2.5 text-[13px] leading-relaxed"
+          >
             {t("staleBody", { minutes: Math.max(1, Math.round(seenAgo / 60)) })}
           </p>
         ) : null}
