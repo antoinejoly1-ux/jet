@@ -2240,7 +2240,9 @@
       "flightTimeEcho": "= {time}",
       "currency": "Currency"
     },
-    "toFix": "To fix ({count})"
+    "toFix": "To fix ({count})",
+    "toFixTitle": "To fix",
+    "reportDue": "Flight time, fuel and receipts"
   },
   "rates": {
     "title": "Hourly rate",

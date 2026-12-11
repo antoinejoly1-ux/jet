@@ -41,39 +41,35 @@ export default async function PilotFlightPage({ params }: { params: Promise<{ id
     timeZone: OPERATOR_TIME_ZONE,
   });
 
+  const tone = report?.status === "approved" ? "success" : report?.status === "returned" ? "warning" : "accent";
+
   return (
     <>
-      <Link href="/pilot" className="text-muted hover:text-text -ml-1 inline-flex h-11 items-center gap-1 text-sm">
+      <Link
+        href="/pilot"
+        className="text-muted hover:text-text -ml-1 inline-flex h-9 items-center gap-1 pr-2 text-[13px] font-medium transition-colors"
+      >
         <ChevronLeft className="size-4" aria-hidden />
         {t("back")}
       </Link>
-      <header className="mt-2 mb-8">
-        <p className="eyebrow">
-          {flight.registration} · {flight.model}
+      <header className="mt-3 mb-6 sm:mb-8">
+        <p className="text-muted flex flex-wrap items-center gap-2 text-[13px] font-medium">
+          <span className="text-text">{flight.registration}</span>
+          <span aria-hidden>·</span>
+          <span>{flight.model}</span>
+          {report ? <Badge tone={tone}>{t(`statuses.${report.status}`)}</Badge> : null}
         </p>
-        <h1 className="mt-2 text-4xl font-light tracking-tight">
+        <h1 className="mt-1.5 text-[28px] leading-9 font-normal tracking-[-0.015em]">
           {flight.fromAirport} → {flight.toAirport}
         </h1>
-        <p className="text-muted mt-2 text-sm first-letter:uppercase">{when}</p>
-        {report ? (
-          <div className="mt-4">
-            <Badge
-              tone={report.status === "approved" ? "success" : report.status === "returned" ? "warning" : "accent"}
-            >
-              {t(`statuses.${report.status}`)}
-            </Badge>
-          </div>
-        ) : null}
+        <p className="text-muted mt-1 text-sm first-letter:uppercase">{when}</p>
       </header>
 
       {report?.status === "returned" && report.reviewNote ? (
-        <p
-          role="note"
-          className="border-warning/30 bg-warning/8 text-warning mb-8 flex gap-2 rounded-lg border p-4 text-sm"
-        >
+        <p role="note" className="bg-warning/10 text-warning mb-6 flex gap-2 rounded-xl px-4 py-3 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            <strong className="font-semibold">{t("returnedNote")}</strong> {report.reviewNote}
+            <strong className="font-medium">{t("returnedNote")}</strong> {report.reviewNote}
           </span>
         </p>
       ) : null}
@@ -101,18 +97,32 @@ export default async function PilotFlightPage({ params }: { params: Promise<{ id
           }}
         />
       ) : (
-        <dl className="border-border bg-surface divide-border divide-y rounded-lg border text-sm">
-          <div className="flex justify-between gap-4 px-5 py-4">
-            <dt className="text-muted">{t("form.flightTime")}</dt>
-            <dd className="font-medium">{formatHours(report!.flightMinutes, locale)}</dd>
-          </div>
-          {expenses.map((e) => (
-            <div key={e.id} className="flex justify-between gap-4 px-5 py-4">
-              <dt className="text-muted">{t(`form.categories.${e.category}`)}</dt>
-              <dd className="font-medium">{formatMoney(e.amountCents, e.currency, locale)}</dd>
+        <div className="bg-surface border-border shadow-card overflow-hidden rounded-xl border">
+          <div className="border-border grid grid-cols-2 border-b">
+            <div className="px-5 py-4">
+              <p className="text-muted text-[13px]">{t("form.flightTime")}</p>
+              <p className="tabular mt-1 text-[26px] leading-8 font-normal">
+                {formatHours(report!.flightMinutes, locale)}
+              </p>
             </div>
-          ))}
-        </dl>
+            <div className="border-border border-l px-5 py-4">
+              <p className="text-muted text-[13px]">{t("form.fuelLitres")}</p>
+              <p className="tabular mt-1 text-[26px] leading-8 font-normal">
+                {report!.fuelLitres != null ? format.number(report!.fuelLitres) : "—"}
+              </p>
+            </div>
+          </div>
+          {expenses.length ? (
+            <dl className="divide-border divide-y text-sm">
+              {expenses.map((e) => (
+                <div key={e.id} className="flex justify-between gap-4 px-5 py-3">
+                  <dt className="text-muted">{t(`form.categories.${e.category}`)}</dt>
+                  <dd className="tabular font-medium">{formatMoney(e.amountCents, e.currency, locale)}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
       )}
     </>
   );
