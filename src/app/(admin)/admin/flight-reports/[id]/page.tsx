@@ -1,11 +1,12 @@
-import { ChevronLeft, FileText } from "lucide-react";
+import { ChevronLeft, CircleAlert, FileText, ReceiptText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ReviewForms } from "@/components/billing/review-forms";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Money } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -59,11 +60,21 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
   const hasUsd = expenses.some((e) => e.currency === "USD");
   const pct = (bp: number) => format.number(bp / 10000, { style: "percent", maximumFractionDigits: 2 });
 
+  const departs = format.dateTime(report.departsAt, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: OPERATOR_TIME_ZONE,
+  });
+
   return (
     <>
       <Link
         href="/admin/flight-reports"
-        className="text-muted hover:text-text mb-2 -ml-1 inline-flex h-11 items-center gap-1 text-sm"
+        className="text-muted hover:text-text mb-3 -ml-1 inline-flex h-9 items-center gap-1 rounded-full pr-2 text-[13px] font-medium transition-colors"
       >
         <ChevronLeft className="size-4" aria-hidden />
         {t("title")}
@@ -71,75 +82,87 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
       <PageHeader
         eyebrow={
           <>
-            {report.registration} <Badge tone={TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
+            <span className="text-text">{report.registration}</span>
+            <Badge tone={TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
           </>
         }
         title={`${report.fromAirport} → ${report.toAirport}`}
         description={
-          <span className="inline-flex items-center gap-2">
-            {report.pilotName ? <PersonAvatar name={report.pilotName} image={report.pilotImage} /> : null}
-            <span>
-              {t("filedBy", {
-                pilot: report.pilotName ?? t("unknownPilot"),
-                // Same shape as everywhere else: « mercredi 28 octobre 2026, 9 h 00 ».
-                date: format.dateTime(report.departsAt, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZone: OPERATOR_TIME_ZONE,
-                }),
-              })}
-            </span>
+          <span className="flex items-start gap-2">
+            {report.pilotName ? (
+              <span className="mt-0.5 shrink-0">
+                <PersonAvatar name={report.pilotName} image={report.pilotImage} />
+              </span>
+            ) : null}
+            {/* Same shape as everywhere else: « mercredi 28 octobre 2026, 9 h 00 ». */}
+            <span>{t("filedBy", { pilot: report.pilotName ?? t("unknownPilot"), date: departs })}</span>
           </span>
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
-          <Card>
-            <CardTitle className="mb-4">{t("declared")}</CardTitle>
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-muted text-xs">{tp("flightTime")}</dt>
-                <dd className="tabular mt-1 text-2xl font-light">{formatHours(report.flightMinutes, viewer.locale)}</dd>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="p-0 sm:p-0">
+            <div className="px-5 pt-5 sm:px-6 sm:pt-6">
+              <CardTitle>{t("declared")}</CardTitle>
+            </div>
+            <dl className="divide-border grid grid-cols-2 sm:grid-cols-3 sm:divide-x">
+              <div className="px-5 py-5 sm:px-6">
+                <dt className="text-muted text-[13px]">{tp("flightTime")}</dt>
+                <dd className="tabular mt-1.5 text-[26px] leading-8 font-normal tracking-[-0.01em]">
+                  {formatHours(report.flightMinutes, viewer.locale)}
+                </dd>
               </div>
-              <div>
-                <dt className="text-muted text-xs">{tp("fuelLitres")}</dt>
-                <dd className="tabular mt-1 text-2xl font-light">{report.fuelLitres ?? "—"}</dd>
+              <div className="px-5 py-5 sm:px-6">
+                <dt className="text-muted text-[13px]">{tp("fuelLitres")}</dt>
+                <dd className="tabular mt-1.5 text-[26px] leading-8 font-normal tracking-[-0.01em]">
+                  {report.fuelLitres != null ? format.number(report.fuelLitres) : "—"}
+                </dd>
               </div>
-              <div>
-                <dt className="text-muted text-xs">{t("expensesLabel")}</dt>
-                <dd className="tabular mt-1 text-2xl font-light">
-                  {cad(declaredCad)}
-                  {pendingUsd ? <span className="text-muted block text-sm">+ {money(pendingUsd, "USD")}</span> : null}
+              <div className="border-border col-span-2 border-t px-5 py-5 sm:col-span-1 sm:border-t-0 sm:px-6">
+                <dt className="text-muted text-[13px]">{t("expensesLabel")}</dt>
+                <dd className="mt-1.5 text-[26px] leading-8 font-normal tracking-[-0.01em]">
+                  <Money cents={declaredCad} locale={viewer.locale} />
+                  {pendingUsd ? (
+                    <span className="text-muted tabular block text-[13px] leading-5">+ {money(pendingUsd, "USD")}</span>
+                  ) : null}
                 </dd>
               </div>
             </dl>
-            {report.notes ? <p className="text-muted mt-5 text-sm whitespace-pre-line">{report.notes}</p> : null}
-            {report.reviewNote ? (
-              <p className="text-warning mt-4 text-sm">
-                {t("lastNote")} {report.reviewNote}
-              </p>
+            {report.notes || report.reviewNote ? (
+              <div className="border-border flex flex-col gap-3 border-t px-5 py-5 sm:px-6">
+                {report.notes ? (
+                  <p className="text-text text-sm leading-relaxed whitespace-pre-line">{report.notes}</p>
+                ) : null}
+                {report.reviewNote ? (
+                  <p className="bg-warning/10 text-warning flex gap-2 rounded-lg px-3.5 py-2.5 text-sm">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <span>
+                      <span className="font-medium">{t("lastNote")}</span> {report.reviewNote}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
             ) : null}
           </Card>
 
-          <Card>
-            <CardTitle className="mb-4">{t("expensesLabel")}</CardTitle>
+          <Card className="p-0 sm:p-0">
+            <div className="flex items-baseline justify-between gap-3 px-5 pt-5 pb-2 sm:px-6 sm:pt-6">
+              <CardTitle>{t("expensesLabel")}</CardTitle>
+              <span className="text-faint tabular text-[13px]">{expenses.length}</span>
+            </div>
             {expenses.length === 0 ? (
-              <p className="text-muted text-sm">{t("noExpenses")}</p>
+              <p className="text-muted px-5 pb-6 text-sm sm:px-6">{t("noExpenses")}</p>
             ) : (
               <ul className="divide-border divide-y">
                 {expenses.map((e) => (
-                  <li key={e.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+                  <li key={e.id} className="flex items-center gap-4 px-5 py-3.5 sm:px-6">
                     {e.receiptFileId ? (
                       <a
                         href={`/files/${e.receiptFileId}?inline=1`}
                         target="_blank"
                         rel="noreferrer"
-                        className="border-border bg-surface-muted flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border"
+                        className="border-border bg-surface-muted hover:border-faint flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border transition-colors"
                         aria-label={t("openReceipt", { category: tp(`categories.${e.category}`) })}
                       >
                         {e.receiptType?.startsWith("image/") ? (
@@ -147,23 +170,27 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={`/files/${e.receiptFileId}?inline=1`} alt="" className="size-full object-cover" />
                         ) : (
-                          <FileText className="text-muted size-5" aria-hidden />
+                          <FileText className="text-muted size-4" aria-hidden />
                         )}
                       </a>
                     ) : (
-                      <span className="border-border text-muted flex size-14 shrink-0 items-center justify-center rounded-[10px] border border-dashed text-[10px]">
-                        {t("noReceipt")}
+                      <span
+                        className="border-border text-faint flex size-11 shrink-0 items-center justify-center rounded-lg border border-dashed"
+                        title={t("noReceipt")}
+                      >
+                        <ReceiptText className="size-4" aria-hidden />
+                        <span className="sr-only">{t("noReceipt")}</span>
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium">{tp(`categories.${e.category}`)}</p>
-                      <p className="text-muted text-sm">
+                      <p className="text-sm font-medium">{tp(`categories.${e.category}`)}</p>
+                      <p className="text-muted truncate text-[13px]">
                         {t(`payers.${e.paidBy}`)}
                         {e.note ? ` · ${e.note}` : ""}
                       </p>
-                      {isIncluded(e) ? <p className="text-muted text-xs">{t("fuelIncluded")}</p> : null}
+                      {isIncluded(e) ? <p className="text-faint text-xs">{t("fuelIncluded")}</p> : null}
                     </div>
-                    <span className="tabular text-right font-medium">
+                    <span className="tabular shrink-0 text-right text-sm font-medium">
                       {money(e.amountCents, e.currency)}
                       {e.currency !== "CAD" && e.amountCadCents != null ? (
                         <span className="text-muted block text-xs font-normal">= {cad(e.amountCadCents)}</span>
@@ -176,28 +203,31 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
           </Card>
 
           <Card>
-            <CardTitle className="mb-1">{t("chargesTitle")}</CardTitle>
-            <p className="text-muted mb-4 text-sm">{t("chargesBody")}</p>
+            <CardHeader title={t("chargesTitle")} description={t("chargesBody")} />
             {charges && rate ? (
-              <dl className="divide-border divide-y text-sm">
+              <dl className="text-sm">
                 {charges.lines.map((l) => (
-                  <div key={l.part} className="flex justify-between gap-4 py-2.5">
+                  <div key={l.part} className="border-border flex justify-between gap-4 border-b py-3">
                     <dt className="text-muted">
-                      {tr(`parts.${l.part}`)} · {cad(l.perHourCents)} {tr("perHourShort")}
+                      {tr(`parts.${l.part}`)}
+                      <span className="text-faint tabular">
+                        {" "}
+                        · {cad(l.perHourCents)} {tr("perHourShort")}
+                      </span>
                     </dt>
                     <dd className="tabular">{cad(l.cents)}</dd>
                   </div>
                 ))}
                 {includedFuel.length ? (
-                  <div className="flex justify-between gap-4 py-2.5">
+                  <div className="border-border flex justify-between gap-4 border-b py-3">
                     <dt className="text-muted">
                       {t("fuelIncluded")}
-                      <span className="text-muted/80 block text-xs">{t("fuelIncludedBody")}</span>
+                      <span className="text-faint mt-0.5 block text-xs">{t("fuelIncludedBody")}</span>
                     </dt>
-                    <dd className="tabular text-muted">{t("notBilled")}</dd>
+                    <dd className="text-faint shrink-0">{t("notBilled")}</dd>
                   </div>
                 ) : null}
-                <div className="flex justify-between gap-4 py-2.5">
+                <div className="border-border flex justify-between gap-4 border-b py-3">
                   <dt className="text-muted">{t("expensesAtCost")}</dt>
                   <dd className="tabular text-right">
                     {cad(billedCad)}
@@ -206,16 +236,21 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                     ) : null}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4 pt-3 text-base">
+                <div className="flex items-baseline justify-between gap-4 pt-4">
                   <dt className="font-medium">{t("beforeTaxes")}</dt>
-                  <dd className="tabular font-semibold">{cad(charges.totalCents + billedCad)}</dd>
+                  <dd className="text-2xl font-normal tracking-[-0.01em]">
+                    <Money cents={charges.totalCents + billedCad} locale={viewer.locale} />
+                  </dd>
                 </div>
                 {billedUsdPending ? <p className="text-muted pt-2 text-xs">{t("usdAtApproval")}</p> : null}
               </dl>
             ) : (
-              <p className="text-warning text-sm">
+              <p className="bg-warning/10 text-warning rounded-lg px-3.5 py-2.5 text-sm">
                 {t("noRate")}{" "}
-                <Link href={`/admin/aircraft/${report.aircraftId}#rate`} className="underline underline-offset-4">
+                <Link
+                  href={`/admin/aircraft/${report.aircraftId}#rate`}
+                  className="font-medium underline underline-offset-4"
+                >
                   {t("setRate")}
                 </Link>
               </p>
@@ -223,9 +258,9 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
           </Card>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <Card className="h-fit">
-            <CardTitle className="mb-4">{t("decision")}</CardTitle>
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
+          <Card>
+            <CardHeader title={t("decision")} />
             {report.status === "submitted" && can(viewer, "finance:write") ? (
               <ReviewForms
                 approve={approveReportAction.bind(null, report.id)}
@@ -235,7 +270,7 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                 shares={shareOptions.map((s) => ({ id: s.id, label: `${s.ownerName} · ${pct(s.percentageBp)}` }))}
               />
             ) : (
-              <p className="text-muted text-sm">
+              <p className="text-muted text-sm leading-relaxed">
                 {report.status === "approved"
                   ? report.usdCadRate
                     ? `${t("approvedFor", { owner: report.ownerName ?? "—" })} ${t("approvedRate", { rate: format.number(Number(report.usdCadRate), { maximumFractionDigits: 6 }) })}`
@@ -247,15 +282,18 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
             )}
           </Card>
           {report.invoiceId ? (
-            <Card className="h-fit">
-              <CardTitle className="mb-3">{t("invoiceTitle")}</CardTitle>
-              <Button asChild variant="secondary">
-                <Link href={`/admin/invoices/${report.invoiceId}`}>{t("openInvoice")}</Link>
+            <Card>
+              <CardHeader title={t("invoiceTitle")} />
+              <Button asChild variant="outline" className="w-full">
+                <Link href={`/admin/invoices/${report.invoiceId}`}>
+                  <FileText aria-hidden />
+                  {t("openInvoice")}
+                </Link>
               </Button>
             </Card>
           ) : report.status === "approved" ? (
-            <Card className="h-fit">
-              <CardTitle className="mb-3">{t("invoiceTitle")}</CardTitle>
+            <Card>
+              <CardHeader title={t("invoiceTitle")} />
               {draft ? (
                 <InvoicePreview
                   draft={draft}
@@ -267,16 +305,52 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                   }
                 />
               ) : (
-                <p className="text-warning text-sm">
+                <p className="bg-warning/10 text-warning rounded-lg px-3.5 py-2.5 text-sm">
                   {t("noCompany")}{" "}
-                  <Link href={`/admin/aircraft/${report.aircraftId}/edit`} className="underline underline-offset-4">
+                  <Link
+                    href={`/admin/aircraft/${report.aircraftId}/edit`}
+                    className="font-medium underline underline-offset-4"
+                  >
                     {t("setCompany")}
                   </Link>
                 </p>
               )}
             </Card>
           ) : null}
-        </div>
+          <Card>
+            <CardHeader title={t("details")} className="mb-2" />
+            <dl className="divide-border divide-y text-sm">
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{t("aircraft")}</dt>
+                <dd className="text-right font-medium">{report.registration}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{t("cols.pilot")}</dt>
+                <dd className="text-right">{report.pilotName ?? t("unknownPilot")}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{t("cols.owner")}</dt>
+                <dd className="text-right">{report.ownerName ?? t("noOwner")}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-2.5">
+                <dt className="text-muted">{t("departure")}</dt>
+                <dd className="tabular text-right">
+                  {format.dateTime(report.departsAt, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: OPERATOR_TIME_ZONE,
+                  })}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4 pt-2.5">
+                <dt className="text-muted">{t("cols.status")}</dt>
+                <dd>
+                  <Badge tone={TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
+                </dd>
+              </div>
+            </dl>
+          </Card>
+        </aside>
       </div>
     </>
   );

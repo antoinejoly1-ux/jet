@@ -45,7 +45,7 @@ export function PasswordField({
           aria-pressed={shown}
           aria-label={shown ? t("hidePassword") : t("showPassword")}
           aria-controls={id}
-          className="text-muted hover:text-text absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[14px]"
+          className="text-muted hover:text-text absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg"
         >
           {shown ? (
             <EyeOff className="size-[18px]" strokeWidth={1.75} aria-hidden />

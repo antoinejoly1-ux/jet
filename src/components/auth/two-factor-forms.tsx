@@ -77,7 +77,7 @@ export function TwoFactorChallenge({ next }: { next: string }) {
         <ShieldCheck className="size-5" aria-hidden />
       </div>
       <div>
-        <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("verifyTitle")}</h1>
+        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("verifyTitle")}</h1>
         <p className="text-muted mt-2 text-[15px] leading-relaxed">
           {mode === "app" ? t("verifyBody") : t("backupBody")}
         </p>
@@ -234,7 +234,7 @@ export function TwoFactorSetup({
     <div className="flex flex-col gap-5">
       <ol aria-label={t("progress")} className="flex gap-1.5">
         {[0, 1, 2, 3].map((i) => (
-          <li key={i} className={`h-1 flex-1 rounded-full ${i <= stepIndex ? "bg-primary" : "bg-surface-muted"}`}>
+          <li key={i} className={`h-1 flex-1 rounded-full ${i <= stepIndex ? "bg-accent" : "bg-surface-muted"}`}>
             <span className="sr-only">{i < stepIndex ? t("stepDone") : i === stepIndex ? t("stepCurrent") : ""}</span>
           </li>
         ))}
@@ -244,7 +244,7 @@ export function TwoFactorSetup({
       {step === "intro" ? (
         <>
           <div>
-            <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("setupTitle")}</h1>
+            <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("setupTitle")}</h1>
             <p className="text-muted mt-2 text-[15px] leading-relaxed">
               {required ? t("setupRequiredBody") : t("setupBody")}
             </p>
@@ -284,7 +284,7 @@ export function TwoFactorSetup({
       {step === "scan" ? (
         <>
           <div>
-            <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("scanTitle")}</h1>
+            <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("scanTitle")}</h1>
             <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("scanBody")}</p>
           </div>
           <div className="flex justify-center">
@@ -326,7 +326,7 @@ export function TwoFactorSetup({
       {step === "confirm" ? (
         <>
           <div>
-            <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("confirmTitle")}</h1>
+            <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("confirmTitle")}</h1>
             <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("confirmBody")}</p>
           </div>
           <CodeInput
@@ -349,7 +349,7 @@ export function TwoFactorSetup({
       {step === "codes" ? (
         <>
           <div>
-            <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("codesTitle")}</h1>
+            <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("codesTitle")}</h1>
             <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("codesBody")}</p>
           </div>
           <ul

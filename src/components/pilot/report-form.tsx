@@ -7,6 +7,7 @@ import { submitReportAction } from "@/app/pilot/actions";
 import { uploadFile } from "@/components/files/upload";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Select } from "@/components/ui/select";
 import { TextareaField } from "@/components/ui/textarea";
@@ -97,12 +98,12 @@ export function ReportForm({
   const payload = JSON.stringify(rows.map(({ key: _key, ...r }) => r));
 
   return (
-    <form action={action} className="flex flex-col gap-8" noValidate>
+    <form action={action} className="flex flex-col gap-6" noValidate>
       <input type="hidden" name="flightId" value={flightId} />
       <input type="hidden" name="expenses" value={payload} />
       <FormAlert state={state} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="bg-surface border-border shadow-card grid grid-cols-1 gap-4 rounded-xl border p-4 sm:grid-cols-2 sm:p-5">
         <div className="flex flex-col gap-1">
           <Field
             id="flightTime"
@@ -116,7 +117,7 @@ export function ReportForm({
             error={err("flightTime")}
             required
           />
-          <p id="flightTime-echo" aria-live="polite" className="text-sm font-medium">
+          <p id="flightTime-echo" aria-live="polite" className="text-accent text-[13px] font-medium">
             {minutes && minutes <= 24 * 60 ? t("flightTimeEcho", { time: formatHours(minutes, locale) }) : ""}
           </p>
         </div>
@@ -132,10 +133,10 @@ export function ReportForm({
 
       <section aria-labelledby="expenses-title" className="flex flex-col gap-3">
         <div>
-          <h2 id="expenses-title" className="text-xl font-light tracking-tight">
+          <h2 id="expenses-title" className="text-[15px] font-medium">
             {t("expenses")}
           </h2>
-          <p className="text-muted mt-1 text-sm">{t("expensesBody")}</p>
+          <p className="text-muted mt-0.5 text-[13px]">{t("expensesBody")}</p>
         </div>
         {err("expenses") ? <p className="text-danger text-xs font-medium">{err("expenses")}</p> : null}
         <ul className="flex flex-col gap-3">
@@ -153,28 +154,35 @@ export function ReportForm({
           ))}
         </ul>
         <div>
-          <Button type="button" variant="secondary" onClick={() => setRows((rs) => [...rs, blank()])}>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full sm:w-auto"
+            onClick={() => setRows((rs) => [...rs, blank()])}
+          >
             <Plus aria-hidden />
             {t("addExpense")}
           </Button>
         </div>
       </section>
 
-      <TextareaField
-        id="notes"
-        name="notes"
-        label={t("notes")}
-        placeholder={t("notesPlaceholder")}
-        rows={3}
-        defaultValue={submitted(state, "notes", initial.notes)}
-      />
+      <div className="bg-surface border-border shadow-card rounded-xl border p-4 sm:p-5">
+        <TextareaField
+          id="notes"
+          name="notes"
+          label={t("notes")}
+          placeholder={t("notesPlaceholder")}
+          rows={3}
+          defaultValue={submitted(state, "notes", initial.notes)}
+        />
+      </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <Button
           type="submit"
           size="lg"
           disabled={pending || uploading !== null}
-          className={cn(pending && "opacity-70")}
+          className={cn("w-full sm:w-auto", pending && "opacity-70")}
         >
           {pending ? t("sending") : t("send")}
         </Button>
@@ -203,23 +211,21 @@ function ExpenseItem({
   const t = useTranslations("pilot.form");
   const id = useId();
   return (
-    <li className="border-border bg-surface flex flex-col gap-3 rounded-lg border p-4">
+    <li className="bg-surface border-border shadow-card flex flex-col gap-4 rounded-xl border p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow">{t("expenseN", { n: index + 1 })}</p>
+        <p className="text-[13px] font-medium">{t("expenseN", { n: index + 1 })}</p>
         <button
           type="button"
           onClick={onRemove}
           aria-label={t("removeExpense", { n: index + 1 })}
-          className="text-muted hover:text-danger hover:bg-surface-muted -m-2 flex size-11 items-center justify-center rounded-full"
+          className="text-muted hover:text-danger hover:bg-surface-muted -my-2 -mr-2 flex size-10 items-center justify-center rounded-full"
         >
           <Trash2 className="size-4" aria-hidden />
         </button>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-cat`} className="text-muted text-xs font-medium tracking-[0.04em]">
-            {t("category")}
-          </label>
+          <Label htmlFor={`${id}-cat`}>{t("category")}</Label>
           <Select
             id={`${id}-cat`}
             value={row.category}
@@ -246,7 +252,7 @@ function ExpenseItem({
           <div
             role="radiogroup"
             aria-label={t("currency")}
-            className="border-border bg-surface-muted inline-flex h-11 shrink-0 rounded-md border p-0.5"
+            className="bg-surface-muted inline-flex h-10 shrink-0 rounded-full p-1"
           >
             {(["CAD", "USD"] as const).map((c) => (
               <button
@@ -256,8 +262,8 @@ function ExpenseItem({
                 aria-checked={row.currency === c}
                 onClick={() => onChange({ currency: c })}
                 className={cn(
-                  "text-muted min-w-12 rounded-[5px] px-2.5 text-sm font-semibold",
-                  row.currency === c && "bg-surface text-text shadow-sm",
+                  "text-muted min-w-12 rounded-full px-3 text-[13px] font-medium transition-colors",
+                  row.currency === c && "bg-surface text-text shadow-card",
                 )}
               >
                 {c}
@@ -266,9 +272,7 @@ function ExpenseItem({
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-paid`} className="text-muted text-xs font-medium tracking-[0.04em]">
-            {t("paidBy")}
-          </label>
+          <Label htmlFor={`${id}-paid`}>{t("paidBy")}</Label>
           <Select
             id={`${id}-paid`}
             value={row.paidBy}
@@ -285,10 +289,10 @@ function ExpenseItem({
           onChange={(e) => onChange({ note: e.target.value })}
         />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="border-border -mx-4 flex flex-wrap items-center gap-3 border-t px-4 pt-4 sm:-mx-5 sm:px-5">
         <label
           className={cn(
-            "border-border hover:bg-surface-muted inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium",
+            "border-border bg-surface shadow-card hover:bg-surface-sunken inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
             "has-[:focus-visible]:ring-accent/60 has-[:focus-visible]:ring-2",
             row.receiptFileId && "border-success/40 text-success",
           )}

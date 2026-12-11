@@ -4,8 +4,12 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { FilterPills } from "@/components/ui/filter-pills";
+import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
+import { Money } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
 import { Person } from "@/components/ui/person";
+import { Table, TableCard, TD, TH, THead, TR } from "@/components/ui/table";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -19,9 +23,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
+const VIEWS = ["all", "waiting", "toInvoice", "decided"] as const;
+type View = (typeof VIEWS)[number];
 
-/** Flight reports from the pilots: those to check first, then the latest decided. */
-export default async function FlightReportsPage() {
+/** A link that covers its whole table row, so the row is one click target. */
+const rowLink = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
+
+/** Flight reports from the pilots: figures first, then those to check, to invoice, and the latest decided. */
+export default async function FlightReportsPage({ searchParams }: PageProps<"/admin/flight-reports">) {
   const viewer = await requireStaff();
   const t = await getTranslations("flightReports");
   if (!can(viewer, "finance:read"))
@@ -31,106 +40,232 @@ export default async function FlightReportsPage() {
         <EmptyState icon={ClipboardCheck} title={t("noAccessTitle")} body={t("noAccessBody")} />
       </>
     );
+  const { show } = await searchParams;
+  const view: View = (VIEWS as readonly string[]).includes(String(show)) ? (show as View) : "all";
   const format = await getFormatter();
   const [{ waiting, decided }, toInvoice] = await Promise.all([
     listReportsForReview(db, viewer),
     listToInvoice(db, viewer),
   ]);
   const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeZone: OPERATOR_TIME_ZONE });
+  const locale = viewer.locale;
+  const waitingMinutes = waiting.reduce((s, r) => s + r.flightMinutes, 0);
+  const waitingCad = waiting.reduce((s, r) => s + r.expensesCents, 0);
+  const waitingUsd = waiting.reduce((s, r) => s + r.usdCents, 0);
+  const waitingReceipts = waiting.reduce((s, r) => s + r.expenseCount, 0);
+  const oldest = waiting[0];
 
-  const Row = ({ r }: { r: (typeof waiting)[number] }) => (
-    <li>
-      <Link
-        href={`/admin/flight-reports/${r.id}`}
-        className="hover:bg-surface-muted flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
-      >
-        <div className="min-w-0 flex-1">
-          <p className="font-medium">
-            {r.registration} · {r.fromAirport} → {r.toAirport}
-          </p>
-          <p className="text-muted text-sm">
-            {when(r.departsAt)} · {r.pilotName ? <Person name={r.pilotName} image={r.pilotImage} /> : t("unknownPilot")}{" "}
-            · {r.ownerName ?? t("noOwner")}
-          </p>
-        </div>
-        <div className="flex items-center gap-4 text-sm">
-          <span className="tabular">{formatHours(r.flightMinutes, viewer.locale)}</span>
-          <span className="tabular text-muted">
-            {r.expenseCount
-              ? t("expensesSummary", {
-                  count: r.expenseCount,
-                  total: r.usdCents
-                    ? `${formatMoney(r.expensesCents, "CAD", viewer.locale)} + ${formatMoney(r.usdCents, "USD", viewer.locale)}`
-                    : formatMoney(r.expensesCents, "CAD", viewer.locale),
-                })
-              : t("noExpenses")}
-          </span>
-          <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
-          <ChevronRight className="text-muted size-4" aria-hidden />
-        </div>
-      </Link>
-    </li>
+  type Report = (typeof waiting)[number];
+  const reportTable = (rows: Report[]) => (
+    <Table>
+      <THead>
+        <tr>
+          <TH>{t("cols.flight")}</TH>
+          <TH className="hidden md:table-cell">{t("cols.pilot")}</TH>
+          <TH className="hidden xl:table-cell">{t("cols.owner")}</TH>
+          <TH numeric className="hidden sm:table-cell">
+            {t("cols.time")}
+          </TH>
+          <TH numeric>{t("cols.expenses")}</TH>
+          <TH className="hidden sm:table-cell">{t("cols.status")}</TH>
+          <TH className="hidden w-10 sm:table-cell">
+            <span className="sr-only">{t("cols.open")}</span>
+          </TH>
+        </tr>
+      </THead>
+      <tbody>
+        {rows.map((r) => (
+          <TR key={r.id} className="relative cursor-pointer">
+            <TD className="py-3">
+              <Link href={`/admin/flight-reports/${r.id}`} className={`font-medium ${rowLink}`}>
+                {r.registration} · {r.fromAirport} → {r.toAirport}
+              </Link>
+              <p className="text-muted mt-0.5 text-[13px]">
+                {when(r.departsAt)}
+                <span className="md:hidden"> · {r.pilotName ?? t("unknownPilot")}</span>
+                <span className="sm:hidden"> · {formatHours(r.flightMinutes, locale)}</span>
+              </p>
+            </TD>
+            <TD className="text-muted hidden md:table-cell">
+              {r.pilotName ? <Person name={r.pilotName} image={r.pilotImage} /> : t("unknownPilot")}
+            </TD>
+            <TD className="text-muted hidden max-w-56 truncate xl:table-cell">{r.ownerName ?? t("noOwner")}</TD>
+            <TD numeric className="hidden sm:table-cell">
+              {formatHours(r.flightMinutes, locale)}
+            </TD>
+            <TD numeric className="py-3">
+              {r.expenseCount ? (
+                <>
+                  <span className="font-medium">{formatMoney(r.expensesCents, "CAD", locale)}</span>
+                  <p className="text-muted text-xs">
+                    {r.usdCents ? `+ ${formatMoney(r.usdCents, "USD", locale)} · ` : ""}
+                    {t("receipts", { count: r.expenseCount })}
+                  </p>
+                </>
+              ) : (
+                <span className="text-faint">{t("noExpenses")}</span>
+              )}
+              <span className="mt-1 block sm:hidden">
+                <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
+              </span>
+            </TD>
+            <TD className="hidden sm:table-cell">
+              <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
+            </TD>
+            <TD className="hidden sm:table-cell">
+              <ChevronRight className="text-faint size-4" aria-hidden />
+            </TD>
+          </TR>
+        ))}
+      </tbody>
+    </Table>
+  );
+
+  const section = (id: string, title: string, count: number, children: React.ReactNode) => (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="flex items-baseline gap-2 text-[15px] font-medium">
+        {title}
+        <span className="text-faint tabular text-[13px] font-normal">{count}</span>
+      </h2>
+      {children}
+    </section>
   );
 
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <section aria-labelledby="waiting" className="flex flex-col gap-3">
-        <h2 id="waiting" className="eyebrow">
-          {t("waiting", { count: waiting.length })}
-        </h2>
-        {waiting.length === 0 ? (
-          <EmptyState icon={ClipboardCheck} title={t("emptyTitle")} body={t("emptyBody")} />
-        ) : (
-          <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
-            {waiting.map((r) => (
-              <Row key={r.id} r={r} />
-            ))}
-          </ul>
-        )}
-      </section>
-      {toInvoice.length ? (
-        <section aria-labelledby="to-invoice" className="mt-12 flex flex-col gap-3">
-          <h2 id="to-invoice" className="eyebrow">
-            {t("toInvoice", { count: toInvoice.length })}
-          </h2>
-          <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
-            {toInvoice.map((r) => (
-              <li key={r.id}>
-                <Link
-                  href={`/admin/flight-reports/${r.id}`}
-                  className="hover:bg-surface-muted flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:gap-6"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">
-                      {r.registration} · {r.fromAirport} → {r.toAirport}
-                    </p>
-                    <p className="text-muted text-sm">
-                      {when(r.departsAt)} · {r.ownerName ?? t("noOwner")} · {r.companyName ?? t("noCompanyShort")}
-                    </p>
-                  </div>
-                  <span className="text-accent flex items-center gap-1 text-sm font-medium">
-                    {t("toInvoiceCta")}
-                    <ChevronRight className="size-4" aria-hidden />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {decided.length ? (
-        <section aria-labelledby="decided" className="mt-12 flex flex-col gap-3">
-          <h2 id="decided" className="eyebrow">
-            {t("decided")}
-          </h2>
-          <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
-            {decided.map((r) => (
-              <Row key={r.id} r={r} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
+
+      <InstrumentStrip className="mb-8">
+        <Instrument
+          label={t("stats.waiting")}
+          value={waiting.length}
+          caption={oldest ? t("stats.oldest", { date: when(oldest.departsAt) }) : t("stats.nothingWaiting")}
+        />
+        <Instrument
+          label={t("stats.hours")}
+          value={formatHours(waitingMinutes, locale)}
+          caption={t("stats.hoursCaption", { count: waiting.length })}
+        />
+        <Instrument
+          label={t("stats.expenses")}
+          value={<Money cents={waitingCad} locale={locale} />}
+          caption={
+            waitingUsd ? `+ ${formatMoney(waitingUsd, "USD", locale)}` : t("receipts", { count: waitingReceipts })
+          }
+        />
+        <Instrument label={t("stats.toInvoice")} value={toInvoice.length} caption={t("stats.toInvoiceCaption")} />
+      </InstrumentStrip>
+
+      <FilterPills
+        label={t("filters")}
+        className="mb-6"
+        items={VIEWS.map((v) => ({
+          href: v === "all" ? "/admin/flight-reports" : `/admin/flight-reports?show=${v}`,
+          label: t(`views.${v}`),
+          count:
+            v === "waiting"
+              ? waiting.length
+              : v === "toInvoice"
+                ? toInvoice.length
+                : v === "decided"
+                  ? decided.length
+                  : undefined,
+          active: view === v,
+        }))}
+      />
+
+      <div className="flex flex-col gap-10">
+        {view === "all" || view === "waiting"
+          ? section(
+              "waiting",
+              t("views.waiting"),
+              waiting.length,
+              <>
+                {waiting.length === 0 ? (
+                  <EmptyState icon={ClipboardCheck} title={t("emptyTitle")} body={t("emptyBody")} />
+                ) : (
+                  <TableCard>{reportTable(waiting)}</TableCard>
+                )}
+              </>,
+            )
+          : null}
+
+        {(view === "all" && toInvoice.length) || view === "toInvoice"
+          ? section(
+              "to-invoice",
+              t("views.toInvoice"),
+              toInvoice.length,
+              <>
+                {toInvoice.length === 0 ? (
+                  <EmptyState icon={ClipboardCheck} title={t("noneToInvoiceTitle")} body={t("noneToInvoiceBody")} />
+                ) : (
+                  <TableCard>
+                    <Table>
+                      <THead>
+                        <tr>
+                          <TH>{t("cols.flight")}</TH>
+                          <TH className="hidden md:table-cell">{t("cols.owner")}</TH>
+                          <TH className="hidden lg:table-cell">{t("cols.company")}</TH>
+                          <TH numeric className="hidden sm:table-cell">
+                            {t("cols.time")}
+                          </TH>
+                          <TH numeric>
+                            <span className="sr-only">{t("cols.open")}</span>
+                          </TH>
+                        </tr>
+                      </THead>
+                      <tbody>
+                        {toInvoice.map((r) => (
+                          <TR key={r.id} className="relative cursor-pointer">
+                            <TD className="py-3">
+                              <Link href={`/admin/flight-reports/${r.id}`} className={`font-medium ${rowLink}`}>
+                                {r.registration} · {r.fromAirport} → {r.toAirport}
+                              </Link>
+                              <p className="text-muted mt-0.5 text-[13px]">
+                                {when(r.departsAt)}
+                                <span className="md:hidden"> · {r.ownerName ?? t("noOwner")}</span>
+                              </p>
+                            </TD>
+                            <TD className="text-muted hidden max-w-56 truncate md:table-cell">
+                              {r.ownerName ?? t("noOwner")}
+                            </TD>
+                            <TD className="text-muted hidden max-w-56 truncate lg:table-cell">
+                              {r.companyName ?? t("noCompanyShort")}
+                            </TD>
+                            <TD numeric className="hidden sm:table-cell">
+                              {formatHours(r.flightMinutes, locale)}
+                            </TD>
+                            <TD numeric>
+                              <span className="text-accent inline-flex items-center gap-0.5 text-[13px] font-medium">
+                                {t("toInvoiceCta")}
+                                <ChevronRight className="size-4" aria-hidden />
+                              </span>
+                            </TD>
+                          </TR>
+                        ))}
+                      </tbody>
+                    </Table>
+                  </TableCard>
+                )}
+              </>,
+            )
+          : null}
+
+        {(view === "all" && decided.length) || view === "decided"
+          ? section(
+              "decided",
+              t("decided"),
+              decided.length,
+              <>
+                {decided.length === 0 ? (
+                  <EmptyState icon={ClipboardCheck} title={t("noneDecidedTitle")} body={t("noneDecidedBody")} />
+                ) : (
+                  <TableCard>{reportTable(decided)}</TableCard>
+                )}
+              </>,
+            )
+          : null}
+      </div>
     </>
   );
 }

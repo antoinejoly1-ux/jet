@@ -106,7 +106,7 @@ export function SignInForm({
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("signInTitle")}</h1>
+        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("signInTitle")}</h1>
         <p className="text-muted mt-2 text-[15px]">{t("signInSubtitle")}</p>
       </div>
       {error ? <Alert tone="danger">{error}</Alert> : null}

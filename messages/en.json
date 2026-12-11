@@ -832,7 +832,12 @@
     "developersTitle": "Developers",
     "developersBody": "API keys and webhooks to connect other software.",
     "members": "{count, plural, one {# person} other {# people}} on the Univair team",
-    "profileBody": "Your name, photo, appearance and security."
+    "profileBody": "Your name, photo, appearance and security.",
+    "sectionsNav": "Admin settings sections",
+    "groupOrganization": "Univair",
+    "groupPersonal": "You",
+    "privacyShort": "Privacy",
+    "securedCount": "{count} of {total} with 2-step verification"
   },
   "audit": {
     "empty": "Nothing to show yet.",
@@ -961,7 +966,10 @@
       "transaction": "transaction",
       "user": "user",
       "webhook": "webhook"
-    }
+    },
+    "when": "Date",
+    "what": "Action",
+    "ip": "IP address"
   },
   "files": {
     "uploading": "Uploading {name}…",
@@ -1098,7 +1106,15 @@
     "added": "Entry added.",
     "ledgerRule": "Entries are never edited: to correct one, reverse it and enter the right one.",
     "exportCsv": "Export (CSV)",
-    "truncated": "Showing the {count} most recent entries. Choose a share to see the others."
+    "truncated": "Showing the {count} most recent entries. Choose a share to see the others.",
+    "totals": {
+      "cost": "Costs {year}",
+      "revenue": "Revenue {year}",
+      "payment": "Payments {year}",
+      "count": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
+      "entries": "Entries shown",
+      "truncated": "Most recent only"
+    }
   },
   "budgets": {
     "title": "Budgets and hours",
@@ -1187,7 +1203,9 @@
       "dmy": "Day/month/year (31/01/2026)",
       "mdy": "Month/day/year (01/31/2026)"
     },
-    "sampleCaption": "The first {count} rows, as they'll be imported"
+    "sampleCaption": "The first {count} rows, as they'll be imported",
+    "columnsTitle": "Expected columns",
+    "columnsBody": "Names can differ: you match them in step 2. Type, category and description are optional."
   },
   "finances": {
     "title": "Finances",
@@ -1732,7 +1750,15 @@
     "mustReport": "Report to the CAI",
     "reportedToCaiOn": "Reported to the CAI on",
     "peopleNotifiedOn": "People notified on",
-    "saveReporting": "Save"
+    "saveReporting": "Save",
+    "stats": {
+      "open": "Open requests",
+      "closed": "Closed requests",
+      "closedCaption": "Handled or refused",
+      "incidents": "Incidents recorded",
+      "toReport": "{count, plural, one {# to report to the CAI} other {# to report to the CAI}}",
+      "nothingToReport": "Nothing to report"
+    }
   },
   "developers": {
     "title": "Developers",
@@ -2279,7 +2305,9 @@
       "flightTimeEcho": "= {time}",
       "currency": "Currency"
     },
-    "toFix": "To fix ({count})"
+    "toFix": "To fix ({count})",
+    "toFixTitle": "To fix",
+    "reportDue": "Flight time, fuel and receipts"
   },
   "rates": {
     "title": "Hourly rate",
@@ -2363,7 +2391,42 @@
     "usdAtApproval": "US-dollar receipts are converted at the rate entered on approval.",
     "usdRate": "Exchange rate USD → CAD",
     "usdRateHint": "Canadian dollars for US$1, from the card statement. E.g. 1.3850",
-    "approvedRate": "USD → CAD rate: {rate}."
+    "approvedRate": "USD → CAD rate: {rate}.",
+    "filters": "Filter reports",
+    "views": {
+      "all": "All",
+      "waiting": "To review",
+      "toInvoice": "To invoice",
+      "decided": "Decided"
+    },
+    "receipts": "{count, plural, =0 {No receipts} one {# expense} other {# expenses}}",
+    "stats": {
+      "waiting": "Reports to review",
+      "oldest": "Since {date}",
+      "nothingWaiting": "Nothing waiting",
+      "hours": "Hours to review",
+      "hoursCaption": "{count, plural, =0 {No reports} one {Across # report} other {Across # reports}}",
+      "expenses": "Expenses to review",
+      "toInvoice": "To invoice",
+      "toInvoiceCaption": "Approved, not yet invoiced"
+    },
+    "cols": {
+      "flight": "Flight",
+      "pilot": "Pilot",
+      "owner": "Owner",
+      "company": "Company",
+      "time": "Flight time",
+      "expenses": "Expenses",
+      "status": "Status",
+      "open": "Open"
+    },
+    "noneToInvoiceTitle": "Nothing to invoice",
+    "noneToInvoiceBody": "Approved reports wait here for their invoice.",
+    "noneDecidedTitle": "No decided reports",
+    "noneDecidedBody": "Approved or returned reports will show here.",
+    "details": "Details",
+    "aircraft": "Aircraft",
+    "departure": "Departure"
   },
   "invoiceDetail": {
     "title": "Invoice",

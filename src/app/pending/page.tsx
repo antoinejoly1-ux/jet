@@ -29,13 +29,13 @@ export default async function PendingPage() {
       <div className="flex flex-col gap-6">
         <TeamFaces />
         <div>
-          <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("title")}</h1>
-          <p className="text-muted mt-3 text-sm leading-relaxed">{t("body", { email: viewer.email })}</p>
+          <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("title")}</h1>
+          <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("body", { email: viewer.email })}</p>
         </div>
         <ContactButtons />
         <div className="flex flex-col items-start gap-3">
           <p className="text-muted text-xs">{t("delay")}</p>
-          <Button asChild variant="secondary">
+          <Button asChild variant="outline">
             <Link href="/start">{t("refresh")}</Link>
           </Button>
         </div>

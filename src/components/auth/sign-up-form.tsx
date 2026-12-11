@@ -59,7 +59,7 @@ export function SignUpForm({
         <span className="bg-accent/10 text-accent flex size-12 items-center justify-center rounded-full">
           <AnimatedIcon name="mail" size={22} />
         </span>
-        <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("checkInboxTitle")}</h1>
+        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("checkInboxTitle")}</h1>
         <p className="text-muted text-[15px] leading-relaxed">{t("checkInboxBody", { email: sentTo })}</p>
         <p className="text-muted text-sm">
           {t("wrongAddress")}{" "}
@@ -81,13 +81,13 @@ export function SignUpForm({
   return (
     <div className="flex flex-col gap-7">
       <div>
-        <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("signUpTitle")}</h1>
+        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("signUpTitle")}</h1>
         <p className="text-muted mt-2 text-[15px] leading-relaxed">
           {invited ? t("signUpSubtitleInvited") : t("signUpSubtitle")}
         </p>
       </div>
       {invited ? null : (
-        <div className="border-border bg-surface rounded-[18px] border px-5 py-4 text-sm leading-relaxed">
+        <div className="border-border bg-surface rounded-xl border px-4 py-3.5 text-sm leading-relaxed">
           <p className="font-medium">{t("inviteOnlyTitle")}</p>
           <p className="text-muted mt-1">{t("inviteOnlyBody")}</p>
           {call ? (
