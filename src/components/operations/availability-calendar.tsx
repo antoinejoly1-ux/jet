@@ -12,7 +12,8 @@ import { DAY_BAR, DAY_DOT } from "./day-status";
 type Cell = { day: Day; past: boolean } | null;
 type Taken = Exclude<DayStatus, "free">;
 
-const LABEL: Record<Taken, string> = { mine: "text-accent", booked: "text-text", maintenance: "text-warning" };
+// The words on a bar stay in the text colour (AA on every tint); the bar carries the hue.
+const LABEL: Record<Taken, string> = { mine: "text-text", booked: "text-text", maintenance: "text-text" };
 
 /**
  * A month of the aircraft's days, as a calm calendar: hairlines between the

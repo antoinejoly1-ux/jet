@@ -253,7 +253,6 @@ async function ShareSection({
                 : t("budgetEmpty")
             }
             meter={s.budget && s.budget.plannedCents > 0 ? s.budget.spentCents / s.budget.plannedCents : null}
-            href="/finances"
           />
         ) : (
           <Instrument
@@ -741,7 +740,7 @@ async function InsightLine({ items }: { items: Insight[] }) {
             year: pct(i.yearShare),
           });
   return (
-    <ul aria-label={t("label")} className="-mt-2 grid gap-3 sm:-mt-4 md:grid-cols-2">
+    <ul aria-label={t("label")} className={cn("-mt-2 grid gap-3 sm:-mt-4", items.length > 1 && "md:grid-cols-2")}>
       {items.map((i) => {
         const money = i.kind === "budgetPace";
         const Glyph = money ? Wallet : Clock3;
