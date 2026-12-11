@@ -17,6 +17,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { TeamFaces } from "@/components/brand/team";
 import { ContactButtons } from "@/components/common/contact-buttons";
+import { DateLeaf } from "@/components/flights/date-leaf";
 import { RouteLabel } from "@/components/flights/route-label";
 import { RequestFlightButton } from "@/components/flights/request-flight";
 import { DAY_DOT, DAY_FILL } from "@/components/operations/day-status";
@@ -530,21 +531,6 @@ function Legend({ className, label }: { className: string; label: string }) {
     <span className="inline-flex items-center gap-2">
       <span className={cn("h-2 w-3.5 rounded-full", className)} aria-hidden />
       {label}
-    </span>
-  );
-}
-
-/** A day as a small calendar leaf: the month over the day, as in an itinerary. */
-function DateLeaf({ month, day, pending = false }: { month: string; day: string; pending?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "flex w-11 shrink-0 flex-col items-center rounded-lg py-1.5 leading-none",
-        pending ? "border-warning/50 text-warning border border-dashed" : "bg-surface-muted",
-      )}
-    >
-      <span className={cn("text-[11px] font-medium", !pending && "text-muted")}>{month}</span>
-      <span className="tabular mt-1 text-[17px] font-normal">{day}</span>
     </span>
   );
 }

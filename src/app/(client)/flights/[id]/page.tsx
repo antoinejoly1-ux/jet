@@ -1,4 +1,4 @@
-import { ChevronLeft, FileText, PlaneLanding, PlaneTakeoff, Timer, UserRound } from "lucide-react";
+import { ChevronLeft, FileText, MessageCircle, Plane } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { RouteLabel, routeText } from "@/components/flights/route-label";
 import { RouteMap } from "@/components/tracking/route-map";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { LiveDot } from "@/components/ui/live-dot";
 import { Person } from "@/components/ui/person";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
@@ -27,7 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const STATUS_TONE = { scheduled: "accent", completed: "success", cancelled: "neutral" } as const;
 
-/** One of the owner's flights: the route on the map, the times, who flew it and its invoice. */
+/**
+ * One of the owner's flights, as a trip page (TravelPerk): the route as the
+ * title, the leg with its times set large, the route on a map, and the
+ * details (pilot, flight time, invoice) in a card beside it.
+ */
 export default async function OwnerFlightPage({ params }: PageProps<"/flights/[id]">) {
   const viewer = await requireAccess();
   const { id } = await params;
@@ -39,105 +43,167 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
     await getOwnerFlightDetail(db, viewer, id).catch((e) =>
       e instanceof NotFoundError ? notFound() : Promise.reject(e),
     );
-  const when = (d: Date) =>
+  const day = (d: Date) =>
     format.dateTime(d, {
       weekday: "long",
       day: "numeric",
       month: "long",
-      hour: "numeric",
-      minute: "2-digit",
+      year: "numeric",
       timeZone: OPERATOR_TIME_ZONE,
     });
   const time = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
+  const zone = (d: Date) =>
+    format.dateTime(d, { timeZoneName: "short", timeZone: OPERATOR_TIME_ZONE }).split(" ").at(-1);
   const minutes =
     reportedMinutes ??
     flight.flightMinutes ??
     (flight.arrivesAt ? Math.round((flight.arrivesAt.getTime() - flight.departsAt.getTime()) / 60_000) : null);
-  const place = (code: string) => airport(code)?.name ?? code;
+  const from = airport(flight.fromAirport);
+  const to = airport(flight.toAirport);
+  const cancelled = flight.status === "cancelled";
+
+  const status = inAir ? (
+    <Badge tone="success" className="gap-1.5">
+      <LiveDot className="size-2" />
+      {t("inAir")}
+    </Badge>
+  ) : (
+    <Badge tone={STATUS_TONE[flight.status]}>{tf(`statuses.${flight.status}`)}</Badge>
+  );
 
   return (
     <>
       <Link
         href="/flights"
-        className="text-muted hover:text-text mb-2 -ml-1 inline-flex h-11 items-center gap-1 text-sm"
+        className="text-muted hover:text-text mb-3 -ml-1 inline-flex h-9 items-center gap-1 text-sm transition-colors"
       >
         <ChevronLeft className="size-4" aria-hidden />
         {t("back")}
       </Link>
 
-      <header className="mb-8 flex items-center gap-5">
-        <span className="relative size-20 shrink-0 overflow-hidden rounded-[18px]">
+      <header className="animate-rise mb-6 flex items-start gap-4 sm:mb-8 sm:items-center sm:gap-5">
+        <span className="bg-surface-muted border-border relative size-12 shrink-0 overflow-hidden rounded-xl border sm:size-14">
           <Image
             src={photoUrl ?? aircraftPhoto(flight.model)}
             unoptimized={Boolean(photoUrl)}
             alt=""
             fill
-            sizes="80px"
+            sizes="56px"
             className="object-cover"
           />
         </span>
-        <div className="min-w-0">
-          <p className="eyebrow flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap">{flight.registration}</span>
-            <span aria-hidden>·</span>
-            <span>{flight.model}</span>
-            {inAir ? (
-              <span className="text-live flex items-center gap-1.5">
-                <LiveDot tone="live" /> {t("inAir")}
-              </span>
-            ) : (
-              <Badge tone={STATUS_TONE[flight.status]}>{tf(`statuses.${flight.status}`)}</Badge>
-            )}
-          </p>
-          <h1 className="mt-2 text-3xl font-light tracking-tight sm:text-[2.6rem]">
-            <RouteLabel from={flight.fromAirport} to={flight.toAirport} />
+        <div className="min-w-0 flex-1">
+          <h1
+            className={`text-[26px] leading-8 font-normal tracking-[-0.015em] text-balance sm:text-[28px] sm:leading-9 ${cancelled ? "text-muted line-through" : ""}`}
+          >
+            <RouteLabel from={flight.fromAirport} to={flight.toAirport} codes={false} />
           </h1>
-          <p className="text-muted mt-1 text-sm first-letter:uppercase">{when(flight.departsAt)}</p>
+          <p className="text-muted mt-1 text-sm first-letter:uppercase">
+            {day(flight.departsAt)} · <span className="whitespace-nowrap">{flight.registration}</span>
+          </p>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="border-border bg-surface relative h-72 overflow-hidden rounded-[22px] border sm:h-96 lg:h-[460px]">
-          {route ? (
-            <RouteMap route={route} label={routeText(flight.fromAirport, flight.toAirport)} />
-          ) : (
-            <p className="text-muted flex h-full items-center justify-center text-sm">{t("noMap")}</p>
-          )}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="p-0 sm:p-0">
+            <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+              <h2 className="text-[15px] leading-6 font-medium">{t("itinerary")}</h2>
+              <div className="lg:hidden">{status}</div>
+            </div>
+            {/* The leg as a boarding pass: times large, codes under, the flight time on the line between. */}
+            <div className="grid grid-cols-[minmax(0,auto)_minmax(3rem,1fr)_minmax(0,auto)] items-center gap-4 px-5 pt-5 pb-6 sm:gap-6 sm:px-6">
+              <div className="min-w-0">
+                <p className="tabular text-2xl leading-8 font-normal tracking-[-0.01em] sm:text-[28px] sm:leading-9">
+                  {time(flight.departsAt)}
+                </p>
+                <p className="mt-0.5 text-sm font-medium">{flight.fromAirport}</p>
+              </div>
+              <div className="flex min-w-0 flex-col items-center gap-1.5" aria-hidden>
+                <span className="text-muted text-xs whitespace-nowrap">
+                  {minutes != null ? formatHours(minutes, locale) : "\u00a0"}
+                </span>
+                <div className="flex w-full items-center gap-1.5">
+                  <span className="border-muted size-1.5 shrink-0 rounded-full border" />
+                  <span className="bg-border h-px flex-1" />
+                  <Plane className="text-muted size-3.5 shrink-0 rotate-45" strokeWidth={1.75} />
+                  <span className="bg-border h-px flex-1" />
+                  <span className="bg-muted size-1.5 shrink-0 rounded-full" />
+                </div>
+                <span className="text-muted text-xs">{t("direct")}</span>
+              </div>
+              <div className="min-w-0 text-right">
+                <p className="tabular text-2xl leading-8 font-normal tracking-[-0.01em] sm:text-[28px] sm:leading-9">
+                  {flight.arrivesAt ? time(flight.arrivesAt) : "—"}
+                </p>
+                <p className="mt-0.5 text-sm font-medium">{flight.toAirport}</p>
+              </div>
+            </div>
+            {/* The two stops, as an itinerary's timeline. */}
+            <ol className="border-border bg-sidebar rounded-b-xl border-t px-5 py-5 sm:px-6">
+              <Stop
+                label={t("departure")}
+                place={from?.name ?? flight.fromAirport}
+                city={from?.city}
+                when={`${time(flight.departsAt)} ${zone(flight.departsAt) ?? ""}`}
+              />
+              <Stop
+                last
+                label={t("arrival")}
+                place={to?.name ?? flight.toAirport}
+                city={to?.city}
+                when={flight.arrivesAt ? `${time(flight.arrivesAt)} ${zone(flight.arrivesAt) ?? ""}` : null}
+              />
+            </ol>
+          </Card>
+
+          <Card className="p-0 sm:p-0">
+            <h2 className="px-5 pt-5 text-[15px] leading-6 font-medium sm:px-6">{t("map")}</h2>
+            <div className="border-border bg-surface-sunken relative m-2 mt-4 h-64 overflow-hidden rounded-lg border sm:h-80 lg:h-[380px]">
+              {route ? (
+                <RouteMap route={route} label={routeText(flight.fromAirport, flight.toAirport)} />
+              ) : (
+                <p className="text-muted flex h-full items-center justify-center text-sm">{t("noMap")}</p>
+              )}
+            </div>
+          </Card>
         </div>
 
-        <Card>
-          <dl className="flex flex-col gap-5 text-sm">
-            <Fact icon={<PlaneTakeoff className="size-4" />} label={t("departure")}>
-              {place(flight.fromAirport)} · {time(flight.departsAt)}
+        <Card className="self-start">
+          <CardHeader title={t("details")} className="mb-2" />
+          <dl className="divide-border divide-y text-sm">
+            <Fact label={t("status")}>{status}</Fact>
+            <Fact label={t("aircraft")}>
+              <span className="font-medium">{flight.registration}</span>
+              <span className="text-muted block text-[13px]">{flight.model}</span>
             </Fact>
-            <Fact icon={<PlaneLanding className="size-4" />} label={t("arrival")}>
-              {place(flight.toAirport)}
-              {flight.arrivesAt ? ` · ${time(flight.arrivesAt)}` : ""}
-            </Fact>
-            <Fact icon={<Timer className="size-4" />} label={t("flightTime")}>
-              {minutes != null ? formatHours(minutes, locale) : "—"}
+            <Fact label={t("flightTime")}>
+              <span className="tabular">{minutes != null ? formatHours(minutes, locale) : "—"}</span>
               {flight.status === "scheduled" && minutes != null ? (
                 <span className="text-muted"> · {t("planned")}</span>
               ) : null}
             </Fact>
             {pilotName ? (
-              <Fact icon={<UserRound className="size-4" />} label={t("pilot")}>
+              <Fact label={t("pilot")}>
                 <Person name={pilotName} image={pilotImage} />
               </Fact>
             ) : null}
           </dl>
-          <div className="border-border mt-6 flex flex-col gap-3 border-t pt-5">
+          <div className="border-border mt-2 flex flex-col gap-2 border-t pt-5">
             {invoiceId ? (
-              <Button asChild variant="secondary">
+              <Button asChild variant="outline" className="w-full">
                 <Link href={`/invoices/${invoiceId}`}>
                   <FileText aria-hidden />
                   {t("invoice")}
                 </Link>
               </Button>
             ) : null}
-            <Link href="/messages" className="text-accent text-sm font-medium hover:underline">
-              {t("question")}
-            </Link>
+            <Button asChild variant="ghost" className="text-accent w-full">
+              <Link href="/messages">
+                <MessageCircle aria-hidden />
+                {t("question")}
+              </Link>
+            </Button>
           </div>
         </Card>
       </div>
@@ -145,16 +211,45 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
   );
 }
 
-function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+/** One line of the details card: the label on the left, the value on the right. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="text-muted mt-0.5" aria-hidden>
-        {icon}
-      </span>
-      <div>
-        <dt className="text-muted text-xs">{label}</dt>
-        <dd className="mt-0.5 font-medium">{children}</dd>
-      </div>
+    <div className="flex items-start justify-between gap-4 py-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className="min-w-0 text-right">{children}</dd>
     </div>
+  );
+}
+
+/** A stop on the itinerary's line: a dot, what it is, the airport and the time. */
+function Stop({
+  label,
+  place,
+  city,
+  when,
+  last = false,
+}: {
+  label: string;
+  place: string;
+  city?: string | null;
+  when: string | null;
+  last?: boolean;
+}) {
+  return (
+    <li className="relative flex gap-4 pb-5 last:pb-0">
+      {!last ? <span className="bg-border absolute top-3 bottom-0 left-[5px] w-px" aria-hidden /> : null}
+      <span
+        className={`relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 ${last ? "border-accent bg-accent" : "border-accent bg-surface"}`}
+        aria-hidden
+      />
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <div className="min-w-0">
+          <p className="text-muted text-xs">{label}</p>
+          <p className="mt-0.5 text-sm font-medium">{place}</p>
+          {city && !place.includes(city) ? <p className="text-muted text-[13px]">{city}</p> : null}
+        </div>
+        {when ? <p className="tabular text-sm">{when}</p> : null}
+      </div>
+    </li>
   );
 }
