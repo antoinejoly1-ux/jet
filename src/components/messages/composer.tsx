@@ -66,9 +66,9 @@ export function Composer({
         </p>
       ) : null}
       <input type="hidden" name="attachmentFileId" value={file?.id ?? ""} />
-      <div className="border-border bg-surface focus-within:ring-ring flex items-end gap-2 rounded-xl border p-2 focus-within:ring-2">
-        <label className="hover:bg-surface-muted text-muted inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg">
-          <Paperclip className="size-5" aria-hidden />
+      <div className="border-border bg-surface shadow-card focus-within:border-accent focus-within:ring-accent/15 flex items-end gap-1.5 rounded-xl border p-1.5 transition-[border-color,box-shadow] focus-within:ring-[3px]">
+        <label className="hover:bg-surface-muted text-muted hover:text-text has-[:focus-visible]:ring-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors has-[:focus-visible]:ring-2">
+          <Paperclip className="size-[18px]" aria-hidden />
           <span className="sr-only">{t("attach")}</span>
           <input
             ref={inputRef}
@@ -93,15 +93,15 @@ export function Composer({
               formRef.current?.requestSubmit();
             }
           }}
-          className="placeholder:text-muted [field-sizing:content] max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-base outline-none sm:text-sm"
+          className="placeholder:text-faint [field-sizing:content] max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-1.5 text-base outline-none focus-visible:outline-none sm:py-2 sm:text-sm"
         />
-        <Button type="submit" size="sm" disabled={pending || uploading} className="h-10 shrink-0">
+        <Button type="submit" size="sm" disabled={pending || uploading} className="h-9 shrink-0 max-sm:w-9 max-sm:px-0">
           <SendHorizontal aria-hidden />
           <span className="sr-only sm:not-sr-only">{uploading ? t("uploading") : t("send")}</span>
         </Button>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-muted hidden text-xs sm:block">{t("enterHint")}</p>
+      <div className={`${resolveLabel ? "flex min-h-8" : "hidden sm:flex"} items-center justify-between gap-3`}>
+        <p className="text-muted hidden px-1 text-xs sm:block">{t("enterHint")}</p>
         {resolveLabel ? (
           <Button type="submit" name="then" value="resolve" size="sm" variant="ghost" disabled={pending || uploading}>
             {resolveLabel}

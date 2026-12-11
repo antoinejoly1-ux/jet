@@ -1048,7 +1048,19 @@
       "paid": "Paid",
       "void": "Voided"
     },
-    "dueBefore": "due by {date}"
+    "dueBefore": "due by {date}",
+    "paidTotal": "Paid",
+    "count": "{count, plural, =0 {No invoices} one {# invoice} other {# invoices}}",
+    "noneOverdue": "None overdue",
+    "columns": {
+      "number": "Number",
+      "aircraft": "Aircraft",
+      "date": "Date",
+      "due": "Due",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    }
   },
   "transactions": {
     "title": "Transactions",
@@ -1194,7 +1206,24 @@
     "statementPdf": "{year} statement (PDF)",
     "billed": "Invoiced",
     "billedHint": "Invoices issued in {year}, taxes included",
-    "reconcile": "“Spent” counts your costs before taxes, including {amount} entered directly without an invoice (hangar, insurance…). “Invoiced” counts the invoices issued, taxes included."
+    "reconcile": "“Spent” counts your costs before taxes, including {amount} entered directly without an invoice (hangar, insurance…). “Invoiced” counts the invoices issued, taxes included.",
+    "spentIn": "Spent in {year}",
+    "ofPlanned": "of {amount} planned",
+    "budgetUsed": "{percent} of the budget used",
+    "noBudgetYet": "{year} budget coming",
+    "transactions": "Transactions",
+    "transactionsBody": "Costs recorded on your share in {year}, newest first.",
+    "date": "Date",
+    "description": "Description",
+    "category": "Category",
+    "amount": "Amount",
+    "uncategorized": "Uncategorized",
+    "reversal": "Reversal",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less",
+    "noTransactions": "No transactions in {year}.",
+    "reservesMine": "Reserves · your part",
+    "reservesMineCaption": "of {total} in reserve"
   },
   "flights": {
     "title": "Flights",
@@ -1476,7 +1505,10 @@
     "readOnlyMember": "Your access is read-only: call or text the team with any request.",
     "responseHintClosed": "Outside office hours: we'll reply from 7 a.m. Urgent? Call us.",
     "replyAndResolve": "Reply and resolve",
-    "assignedTo": "Assigned to"
+    "assignedTo": "Assigned to",
+    "dispatchTeam": "Dispatch team",
+    "conversations": "Conversations",
+    "officeHours": "Office hours: 7 a.m. to 7 p.m., every day."
   },
   "notifications": {
     "title": "Notifications",
@@ -1516,7 +1548,21 @@
         "confirmed": "Flight confirmed: {route} on {aircraft}, {when}"
       }
     },
-    "emptyBodyStaff": "Owners' messages, flight requests and alerts will appear here."
+    "emptyBodyStaff": "Owners' messages, flight requests and alerts will appear here.",
+    "today": "Today",
+    "earlier": "Earlier",
+    "open": "View",
+    "kinds": {
+      "invoice": "Invoice",
+      "budget": "Budget",
+      "hours": "Flight hours",
+      "maintenance": "Maintenance",
+      "message": "Message",
+      "access": "Access",
+      "sync": "Sync",
+      "privacy": "Privacy",
+      "flight": "Flight"
+    }
   },
   "exports": {
     "date": "Date",
@@ -2368,7 +2414,9 @@
     "voidBanner": "Voided on {date}",
     "voidBannerNoDate": "Voided",
     "paidOn": "paid on {date}",
-    "zeroRatedLine": "Zero-rated international flight: GST and QST"
+    "zeroRatedLine": "Zero-rated international flight: GST and QST",
+    "summary": "Summary",
+    "lines": "Invoice details"
   },
   "billingProfile": {
     "title": "Billing",
@@ -2410,7 +2458,24 @@
       "paid": "Paid ({count})",
       "void": "Voided ({count})"
     },
-    "back": "Billing"
+    "back": "Billing",
+    "stats": {
+      "toInvoice": "To invoice",
+      "toInvoiceCaption": "{count, plural, =0 {No flights waiting} one {# approved flight} other {# approved flights}}",
+      "receivable": "Receivable",
+      "paid": "Paid",
+      "count": "{count, plural, =0 {No invoices} one {# invoice} other {# invoices}}"
+    },
+    "columns": {
+      "number": "Number",
+      "owner": "Owner",
+      "aircraft": "Aircraft",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "issuedBody": "Invoices issued in the company's name, newest first.",
+    "noIssued": "No invoices issued yet."
   },
   "pnl": {
     "title": "Company results",
@@ -2468,7 +2533,9 @@
     "addExpense": "Record",
     "section": "Section",
     "line": "Line",
-    "taxesIncluded": "(taxes included)"
+    "taxesIncluded": "(taxes included)",
+    "statement": "Income statement",
+    "statementAmount": "Amount"
   },
   "reserves": {
     "title": "Maintenance reserves",

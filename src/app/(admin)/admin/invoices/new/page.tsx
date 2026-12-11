@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InvoiceForm } from "@/components/admin/invoice-form";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -27,7 +28,9 @@ export default async function NewInvoicePage() {
   return (
     <>
       <PageHeader title={t("newTitle")} description={t("newSubtitle")} />
-      <InvoiceForm action={createInvoiceAction} shares={shares} />
+      <Card className="max-w-5xl">
+        <InvoiceForm action={createInvoiceAction} shares={shares} />
+      </Card>
     </>
   );
 }

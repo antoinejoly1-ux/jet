@@ -131,10 +131,10 @@ export function AvatarPicker({
           />
         ) : (
           <span className="text-muted flex flex-col items-center gap-2">
-            <span className="text-4xl font-light tracking-wide">{initials}</span>
+            <span className="text-3xl font-semibold">{initials}</span>
           </span>
         )}
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2.5 text-[11px] font-medium tracking-[0.12em] text-white uppercase opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="bg-text/70 text-background absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 py-2 text-xs font-medium opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           <Camera className="size-3.5" strokeWidth={1.5} aria-hidden />
           {shown ? t("change") : t("choose")}
         </span>

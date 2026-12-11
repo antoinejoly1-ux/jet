@@ -4,21 +4,28 @@ import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { DownloadLink } from "@/components/ui/download-link";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Money } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
-import { requireAccess } from "@/lib/auth/session";
+import { StatSummary } from "@/components/billing/stat-summary";
 import { lacksFinanceAccess, NoFinanceAccess } from "@/components/billing/no-finance-access";
+import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { listOwnerInvoices } from "@/lib/services/invoices";
-import { scenes } from "@/lib/imagery";
+import { zonedDay } from "@/lib/time";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
 
-const TONE = { issued: "accent", overdue: "warning", paid: "success", void: "neutral" } as const;
+const TONE = { issued: "accent", overdue: "danger", paid: "success", void: "neutral" } as const;
+
+/** The columns, shared by the header row and every invoice row (desktop). */
+const COLUMNS =
+  "md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_88px] md:items-center md:gap-4";
 
 export default async function OwnerInvoicesPage() {
   const viewer = await requireAccess();
@@ -30,14 +37,18 @@ export default async function OwnerInvoicesPage() {
   const locale = await getLocale();
   const format = await getFormatter();
   const rows = await listOwnerInvoices(db, viewer);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDay(new Date());
   /** What the owner needs to know: to pay, late, paid or voided. */
   const shown = (r: (typeof rows)[number]) =>
     r.status === "issued" && r.dueOn && r.dueOn < today ? "overdue" : r.status;
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
-
-  // Grouped by year, newest first.
-  const years = [...new Set(rows.map((r) => r.issuedOn.slice(0, 4)))];
+  const total = (status: "issued" | "overdue" | "paid") => {
+    const group = rows.filter((r) => shown(r) === status && r.currency === "CAD");
+    return { cents: group.reduce((a, r) => a + r.totalCents, 0), count: group.length };
+  };
+  const due = total("issued");
+  const overdue = total("overdue");
+  const paid = total("paid");
 
   return (
     <>
@@ -47,77 +58,118 @@ export default async function OwnerInvoicesPage() {
         actions={rows.length ? <DownloadLink href="/invoices/export">{t("exportCsv")}</DownloadLink> : null}
       />
       {rows.length === 0 ? (
-        <EmptyState icon={FileText} image={scenes.terminal} title={t("emptyTitle")} body={t("emptyBody")} />
+        <EmptyState icon={FileText} title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
-        <div className="flex flex-col gap-8">
-          {years.map((year) => (
-            <section key={year} aria-labelledby={`y-${year}`}>
-              <h2 id={`y-${year}`} className="text-muted mb-2 text-sm font-semibold">
-                {year}
-              </h2>
-              <ul className="bg-surface divide-border border-border divide-y rounded-lg border">
-                {rows
-                  .filter((r) => r.issuedOn.startsWith(year))
-                  .map((r) => (
-                    <li key={r.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-                      <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-semibold whitespace-nowrap">{r.number}</p>
-                          <p className="text-muted text-sm">
-                            <span className="whitespace-nowrap">{r.registration}</span> · {day(r.issuedOn)}
-                            {r.dueOn && r.status === "issued" ? ` · ${t("dueBefore", { date: day(r.dueOn) })}` : ""}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span
-                            className={`tabular font-semibold whitespace-nowrap ${r.status === "void" ? "text-muted line-through" : ""}`}
-                          >
-                            {formatMoney(r.totalCents, r.currency, locale)}
-                          </span>
-                          <Badge tone={TONE[shown(r)]}>{t(`statuses.${shown(r)}`)}</Badge>
-                        </div>
-                      </div>
-                      {r.fileId ? (
-                        <div className="-ml-3 flex gap-1 sm:ml-0">
-                          <Button asChild size="sm" variant="ghost">
+        <div className="flex flex-col gap-6 sm:gap-8">
+          <StatSummary
+            stats={[
+              {
+                label: t("statuses.issued"),
+                value: <Money cents={due.cents} locale={locale} />,
+                caption: t("count", { count: due.count }),
+              },
+              {
+                label: t("statuses.overdue"),
+                value: (
+                  <span className={cn(overdue.count > 0 && "text-danger")}>
+                    <Money cents={overdue.cents} locale={locale} />
+                  </span>
+                ),
+                caption: overdue.count ? t("count", { count: overdue.count }) : t("noneOverdue"),
+              },
+              {
+                label: t("paidTotal"),
+                value: <Money cents={paid.cents} locale={locale} />,
+                caption: t("count", { count: paid.count }),
+              },
+            ]}
+          />
+
+          <div className="bg-surface border-border shadow-card overflow-hidden rounded-xl border">
+            <div
+              aria-hidden
+              className={cn(
+                "bg-sidebar border-border text-muted hidden h-10 border-b px-5 text-[12.5px] font-medium",
+                COLUMNS,
+              )}
+            >
+              <span>{t("columns.number")}</span>
+              <span>{t("columns.aircraft")}</span>
+              <span>{t("columns.date")}</span>
+              <span>{t("columns.due")}</span>
+              <span className="text-right">{t("columns.amount")}</span>
+              <span>{t("columns.status")}</span>
+              <span />
+            </div>
+            <ul className="divide-border divide-y">
+              {rows.map((r) => {
+                const status = shown(r);
+                const voided = r.status === "void";
+                const view = r.fileId ? `/files/${r.fileId}?inline=1` : r.holdingCompanyId ? `/invoices/${r.id}` : null;
+                const download = r.fileId ? `/files/${r.fileId}` : r.holdingCompanyId ? `/invoices/${r.id}/pdf` : null;
+                return (
+                  <li
+                    key={r.id}
+                    className={cn(
+                      "hover:bg-surface-sunken grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3.5 text-sm transition-colors sm:px-5 md:h-14 md:py-0",
+                      COLUMNS,
+                    )}
+                  >
+                    <span className="min-w-0 truncate font-medium">{r.number}</span>
+                    <span className="text-muted col-start-1 row-start-2 min-w-0 truncate text-[13px] md:col-auto md:row-auto md:text-sm">
+                      <span className="md:text-text">{r.registration}</span>
+                      <span className="md:hidden"> · {day(r.issuedOn)}</span>
+                    </span>
+                    <span className="text-muted tabular hidden md:block">{day(r.issuedOn)}</span>
+                    <span className="text-muted tabular hidden md:block">
+                      {r.dueOn && r.status === "issued" ? day(r.dueOn) : "—"}
+                    </span>
+                    <span
+                      className={cn(
+                        "tabular col-start-2 row-start-1 text-right whitespace-nowrap md:col-auto md:row-auto",
+                        voided && "text-muted line-through",
+                      )}
+                    >
+                      {formatMoney(r.totalCents, r.currency, locale)}
+                    </span>
+                    <span className="col-start-2 row-start-2 justify-self-end md:col-auto md:row-auto md:justify-self-start">
+                      <Badge tone={TONE[status]}>{t(`statuses.${status}`)}</Badge>
+                    </span>
+                    {view && download ? (
+                      <span className="col-span-2 -mb-1 -ml-2 flex gap-0.5 md:col-auto md:m-0 md:justify-end">
+                        <Button asChild size="sm" variant="ghost" className="md:size-8 md:px-0">
+                          {r.fileId ? (
                             <a
-                              href={`/files/${r.fileId}?inline=1`}
+                              href={view}
                               target="_blank"
                               rel="noreferrer"
                               aria-label={t("viewNumber", { number: r.number })}
                             >
                               <Eye aria-hidden />
-                              {t("view")}
+                              <span className="md:sr-only">{t("view")}</span>
                             </a>
-                          </Button>
-                          <Button asChild size="sm" variant="ghost">
-                            <a href={`/files/${r.fileId}`} aria-label={t("downloadNumber", { number: r.number })}>
-                              <Download aria-hidden />
-                              {t("download")}
-                            </a>
-                          </Button>
-                        </div>
-                      ) : r.holdingCompanyId ? (
-                        <div className="-ml-3 flex gap-1 sm:ml-0">
-                          <Button asChild size="sm" variant="ghost">
+                          ) : (
                             <Link href={`/invoices/${r.id}`} aria-label={t("viewNumber", { number: r.number })}>
                               <Eye aria-hidden />
-                              {t("view")}
+                              <span className="md:sr-only">{t("view")}</span>
                             </Link>
-                          </Button>
-                          <Button asChild size="sm" variant="ghost">
-                            <a href={`/invoices/${r.id}/pdf`} aria-label={t("downloadNumber", { number: r.number })}>
-                              <Download aria-hidden />
-                              {t("download")}
-                            </a>
-                          </Button>
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          ))}
+                          )}
+                        </Button>
+                        <Button asChild size="sm" variant="ghost" className="md:size-8 md:px-0">
+                          <a href={download} aria-label={t("downloadNumber", { number: r.number })}>
+                            <Download aria-hidden />
+                            <span className="md:sr-only">{t("download")}</span>
+                          </a>
+                        </Button>
+                      </span>
+                    ) : (
+                      <span className="hidden md:block" />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       )}
     </>

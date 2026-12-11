@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PnlView } from "@/components/billing/pnl-view";
-import { YearPicker } from "@/components/billing/year-picker";
+import { YearTabs } from "@/components/billing/year-tabs";
 import { PageHeader } from "@/components/ui/page-header";
 import { ForbiddenError } from "@/lib/auth/policy";
 import { requireAccess } from "@/lib/auth/session";
@@ -48,7 +48,14 @@ export default async function ResultsPage({ params, searchParams }: PageProps<"/
         eyebrow={pnl.company.legalName}
         title={t("titleYear", { year })}
         description={t("ownerSubtitle", { aircraft: pnl.aircraft.map((a) => a.registration).join(", ") })}
-        actions={<YearPicker year={year} years={[thisYear, thisYear - 1, thisYear - 2]} />}
+        actions={
+          <YearTabs
+            label={t("year")}
+            year={year}
+            years={[thisYear, thisYear - 1, thisYear - 2]}
+            href={(y) => `/results/${companyId}?year=${y}`}
+          />
+        }
       />
       <PnlView pnl={pnl} locale={await getLocale()} />
     </>

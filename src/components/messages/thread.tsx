@@ -1,5 +1,7 @@
 import { CalendarClock, PlaneTakeoff, Users } from "lucide-react";
 import { Paperclip } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { MessageMeta } from "@/lib/services/flight-requests";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -36,16 +38,16 @@ async function FlightRequestCard({
     format.dateTime(new Date(`${d}T12:00:00`), { weekday: "short", day: "numeric", month: "long" });
   const scheduled = meta.status === "scheduled";
   return (
-    <div className="border-border bg-surface w-72 max-w-full rounded-2xl border p-4 text-left sm:w-80">
-      <p className="eyebrow flex items-center gap-2">
-        <PlaneTakeoff className="size-3.5" strokeWidth={1.5} aria-hidden />
+    <div className="border-border bg-surface shadow-card w-72 max-w-full rounded-xl border p-4 text-left sm:w-80">
+      <p className="text-muted flex items-center gap-2 text-[13px]">
+        <PlaneTakeoff className="size-3.5" strokeWidth={1.75} aria-hidden />
         {t("title")} · {meta.registration}
       </p>
-      <p className="mt-3 text-2xl font-light tracking-tight">
+      <p className="mt-2.5 text-xl leading-7 tracking-[-0.01em]">
         {meta.from} <span className="text-muted">→</span> {meta.to}
       </p>
-      <p className="text-muted mt-2 flex items-center gap-2 text-sm first-letter:uppercase">
-        <CalendarClock className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+      <p className="text-muted mt-2 flex items-center gap-2 text-sm">
+        <CalendarClock className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
         <span className="first-letter:uppercase">
           {date(meta.date)} ·{" "}
           {meta.time
@@ -57,21 +59,16 @@ async function FlightRequestCard({
         <p className="text-muted mt-1 pl-5.5 text-sm">{t("return", { date: date(meta.returnDate) })}</p>
       ) : null}
       <p className="text-muted mt-1 flex items-center gap-2 text-sm">
-        <Users className="size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+        <Users className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
         {t("passengers", { count: meta.passengers })}
       </p>
       {meta.notes ? <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap">{meta.notes}</p> : null}
       <div className="border-border mt-4 flex items-center justify-between gap-3 border-t pt-3">
-        <span className={cn("text-xs font-medium", scheduled ? "text-success" : "text-warning")}>
-          {scheduled ? t("scheduled") : t("requested")}
-        </span>
+        <Badge tone={scheduled ? "success" : "warning"}>{scheduled ? t("scheduled") : t("requested")}</Badge>
         {perspective === "staff" && !scheduled ? (
-          <Link
-            href={`/admin/flights/new?request=${messageId}`}
-            className="bg-primary text-primary-foreground rounded-full px-4 py-2 text-xs font-medium hover:opacity-90"
-          >
-            {t("plan")}
-          </Link>
+          <Button asChild size="sm">
+            <Link href={`/admin/flights/new?request=${messageId}`}>{t("plan")}</Link>
+          </Button>
         ) : null}
       </div>
     </div>
@@ -102,7 +99,7 @@ export async function Thread({
 
   const days = messages.map((m) => zonedDay(m.createdAt));
   return (
-    <ol className="flex flex-col gap-2 px-4 py-4 sm:px-6" aria-label={t("threadLabel")}>
+    <ol className="flex flex-col gap-2.5 px-4 py-5 sm:px-6" aria-label={t("threadLabel")}>
       {messages.map((m, i) => {
         const mine = (perspective === "staff") === m.fromStaff;
         const day = days[i]!;
@@ -110,7 +107,7 @@ export async function Thread({
         return (
           <li key={m.id} className="flex flex-col">
             {separator ? (
-              <p className="text-muted my-3 text-center text-xs font-medium first-letter:uppercase">
+              <p className="text-muted my-4 text-center text-xs first-letter:uppercase">
                 {day === today
                   ? t("today")
                   : format.dateTime(m.createdAt, { weekday: "long", day: "numeric", month: "long" })}
@@ -136,8 +133,10 @@ export async function Thread({
               ) : (
                 <div
                   className={cn(
-                    "rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap",
-                    mine ? "bg-accent text-primary-foreground rounded-br-md" : "bg-surface-muted rounded-bl-md",
+                    "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap",
+                    mine
+                      ? "bg-accent text-accent-foreground rounded-br-md"
+                      : "bg-surface-muted text-text rounded-bl-md",
                   )}
                 >
                   {m.body}
@@ -157,7 +156,7 @@ export async function Thread({
                   ) : null}
                 </div>
               )}
-              <span className="text-muted px-1 text-[11px]">
+              <span className="text-muted tabular px-1 text-[11px]">
                 {format.dateTime(m.createdAt, { hour: "numeric", minute: "2-digit" })}
                 {mine && m.id === lastMine?.id && m.readAt ? ` · ${t("read")}` : ""}
               </span>

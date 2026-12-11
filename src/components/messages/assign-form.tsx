@@ -19,9 +19,9 @@ export function AssignForm({
   const t = useTranslations("messages");
   const [state, formAction, pending] = useActionState(action, idle);
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form action={formAction} className="order-last flex w-full items-center gap-2 md:order-none md:w-auto">
       <FormAlert state={state} />
-      <label htmlFor="assignee" className="text-muted text-sm whitespace-nowrap">
+      <label htmlFor="assignee" className="text-muted text-[13px] whitespace-nowrap">
         {t("assignedTo")}
       </label>
       <Select
@@ -31,7 +31,7 @@ export function AssignForm({
         defaultValue={current}
         disabled={pending}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="h-9 w-44"
+        className="h-9 flex-1 rounded-full md:h-8 md:w-48 md:flex-none md:text-[13px]"
       >
         <option value="">{t("unassigned")}</option>
         {people.map((p) => (

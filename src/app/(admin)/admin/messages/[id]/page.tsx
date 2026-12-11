@@ -8,6 +8,7 @@ import { AutoRefresh } from "@/components/messages/auto-refresh";
 import { Composer } from "@/components/messages/composer";
 import { InboxList, inboxFilter } from "@/components/messages/inbox-list";
 import { Thread } from "@/components/messages/thread";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -37,21 +38,25 @@ export default async function ConversationPage({ params, searchParams }: PagePro
     <>
       <h1 className="sr-only">{t("conversationWith", { name: conversation.ownerName })}</h1>
       <AutoRefresh />
-      <div className="bg-surface border-border grid overflow-hidden rounded-lg border lg:h-[calc(100dvh-10rem)] lg:grid-cols-[320px_1fr]">
+      <div className="bg-surface border-border shadow-card grid overflow-hidden rounded-xl border lg:h-[calc(100dvh-8rem)] lg:min-h-[32rem] lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="lg:border-border hidden min-h-0 lg:flex lg:flex-col lg:border-r">
           <InboxList rows={rows} filter={filter} activeId={id} />
         </div>
         <section aria-label={t("conversationLabel")} className="flex min-h-[70dvh] min-w-0 flex-col lg:min-h-0">
-          <header className="border-border flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3">
+          <header className="border-border flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5 sm:px-5">
             <Link
               href="/admin/messages"
-              className="hover:bg-surface-muted -ml-2 inline-flex size-9 items-center justify-center rounded-md lg:hidden"
+              className="hover:bg-surface-muted -ml-2 inline-flex size-9 items-center justify-center rounded-full lg:hidden"
               aria-label={t("backToInbox")}
             >
               <ArrowLeft className="size-4" aria-hidden />
             </Link>
+            <Avatar name={conversation.ownerName} className="hidden size-9 sm:flex" />
             <div className="min-w-0 flex-1">
-              <Link href={`/admin/owners/${conversation.ownerId}`} className="font-semibold hover:underline">
+              <Link
+                href={`/admin/owners/${conversation.ownerId}`}
+                className="block truncate text-sm font-medium hover:underline"
+              >
                 {conversation.ownerName}
               </Link>
               <p className="text-muted truncate text-xs">
@@ -67,9 +72,9 @@ export default async function ConversationPage({ params, searchParams }: PagePro
               }))}
             />
             <form action={resolveAction.bind(null, id, !resolved)}>
-              <Button type="submit" size="sm" variant="secondary">
+              <Button type="submit" size="sm" variant="secondary" className="max-md:w-8 max-md:px-0">
                 {resolved ? <RotateCcw aria-hidden /> : <CheckCheck aria-hidden />}
-                {resolved ? t("reopen") : t("resolve")}
+                <span className="max-md:sr-only">{resolved ? t("reopen") : t("resolve")}</span>
               </Button>
             </form>
           </header>
@@ -79,7 +84,7 @@ export default async function ConversationPage({ params, searchParams }: PagePro
           >
             <Thread messages={messages} perspective="staff" empty={t("staffEmpty")} />
           </div>
-          <div className="border-border border-t p-3 sm:p-4">
+          <div className="border-border bg-surface border-t p-3 sm:px-5 sm:py-4">
             <Composer
               action={replyAction.bind(null, id)}
               placeholder={t("staffPlaceholder")}

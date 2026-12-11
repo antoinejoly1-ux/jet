@@ -29,33 +29,33 @@ export async function InvoicePreview({
       <p className="text-muted text-sm">
         {t("previewFrom", { company: company.legalName, owner: draft.ownerName ?? "—" })}
       </p>
-      <ul className="divide-border divide-y text-sm">
+      <ul className="divide-border border-border divide-y border-y text-sm">
         {draft.lines.map((l, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-4 py-2.5">
-            <span className="text-muted min-w-0">
+          <li key={i} className="flex items-baseline justify-between gap-4 py-3">
+            <span className="min-w-0">
               {l.kind === "hours"
                 ? tr(`parts.${l.part}`)
                 : l.kind === "included"
                   ? t("fuelIncluded")
                   : `${tp(`categories.${l.part}`)} · ${t("atCost")}`}
               {l.kind === "hours" && l.minutes != null ? (
-                <span className="text-muted/70 ml-2 text-xs">
+                <span className="text-muted ml-2 text-[13px]">
                   {formatHours(l.minutes, locale)} ×{" "}
                   <span className="whitespace-nowrap">
                     {cad(l.unitCents ?? 0)} {tr("perHourShort")}
                   </span>
                 </span>
               ) : l.description ? (
-                <span className="text-muted/70 ml-2 text-xs">{l.description}</span>
+                <span className="text-muted ml-2 text-[13px]">{l.description}</span>
               ) : null}
             </span>
-            <span className={l.kind === "included" ? "text-muted text-xs" : "tabular"}>
+            <span className={l.kind === "included" ? "text-muted text-[13px]" : "tabular whitespace-nowrap"}>
               {l.kind === "included" ? t("notBilled") : cad(l.amountCents)}
             </span>
           </li>
         ))}
       </ul>
-      <dl className="border-border flex flex-col gap-1.5 border-t pt-3 text-sm">
+      <dl className="ml-auto flex w-full flex-col gap-2 text-sm sm:max-w-80">
         <div className="flex justify-between">
           <dt className="text-muted">{t("subtotal")}</dt>
           <dd className="tabular">{cad(draft.subtotalCents)}</dd>
@@ -68,15 +68,15 @@ export async function InvoicePreview({
           <dt className="text-muted">{t("qstLine")}</dt>
           <dd className="tabular">{company.qstNumber ? cad(draft.qstCents) : t("notCharged")}</dd>
         </div>
-        <div className="mt-1 flex justify-between text-base">
+        <div className="border-border mt-1 flex justify-between border-t pt-3 text-base">
           <dt className="font-medium">{t("total")}</dt>
-          <dd className="tabular font-semibold">{cad(draft.totalCents)}</dd>
+          <dd className="tabular font-medium">{cad(draft.totalCents)}</dd>
         </div>
       </dl>
       {!company.gstNumber && !company.qstNumber ? <p className="text-muted text-xs">{t("noTaxNumbers")}</p> : null}
       {showReceipts && receipts.length ? (
         <section aria-labelledby="preview-receipts" className="border-border border-t pt-4">
-          <h3 id="preview-receipts" className="eyebrow mb-3">
+          <h3 id="preview-receipts" className="mb-3 text-sm font-medium">
             {t("receipts")}
           </h3>
           <ul className="flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export async function InvoicePreview({
                   rel="noreferrer"
                   className="group flex w-24 flex-col gap-1.5 text-xs"
                 >
-                  <span className="border-border bg-surface-muted flex size-24 items-center justify-center overflow-hidden rounded-[10px] border">
+                  <span className="border-border bg-surface-muted flex size-24 items-center justify-center overflow-hidden rounded-lg border">
                     {e.receiptType?.startsWith("image/") ? (
                       // A signed, short-lived link: next/image can't optimise it.
                       // eslint-disable-next-line @next/next/no-img-element

@@ -32,20 +32,23 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
 
   return (
     <div className="flex min-h-0 flex-col">
-      <nav aria-label={t("filters")} className="border-border flex gap-1 overflow-x-auto border-b p-2">
+      <nav
+        aria-label={t("filters")}
+        className="border-border flex h-14 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-2"
+      >
         {(["waiting", "open", "mine", "resolved"] as const).map((f) => (
           <Link
             key={f}
             href={href(f)}
             aria-current={f === filter ? "page" : undefined}
-            className="text-muted aria-[current=page]:bg-surface-muted aria-[current=page]:text-text shrink-0 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap"
+            className="text-muted hover:text-text aria-[current=page]:bg-surface-muted aria-[current=page]:text-text flex h-8 shrink-0 items-center rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
           >
             {t(`filterNames.${f}`)}
           </Link>
         ))}
       </nav>
       {rows.length === 0 ? (
-        <p className="text-muted px-4 py-10 text-center text-sm">{t(`emptyFilter.${filter}`)}</p>
+        <p className="text-muted px-6 py-12 text-center text-sm">{t(`emptyFilter.${filter}`)}</p>
       ) : (
         <ul className="divide-border min-h-0 flex-1 divide-y overflow-y-auto">
           {rows.map((r) => (
@@ -53,12 +56,12 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
               <Link
                 href={href(filter, r.id)}
                 aria-current={r.id === activeId ? "true" : undefined}
-                className="hover:bg-surface-muted aria-[current=true]:bg-surface-muted flex items-start gap-3 px-4 py-3"
+                className="hover:bg-surface-sunken aria-[current=true]:bg-surface-muted flex items-start gap-3 px-4 py-3.5 transition-colors"
               >
                 <Avatar name={r.ownerName} image={r.ownerImage} className="mt-0.5 size-9" />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-2">
-                    <span className={cn("min-w-0 flex-1 truncate", r.unread ? "font-semibold" : "font-medium")}>
+                    <span className={cn("min-w-0 flex-1 truncate text-sm", r.unread ? "font-semibold" : "font-medium")}>
                       {r.ownerName}
                     </span>
                     {r.lastMessageAt ? (
@@ -73,11 +76,11 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
                     ) : null}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className={cn("min-w-0 flex-1 truncate text-sm", r.unread ? "text-text" : "text-muted")}>
+                    <span className={cn("min-w-0 flex-1 truncate text-[13px]", r.unread ? "text-text" : "text-muted")}>
                       {r.lastBody || t("attachment")}
                     </span>
                     {r.unread ? (
-                      <span className="bg-accent text-primary-foreground tabular rounded-full px-1.5 text-[11px] leading-5 font-semibold">
+                      <span className="bg-accent text-accent-foreground tabular min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-medium">
                         {r.unread}
                         <span className="sr-only"> {t("unreadSuffix")}</span>
                       </span>
