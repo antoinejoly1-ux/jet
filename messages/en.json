@@ -586,7 +586,9 @@
     },
     "canSeeFinances": "Can see finances",
     "chooseOwner": "Choose the owner",
-    "chooseTarget": "Choose the owner or the role"
+    "chooseTarget": "Choose the owner or the role",
+    "sentTitle": "Sent invitations",
+    "stateColumn": "Status"
   },
   "common": {
     "confirm": "Confirm",
@@ -1151,7 +1153,15 @@
     "hoursHint": "Negative to remove",
     "note": "Note",
     "addHours": "Add",
-    "statementPdf": "PDF statement"
+    "statementPdf": "PDF statement",
+    "allBudgets": "All budgets",
+    "counts": {
+      "published": "Published",
+      "draft": "Drafts",
+      "none": "No {year} budget"
+    },
+    "listLabel": "{year} budgets",
+    "statusColumn": "Status"
   },
   "imports": {
     "title": "Imports",

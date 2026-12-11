@@ -1,9 +1,10 @@
-import { MailPlus } from "lucide-react";
+import { Mail, MailPlus } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
+import { DataList, DataRow } from "@/components/admin/page-parts";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
@@ -54,18 +55,21 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
       {withoutAccess.length ? (
-        <Card className="mb-6">
-          <CardTitle>{t("withoutAccessTitle", { count: withoutAccess.length })}</CardTitle>
-          <p className="text-muted mt-1 mb-3 text-sm">{t("withoutAccessBody")}</p>
+        <Card aria-labelledby="without-access-title" className="mb-5">
+          <CardHeader
+            id="without-access-title"
+            title={t("withoutAccessTitle", { count: withoutAccess.length })}
+            description={t("withoutAccessBody")}
+          />
           <ul className="mb-4 flex flex-wrap gap-2">
             {withoutAccess.map((o) => (
               <li key={o.id}>
                 <Link
                   href={o.email ? `/admin/owners/${o.id}` : `/admin/owners/${o.id}/edit`}
-                  className="bg-surface-muted hover:bg-border inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm"
+                  className="bg-surface-muted hover:bg-border inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors"
                 >
                   {o.legalName}
-                  {!o.email ? <span className="text-warning text-xs font-semibold">{t("noEmail")}</span> : null}
+                  {!o.email ? <span className="text-warning text-xs font-medium">{t("noEmail")}</span> : null}
                 </Link>
               </li>
             ))}
@@ -73,9 +77,9 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
           <InviteAllButton action={inviteAllAction} count={withEmail.length} />
         </Card>
       ) : null}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <Card className="self-start">
-          <CardTitle className="mb-4">{t("newInvitation")}</CardTitle>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-5">
+        <Card aria-labelledby="new-invitation-title">
+          <CardHeader id="new-invitation-title" title={t("newInvitation")} />
           <InviteForm
             defaultTarget={typeof preselected === "string" ? `owner:${preselected}` : undefined}
             owners={owners.map(({ id, legalName }) => ({ id, legalName }))}
@@ -85,27 +89,40 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
         {rows.length === 0 ? (
           <EmptyState icon={MailPlus} title={t("emptyTitle")} body={t("emptyBody")} />
         ) : (
-          <ul className="divide-border bg-surface border-border flex flex-col divide-y self-start rounded-lg border">
+          <DataList
+            label={t("sentTitle")}
+            columns="minmax(0,1fr) 7rem 6.5rem"
+            head={[{ label: t("sentTitle") }, { label: t("stateColumn") }, { label: "" }]}
+          >
             {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{r.email}</p>
-                  <p className="text-muted truncate text-xs">
-                    {r.ownerName ?? t(`staffRoles.${r.staffRole ?? "admin"}`)} ·{" "}
-                    {format.dateTime(r.createdAt, { dateStyle: "medium" })}
-                  </p>
+              <DataRow key={r.id} className="hover:bg-transparent">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="bg-surface-muted text-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+                    <Mail className="size-4" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{r.email}</p>
+                    <p className="text-muted truncate text-[13px]">
+                      {r.ownerName ?? t(`staffRoles.${r.staffRole ?? "admin"}`)} ·{" "}
+                      {format.dateTime(r.createdAt, { dateStyle: "medium" })}
+                    </p>
+                  </div>
                 </div>
-                <Badge tone={TONE[r.state]}>{t(`states.${r.state}`)}</Badge>
-                {r.state === "valid" ? (
-                  <form action={revokeInvitationAction.bind(null, r.id)}>
-                    <Button type="submit" size="sm" variant="ghost">
-                      {t("revoke")}
-                    </Button>
-                  </form>
-                ) : null}
-              </li>
+                <div>
+                  <Badge tone={TONE[r.state]}>{t(`states.${r.state}`)}</Badge>
+                </div>
+                <div className="md:text-right">
+                  {r.state === "valid" ? (
+                    <form action={revokeInvitationAction.bind(null, r.id)}>
+                      <Button type="submit" size="sm" variant="ghost">
+                        {t("revoke")}
+                      </Button>
+                    </form>
+                  ) : null}
+                </div>
+              </DataRow>
             ))}
-          </ul>
+          </DataList>
         )}
       </div>
     </>

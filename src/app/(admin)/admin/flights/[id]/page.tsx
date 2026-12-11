@@ -1,13 +1,4 @@
-import {
-  ChevronLeft,
-  ClipboardCheck,
-  FileText,
-  Fuel,
-  PlaneLanding,
-  PlaneTakeoff,
-  Timer,
-  UserRound,
-} from "lucide-react";
+import { ClipboardCheck, FileText, Fuel, PlaneLanding, PlaneTakeoff, Timer, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +9,8 @@ import { FlightRowActions } from "@/components/admin/flight-row-actions";
 import { RouteMap } from "@/components/tracking/route-map";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
+import { DetailHeader } from "@/components/admin/page-parts";
 import { LiveDot } from "@/components/ui/live-dot";
 import { PersonAvatar } from "@/components/ui/person";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
@@ -70,49 +62,47 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
 
   return (
     <>
-      <Link
-        href="/admin/flights"
-        className="text-muted hover:text-text mb-2 -ml-1 inline-flex h-11 items-center gap-1 text-sm"
-      >
-        <ChevronLeft className="size-4" aria-hidden />
-        {t("back")}
-      </Link>
-
-      <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex items-center gap-5">
-          <span className="relative size-20 shrink-0 overflow-hidden rounded-[18px]">
+      <DetailHeader
+        back={{ href: "/admin/flights", label: t("back") }}
+        media={
+          <span className="relative size-14 shrink-0 overflow-hidden rounded-full sm:size-16">
             <Image
               src={photoUrl ?? aircraftPhoto(flight.model)}
               unoptimized={Boolean(photoUrl)}
               alt=""
               fill
-              sizes="80px"
+              sizes="64px"
               className="object-cover"
             />
           </span>
-          <div className="min-w-0">
-            <p className="eyebrow flex flex-wrap items-center gap-2">
-              <Link href={`/admin/aircraft/${flight.aircraftId}`} className="hover:underline">
-                {flight.registration}
-              </Link>
-              <span aria-hidden>·</span>
-              <span>{flight.model}</span>
-              {inAir ? (
-                <span className="text-live flex items-center gap-1.5">
-                  <LiveDot tone="live" /> {t("inAir")}
-                </span>
-              ) : (
-                <Badge tone={FLIGHT_STATUS_TONE[shown]}>{tf(`statuses.${shown}`)}</Badge>
-              )}
-            </p>
-            <h1 className="mt-2 text-3xl font-light tracking-tight sm:text-[2.6rem]">
-              {flight.fromAirport} <span className="text-muted">→</span> {flight.toAirport}
-            </h1>
-            <p className="text-muted mt-1 text-sm first-letter:uppercase">{when(flight.departsAt)}</p>
-          </div>
-        </div>
-        {canOperate ? (
-          <div className="flex flex-wrap gap-2">
+        }
+        title={
+          <>
+            {flight.fromAirport} <span className="text-muted">→</span> {flight.toAirport}
+          </>
+        }
+        badges={
+          inAir ? (
+            <Badge tone="accent" className="gap-1.5">
+              <LiveDot tone="live" /> {t("inAir")}
+            </Badge>
+          ) : (
+            <Badge tone={FLIGHT_STATUS_TONE[shown]}>{tf(`statuses.${shown}`)}</Badge>
+          )
+        }
+        meta={
+          <>
+            <Link href={`/admin/aircraft/${flight.aircraftId}`} className="text-text hover:underline">
+              {flight.registration}
+            </Link>
+            <span aria-hidden> · </span>
+            {flight.model}
+            <span aria-hidden> · </span>
+            <span className="inline-block first-letter:uppercase">{when(flight.departsAt)}</span>
+          </>
+        }
+        actions={
+          canOperate ? (
             <FlightRowActions
               id={flight.id}
               status={flight.status}
@@ -122,12 +112,12 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
               plannedMinutes={minutes}
               ownerName={flight.ownerName}
             />
-          </div>
-        ) : null}
-      </header>
+          ) : null
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="border-border bg-surface relative h-72 overflow-hidden rounded-[22px] border sm:h-96 lg:h-[460px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5">
+        <div className="border-border bg-surface shadow-card relative h-72 overflow-hidden rounded-xl border sm:h-96 lg:h-[420px]">
           {route ? (
             <RouteMap route={route} label={`${flight.fromAirport} → ${flight.toAirport}`} />
           ) : (
@@ -135,9 +125,9 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
           )}
         </div>
 
-        <Card>
-          <CardTitle className="mb-4">{t("summary")}</CardTitle>
-          <dl className="flex flex-col gap-4 text-sm">
+        <Card aria-labelledby="summary-title">
+          <CardHeader id="summary-title" title={t("summary")} />
+          <dl className="divide-border border-border divide-y border-t text-sm">
             <Fact icon={<PlaneTakeoff className="size-4" />} label={t("departure")}>
               {flight.fromAirport} · {time(flight.departsAt)}
             </Fact>
@@ -157,36 +147,36 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
         </Card>
       </div>
 
-      <section aria-labelledby="report-title" className="mt-10">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="report-title" className="text-2xl font-light tracking-tight">
-            {t("reportTitle")}
-          </h2>
-          {report && seesMoney ? (
-            <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" variant="secondary">
-                <Link href={`/admin/flight-reports/${report.id}`}>
-                  <ClipboardCheck aria-hidden />
-                  {t("openReport")}
-                </Link>
-              </Button>
-              {report.invoiceId ? (
+      <Card aria-labelledby="report-title" className="mt-4 lg:mt-5">
+        <CardHeader
+          id="report-title"
+          className="flex-wrap"
+          title={t("reportTitle")}
+          actions={
+            report && seesMoney ? (
+              <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="secondary">
-                  <Link href={`/admin/invoices/${report.invoiceId}`}>
-                    <FileText aria-hidden />
-                    {t("openInvoice")}
+                  <Link href={`/admin/flight-reports/${report.id}`}>
+                    <ClipboardCheck aria-hidden />
+                    {t("openReport")}
                   </Link>
                 </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+                {report.invoiceId ? (
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href={`/admin/invoices/${report.invoiceId}`}>
+                      <FileText aria-hidden />
+                      {t("openInvoice")}
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+            ) : null
+          }
+        />
         {!report ? (
-          <p className="border-border text-muted rounded-lg border px-6 py-10 text-center text-sm">
-            {flight.status === "cancelled" ? t("noReportCancelled") : t("noReport")}
-          </p>
+          <p className="text-muted text-sm">{flight.status === "cancelled" ? t("noReportCancelled") : t("noReport")}</p>
         ) : (
-          <Card>
+          <>
             <div className="flex flex-wrap items-center gap-3">
               <Badge tone={REPORT_TONE[report.status]}>{tr(`statuses.${report.status}`)}</Badge>
               <span className="text-muted inline-flex items-center gap-2 text-sm">
@@ -199,14 +189,14 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
             </div>
             <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div>
-                <dt className="text-muted text-xs">{tp("flightTime")}</dt>
-                <dd className="tabular mt-1 text-2xl font-light">{formatHours(report.flightMinutes, viewer.locale)}</dd>
+                <dt className="text-muted text-[13px]">{tp("flightTime")}</dt>
+                <dd className="tabular mt-1 text-2xl">{formatHours(report.flightMinutes, viewer.locale)}</dd>
               </div>
               <div>
-                <dt className="text-muted flex items-center gap-1 text-xs">
+                <dt className="text-muted flex items-center gap-1 text-[13px]">
                   <Fuel className="size-3" aria-hidden /> {tp("fuelLitres")}
                 </dt>
-                <dd className="tabular mt-1 text-2xl font-light">{report.fuelLitres ?? "—"}</dd>
+                <dd className="tabular mt-1 text-2xl">{report.fuelLitres ?? "—"}</dd>
               </div>
             </dl>
             {report.notes ? <p className="text-muted mt-4 text-sm whitespace-pre-line">{report.notes}</p> : null}
@@ -219,7 +209,7 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
                         href={`/files/${e.receiptFileId}?inline=1`}
                         target="_blank"
                         rel="noreferrer"
-                        className="border-border bg-surface-muted flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border"
+                        className="border-border bg-surface-muted flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border"
                         aria-label={tr("openReceipt", { category: tp(`categories.${e.category}`) })}
                       >
                         {e.receiptType?.startsWith("image/") ? (
@@ -233,7 +223,7 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
                     ) : null}
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{tp(`categories.${e.category}`)}</p>
-                      <p className="text-muted text-xs">
+                      <p className="text-muted text-[13px]">
                         {tfr(`payers.${e.paidBy}`)}
                         {e.note ? ` · ${e.note}` : ""}
                       </p>
@@ -245,22 +235,25 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
                 ))}
               </ul>
             ) : null}
-          </Card>
+          </>
         )}
-      </section>
+      </Card>
     </>
   );
 }
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="text-muted mt-0.5" aria-hidden>
+    <div className="flex items-center gap-3 py-3 last:pb-0">
+      <span
+        className="bg-surface-muted text-muted flex size-8 shrink-0 items-center justify-center rounded-full"
+        aria-hidden
+      >
         {icon}
       </span>
-      <div>
-        <dt className="text-muted text-xs">{label}</dt>
-        <dd className="mt-0.5 font-medium">{children}</dd>
+      <div className="min-w-0">
+        <dt className="text-muted text-[13px]">{label}</dt>
+        <dd>{children}</dd>
       </div>
     </div>
   );
