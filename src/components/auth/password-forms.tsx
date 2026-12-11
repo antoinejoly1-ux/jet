@@ -28,7 +28,7 @@ export function ForgotPasswordForm({ defaultEmail }: { defaultEmail?: string }) 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("forgotTitle")}</h1>
+        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("forgotTitle")}</h1>
         <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("forgotSubtitle")}</p>
       </div>
       {sent ? (
@@ -94,7 +94,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
     return (
       <div className="flex flex-col gap-5">
         <div>
-          <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("resetInvalidTitle")}</h1>
+          <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("resetInvalidTitle")}</h1>
           <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("resetInvalidBody")}</p>
         </div>
         <Button asChild size="lg">
@@ -112,7 +112,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("resetTitle")}</h1>
+      <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("resetTitle")}</h1>
       {error ? <Alert tone="danger">{error}</Alert> : null}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <PasswordField

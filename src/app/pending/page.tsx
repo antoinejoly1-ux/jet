@@ -29,7 +29,7 @@ export default async function PendingPage() {
       <div className="flex flex-col gap-6">
         <TeamFaces />
         <div>
-          <h1 className="text-[2rem] leading-tight font-light tracking-tight">{t("title")}</h1>
+          <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("title")}</h1>
           <p className="text-muted mt-3 text-sm leading-relaxed">{t("body", { email: viewer.email })}</p>
         </div>
         <ContactButtons />
