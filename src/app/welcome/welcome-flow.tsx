@@ -142,14 +142,14 @@ export function WelcomeFlow({
   }
 
   return (
-    <div className="bg-background text-text flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      {/* The photograph: full height beside the content on desktop, a band on top on phones. */}
+    <div className="bg-surface text-text flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {/* The photograph: a rounded panel to the right of the content on desktop, a band on top on phones. */}
       <div
         className={cn(
-          "relative overflow-hidden lg:sticky",
+          "relative overflow-hidden lg:sticky lg:order-2",
           // On a phone the band shrinks on the steps with a form or a list, so their button stays in view.
-          step === "welcome" || step === "ready" ? "h-[38vh] min-h-64" : "h-[24vh] min-h-44",
-          "lg:top-0 lg:m-4 lg:h-[calc(100dvh-2rem)] lg:min-h-0 lg:rounded-[28px]",
+          step === "welcome" || step === "ready" ? "h-[30vh] min-h-52" : "h-[20vh] min-h-40",
+          "lg:top-0 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:min-h-0 lg:rounded-2xl",
         )}
       >
         <div className="absolute inset-0">
@@ -161,41 +161,39 @@ export function WelcomeFlow({
             priority
             sizes="(min-width: 1024px) 55vw, 100vw"
             placeholder="blur"
-            className="animate-ken-burns animate-photo-in object-cover"
+            className="animate-photo-in object-cover"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" aria-hidden />
-        <div className="absolute inset-x-6 top-6 flex justify-center lg:justify-start">
-          <span className="flex flex-col items-center gap-1 text-white lg:items-start">
-            <Logo className="h-5 w-auto" title="Univair Management" />
-            <span aria-hidden className="text-[8px] font-medium tracking-[0.55em] text-white/70 uppercase">
-              Management
-            </span>
-          </span>
-        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden />
         {step === "tour" ? <TourShot slide={tour[slide]!} /> : null}
         {step === "tour" ? (
           <p
             key={slide}
             className="animate-rise absolute inset-x-6 bottom-5 text-white sm:bottom-6 lg:inset-x-10 lg:bottom-10"
           >
-            <span className="block max-w-md text-xl font-light sm:text-2xl lg:text-4xl">
+            <span className="block max-w-sm text-lg leading-snug font-normal tracking-[-0.01em] lg:text-2xl">
               {t(`tour.${tour[slide]!.key}.caption`)}
             </span>
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col px-6 py-8 sm:px-12 lg:min-h-dvh lg:py-12">
-        {/* Progress: thin segments, one per step; "Passer" goes straight to the end. */}
-        <div className="flex items-center gap-4">
-          <ol className="flex flex-1 gap-1.5" aria-label={t("progress", { n: index + 1, total: STEPS.length })}>
+      <div className="flex flex-1 flex-col px-5 py-5 sm:px-10 lg:min-h-dvh lg:px-14 xl:px-20">
+        <header className="hidden min-h-11 items-center lg:flex">
+          <Logo className="text-text h-5 w-auto" title="Univair Management" />
+        </header>
+        {/* Progress: the step in words, thin segments, and "Passer" straight to the end. */}
+        <div className="mx-auto flex w-full max-w-md items-center gap-4 lg:mt-10">
+          <p aria-hidden className="text-muted shrink-0 text-[13px] font-medium tabular-nums">
+            {t("progress", { n: index + 1, total: STEPS.length })}
+          </p>
+          <ol className="flex flex-1 gap-1" aria-label={t("progress", { n: index + 1, total: STEPS.length })}>
             {STEPS.map((s, i) => (
               <li
                 key={s}
                 className={cn(
-                  "h-0.5 flex-1 rounded-full transition-colors duration-500",
-                  i <= index ? "bg-accent" : "bg-border",
+                  "h-1 flex-1 rounded-full transition-colors duration-500",
+                  i <= index ? "bg-accent" : "bg-surface-muted",
                 )}
               />
             ))}
@@ -212,18 +210,19 @@ export function WelcomeFlow({
           ) : null}
         </div>
 
-        <div key={step} className="animate-rise flex flex-1 flex-col justify-center py-10 lg:py-16">
+        <div
+          key={step}
+          className="animate-rise mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 lg:py-12"
+        >
           {step === "welcome" ? (
             <div className="max-w-md">
-              <p className="eyebrow">{t("welcome.eyebrow")}</p>
-              <h1 className="mt-4 text-5xl leading-[1.02] font-light tracking-[-0.03em] sm:text-6xl">
+              <p className="text-accent text-sm font-medium">{t("welcome.eyebrow")}</p>
+              <h1 className="mt-3 text-[34px] leading-[1.12] font-normal tracking-[-0.02em] sm:text-[40px]">
                 {t(tk("welcome.title") as "welcome.title", { name: initialFirst })}
               </h1>
-              <p className="text-muted mt-6 text-lg leading-relaxed font-light">
-                {t(tk("welcome.body") as "welcome.body")}
-              </p>
+              <p className="text-muted mt-4 text-base leading-relaxed">{t(tk("welcome.body") as "welcome.body")}</p>
               <p className="text-muted mt-3 text-sm">{t("welcome.time")}</p>
-              <Button className="mt-10" size="lg" onClick={next}>
+              <Button className="mt-8 w-full sm:w-auto" size="lg" onClick={next}>
                 {t("welcome.start")}
                 <ArrowRight aria-hidden />
               </Button>
@@ -233,9 +232,9 @@ export function WelcomeFlow({
           {step === "name" ? (
             <form onSubmit={saveName} className="flex max-w-md flex-col gap-6" noValidate>
               <div>
-                <p className="eyebrow">{t("name.eyebrow")}</p>
-                <h1 className="mt-4 text-4xl leading-tight font-light tracking-tight sm:text-5xl">{t("name.title")}</h1>
-                <p className="text-muted mt-4 font-light">{t("name.body")}</p>
+                <p className="text-accent text-sm font-medium">{t("name.eyebrow")}</p>
+                <h1 className="mt-3 text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("name.title")}</h1>
+                <p className="text-muted mt-2 text-[15px] leading-relaxed">{t("name.body")}</p>
               </div>
               {/* The face first: the team will recognize them. A photo is optional. */}
               <AvatarPicker
@@ -265,15 +264,15 @@ export function WelcomeFlow({
                 />
               </div>
               <fieldset>
-                <legend className="text-muted mb-2 text-xs font-medium tracking-[0.04em]">{t("name.language")}</legend>
-                <div className="border-border inline-flex rounded-full border p-1">
+                <legend className="mb-1.5 text-sm font-medium">{t("name.language")}</legend>
+                <div className="bg-surface-muted inline-flex h-10 rounded-full p-1">
                   {(["fr", "en"] as const).map((l) => (
                     <button
                       key={l}
                       type="button"
                       aria-pressed={locale === l}
                       onClick={() => chooseLocale(l)}
-                      className="text-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground h-9 rounded-full px-5 text-sm transition-colors"
+                      className="text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-card rounded-full px-4 text-sm font-medium transition-colors"
                     >
                       {l === "fr" ? "Français" : "English"}
                     </button>
@@ -287,15 +286,15 @@ export function WelcomeFlow({
           {step === "tour" ? (
             <div className="flex max-w-md flex-col gap-8">
               <div key={slide} className="animate-rise">
-                <p className="eyebrow">{t(colleague ? "tour.eyebrowStaff" : "tour.eyebrow")}</p>
-                <h1 className="mt-4 text-4xl leading-tight font-light tracking-tight sm:text-5xl">
+                <p className="text-accent text-sm font-medium">{t(colleague ? "tour.eyebrowStaff" : "tour.eyebrow")}</p>
+                <h1 className="mt-3 text-[28px] leading-tight font-normal tracking-[-0.01em]">
                   {t(`tour.${tour[slide]!.key}.title`)}
                 </h1>
-                <p className="text-muted mt-4 text-lg font-light">{t(`tour.${tour[slide]!.key}.body`)}</p>
-                <ul className="mt-6 flex flex-col gap-3">
+                <p className="text-muted mt-2 text-[15px] leading-relaxed">{t(`tour.${tour[slide]!.key}.body`)}</p>
+                <ul className="border-border mt-6 flex flex-col gap-3 border-t pt-5">
                   {(["a", "b"] as const).map((k) => (
                     <li key={k} className="flex items-start gap-3 text-sm">
-                      <span className="border-accent/50 text-accent mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border">
+                      <span className="bg-accent-soft text-accent mt-px flex size-5 shrink-0 items-center justify-center rounded-full">
                         <Check className="size-3" strokeWidth={2} aria-hidden />
                       </span>
                       {t(`tour.${tour[slide]!.key}.${k}`)}
@@ -313,13 +312,15 @@ export function WelcomeFlow({
           ) : null}
 
           {step === "team" ? (
-            <div className="flex max-w-xl flex-col gap-8">
+            <div className="flex flex-col gap-8">
               <div>
-                <p className="eyebrow">{t(colleague ? "team.eyebrowStaff" : "team.eyebrow")}</p>
-                <h1 className="mt-4 text-4xl leading-tight font-light tracking-tight sm:text-5xl">
+                <p className="text-accent text-sm font-medium">{t(colleague ? "team.eyebrowStaff" : "team.eyebrow")}</p>
+                <h1 className="mt-3 text-[28px] leading-tight font-normal tracking-[-0.01em]">
                   {t(colleague ? "team.titleStaff" : "team.title")}
                 </h1>
-                <p className="text-muted mt-4 text-lg font-light">{t(colleague ? "team.bodyStaff" : "team.body")}</p>
+                <p className="text-muted mt-2 text-[15px] leading-relaxed">
+                  {t(colleague ? "team.bodyStaff" : "team.body")}
+                </p>
               </div>
               {team}
               {colleague ? null : (
@@ -334,22 +335,22 @@ export function WelcomeFlow({
 
           {step === "ready" ? (
             <form action={finishWelcomeAction} className="flex max-w-md flex-col gap-8">
-              <div className="border-accent/60 relative size-28 overflow-hidden rounded-full border-2">
+              <div className="border-surface ring-border relative size-20 overflow-hidden rounded-full border-2 ring-1">
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={avatar} alt="" className="size-full object-cover" />
                 ) : (
-                  <span className="bg-surface-muted flex size-full items-center justify-center text-3xl font-light">
+                  <span className="bg-surface-muted flex size-full items-center justify-center text-2xl font-medium">
                     {`${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase()}
                   </span>
                 )}
               </div>
               <div>
-                <p className="eyebrow">{t("ready.eyebrow")}</p>
-                <h1 className="mt-4 text-5xl leading-[1.02] font-light tracking-[-0.03em] sm:text-6xl">
+                <p className="text-accent text-sm font-medium">{t("ready.eyebrow")}</p>
+                <h1 className="mt-3 text-[34px] leading-[1.12] font-normal tracking-[-0.02em] sm:text-[40px]">
                   {t("ready.title", { name: first || initialFirst })}
                 </h1>
-                <p className="text-muted mt-5 text-lg font-light">
+                <p className="text-muted mt-4 text-base leading-relaxed">
                   {needsTwoFactor
                     ? t("ready.bodySecurity")
                     : audience === "owner" && aircraft
@@ -357,10 +358,10 @@ export function WelcomeFlow({
                       : t(tk("ready.body") as "ready.body")}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <EnterButton label={needsTwoFactor ? t("ready.secure") : t(tk("ready.enter") as "ready.enter")} />
                 {audience === "owner" && aircraft ? (
-                  <Button type="submit" name="then" value="request" variant="secondary" size="lg">
+                  <Button type="submit" name="then" value="request" variant="outline" size="lg">
                     {t("ready.request")}
                   </Button>
                 ) : null}
@@ -392,13 +393,14 @@ function Nav({
 }) {
   return (
     // On a phone the buttons stay at the foot of the screen, clear of the home indicator.
-    <div className="bg-background sticky bottom-0 z-10 -mx-6 flex items-center gap-3 px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0 sm:backdrop-blur-none">
-      <Button type="button" variant="ghost" onClick={onBack} aria-label={backLabel}>
+    <div className="bg-surface sticky bottom-0 z-10 -mx-5 flex items-center gap-3 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pt-2 sm:pb-0 sm:backdrop-blur-none">
+      <Button type="button" variant="outline" size="icon" className="size-10" onClick={onBack} aria-label={backLabel}>
         <ArrowLeft aria-hidden />
       </Button>
       <Button
         type={submit ? "submit" : "button"}
         variant={quiet ? "secondary" : "primary"}
+        className="h-10 flex-1 px-5 sm:flex-none"
         onClick={onNext}
         disabled={pending}
       >
@@ -413,7 +415,7 @@ function Nav({
 function EnterButton({ label }: { label: string }) {
   const [entering, setEntering] = useState(false);
   return (
-    <Button type="submit" size="lg" onClick={() => setEntering(true)} className="self-start">
+    <Button type="submit" size="lg" onClick={() => setEntering(true)} className="w-full sm:w-auto">
       {entering ? <Loader2 className="animate-spin" aria-hidden /> : null}
       {label}
       {entering ? null : <ArrowRight aria-hidden />}
@@ -432,7 +434,7 @@ function TourShot({ slide }: { slide: Slide }) {
     <div key={slide.shot} className="animate-photo-in absolute inset-0 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-md" aria-hidden />
       {/* Phone band: the screen itself, cropped to its top. */}
-      <div className="absolute inset-x-4 top-14 bottom-0 overflow-hidden rounded-t-[14px] shadow-2xl lg:hidden">
+      <div className="absolute inset-x-4 top-14 bottom-0 overflow-hidden rounded-t-xl shadow-2xl lg:hidden">
         <Image src={src} alt="" fill sizes="100vw" className="object-cover object-top" />
       </div>
       {/* Desktop: the screen in its frame, centred above the caption. */}
@@ -445,7 +447,7 @@ function TourShot({ slide }: { slide: Slide }) {
         <div
           className={cn(
             "border-glass-line bg-background absolute inset-0 overflow-hidden border shadow-2xl",
-            slide.phone ? "border-text rounded-[34px] border-[6px]" : "rounded-[14px]",
+            slide.phone ? "border-text rounded-[34px] border-[6px]" : "rounded-xl",
           )}
         >
           {slide.phone ? null : (
