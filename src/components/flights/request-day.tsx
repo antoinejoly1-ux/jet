@@ -24,12 +24,7 @@ export function RequestDay({
       </span>
     );
   return (
-    <button
-      type="button"
-      onClick={() => open({ date: day })}
-      aria-label={label}
-      className={`${className} hover:ring-success/60 cursor-pointer transition-shadow hover:ring-2`}
-    >
+    <button type="button" onClick={() => open({ date: day })} aria-label={label} className={className}>
       {children}
     </button>
   );

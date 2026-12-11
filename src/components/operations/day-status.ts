@@ -20,3 +20,10 @@ export const DAY_DOT: Record<DayStatus, string> = {
   booked: "bg-muted/50",
   maintenance: "bg-warning/80",
 };
+
+/** A taken day's bar on the month calendar: a thin solid line on phones, a soft tinted block from `sm` up. */
+export const DAY_BAR: Record<Exclude<DayStatus, "free">, string> = {
+  mine: "bg-accent sm:bg-accent/20",
+  booked: "bg-muted/50 sm:bg-muted/16",
+  maintenance: "bg-warning/80 sm:bg-warning/18",
+};
