@@ -141,10 +141,9 @@
   --acc-l: #8a6a1f;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(138 106 31 / 0.1);
-}
-:root[data-accent]:not([data-accent="lime"]) {
-  --accent-fill: linear-gradient(var(--accent), var(--accent));
-  --accent-fill-fg: var(--accent-foreground);
+  /* Each accent's fill is built like lime's: pale → saturated → pale, five stops across, dark type on it. */
+  --accent-fill: linear-gradient(90deg, #f2e6c4 0%, #e8d197 28%, #d7b061 62%, #e3c78a 84%, #efdfb6 100%);
+  --accent-fill-fg: #1a1405;
 }
 :root[data-accent="blue"] {
   --acc-d: #4f9dff;
@@ -153,6 +152,8 @@
   --acc-l: #1f6feb;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(31 111 235 / 0.1);
+  --accent-fill: linear-gradient(90deg, #d3e5ff 0%, #a9ceff 28%, #6aaeff 62%, #98c5ff 84%, #c6defe 100%);
+  --accent-fill-fg: #06121f;
 }
 :root[data-accent="indigo"] {
   --acc-d: #8593ff;
@@ -161,6 +162,8 @@
   --acc-l: #5266eb;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(82 102 235 / 0.1);
+  --accent-fill: linear-gradient(90deg, #e0e3ff 0%, #bfc6ff 28%, #8f9bff 62%, #adb6ff 84%, #d4d9ff 100%);
+  --accent-fill-fg: #0d0f24;
 }
 :root[data-accent="orange"] {
   --acc-d: #ff8a3d;
@@ -169,6 +172,8 @@
   --acc-l: #c2410c;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(194 65 12 / 0.1);
+  --accent-fill: linear-gradient(90deg, #ffe0c8 0%, #ffc092 28%, #ff944b 62%, #ffb07c 84%, #ffd5b6 100%);
+  --accent-fill-fg: #1f0d00;
 }
 :root[data-accent="white"] {
   --acc-d: #f2f2f4;
@@ -177,6 +182,9 @@
   --acc-l: #18181b;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(24 24 27 / 0.07);
+  /* White: a pearl, so it still reads as a pill on the light theme's white. */
+  --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
+  --accent-fill-fg: #111113;
 }
 
 @theme inline {
@@ -331,16 +339,24 @@
   }
 }
 
-/* A live dot: a solid centre and a ring that keeps breathing. */
-@keyframes live-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  80%,
+/* Something live (an aircraft in the air): its dot blinks, full to a quarter and back, once a second.
+   Opacity only, so it never grows past its box and no parent can crop it. */
+@keyframes live-blink {
+  0%,
   100% {
-    transform: scale(2.6);
-    opacity: 0;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@utility animate-live-blink {
+  animation: live-blink 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-blink,
+  .um-plane[data-state="in_flight"] .um-live {
+    animation: none !important;
   }
 }
 
@@ -383,13 +399,14 @@
 .um-map .maplibregl-ctrl-attrib-button {
   filter: var(--map-icon-filter);
 }
+/* Only an aircraft in the air is in the live green; parked and in-maintenance ones are greyed out. */
 .um-plane {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--accent);
+  color: var(--text-faint);
   background: none;
   border: 0;
   padding: 0;
@@ -400,18 +417,21 @@
   transition: transform 1s var(--ease-out);
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25));
 }
+.um-plane:not([data-state="in_flight"]) .um-plane-icon {
+  opacity: 0.75;
+}
+.um-plane[data-state="in_flight"] {
+  color: var(--live);
+  z-index: 1;
+}
 .um-plane-halo {
   position: absolute;
   inset: 4px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
 }
 .um-plane[data-state="in_flight"] .um-plane-halo {
-  background: color-mix(in srgb, var(--live) 30%, transparent);
-  animation: live-ping 2.2s ease-out infinite;
-}
-.um-plane:not([data-state="in_flight"]) .um-plane-halo {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: color-mix(in srgb, var(--live) 22%, transparent);
 }
 .um-plane-tag {
   position: absolute;
@@ -431,7 +451,7 @@
   align-items: center;
   gap: 5px;
 }
-/* A green dot beside the registration of every aircraft in the air, pulsing like the lists'. */
+/* A green dot beside the registration of every aircraft in the air, blinking like the lists'. */
 .um-live {
   display: none;
   position: relative;
@@ -442,14 +462,7 @@
 }
 .um-plane[data-state="in_flight"] .um-live {
   display: inline-block;
-}
-.um-plane[data-state="in_flight"] .um-live::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--live);
-  animation: live-ping 1.8s ease-out infinite;
+  animation: live-blink 1s ease-in-out infinite;
 }
 /* Parked aircraft crowd one airport: their names show on hover only. */
 .um-plane:not([data-state="in_flight"]) .um-plane-tag {
@@ -532,6 +545,20 @@
     inset 0 1px 0 rgb(255 255 255 / 0.55),
     inset 0 -1px 0 rgb(0 0 0 / 0.06),
     0 1px 2px rgb(0 0 0 / 0.25);
+  &:is(a, button, summary, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  &:is(a, button, summary, label):hover {
+    filter: brightness(1.06);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:is(a, button, summary, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
 }
 
 /* A round dark "pebble": secondary buttons and the idle stops of a track, their icons in grey. */
@@ -539,6 +566,17 @@
   background-color: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-pebble);
+  &:is(a, button, summary, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:is(a, button, summary, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
 }
 
 /* The rail the pills sit in: a full-round, near-black well with a hairline. */
@@ -550,6 +588,35 @@
   border-radius: 9999px;
   background-color: var(--track);
   box-shadow: inset 0 0 0 1px var(--border);
+  /* Its stops ease between idle and chosen, and give a little when pressed. */
+  & :is(a, button, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(a, button, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/*
+ * How every pill, pebble and track stop answers a touch: colours and shadows ease over 160ms,
+ * and a press gives a little (97%) and springs back. Quick and physical, never bouncy; no
+ * movement at all for people who prefer less.
+ */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
 }
 
 /* ---------- Sign-in ---------- */

@@ -22,7 +22,10 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
       <AuthPhoto />
       <div className="flex min-h-dvh flex-col">
         <header className="flex min-h-11 items-center justify-between gap-3 px-5 pt-6 sm:px-10 lg:pt-8">
-          <Link href="/" className="text-text -m-1 inline-flex items-center p-1">
+          <Link
+            href="/"
+            className="text-text -m-1 inline-flex items-center rounded-lg p-1 transition-opacity duration-200 ease-out hover:opacity-70"
+          >
             <LogoHorizontal className="h-[17px] w-auto sm:h-[19px]" title="Univair Management" />
           </Link>
           <div className="flex items-center gap-2">

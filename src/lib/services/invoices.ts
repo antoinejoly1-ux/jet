@@ -3,7 +3,7 @@ import { and, desc, eq, gte, ilike, inArray, isNull, lt, ne, or, sql, type SQL }
 import { z } from "zod";
 import type { Db } from "@/lib/db";
 import { aircraft, files, flightReports, invoices, owners, shares, transactions } from "@/lib/db/schema";
-import { authorize, financeOwnerIds, type Actor } from "@/lib/auth/policy";
+import { authorize, can, financeOwnerIds, type Actor } from "@/lib/auth/policy";
 import { formatMoney } from "@/lib/format";
 import { zonedDay } from "@/lib/time";
 import { invoiceInput, type InvoiceInput } from "@/lib/validation/finance";
@@ -129,6 +129,33 @@ export async function listOwnerInvoices(db: Db, actor: Actor) {
   return base(db)
     .where(inArray(shares.ownerId, [...ids]))
     .orderBy(desc(invoices.issuedOn), desc(invoices.number));
+}
+
+/**
+ * How many invoices are issued and past their due date, for the navigation's badge: every
+ * owner's on the admin side (finance), the signed-in person's own on the client side.
+ * Zero for anyone who can't see them, rather than an error: the shell asks for everyone.
+ */
+export async function countOverdueInvoices(db: Db, actor: Actor, side: "client" | "admin"): Promise<number> {
+  const overdue = and(eq(invoices.status, "issued"), lt(invoices.dueOn, zonedDay(new Date())));
+  if (side === "admin") {
+    if (!can(actor, "finance:read")) return 0;
+    authorize(actor, "finance:read");
+    const [row] = await db
+      .select({ n: sql<number>`count(*)`.mapWith(Number) })
+      .from(invoices)
+      .where(overdue);
+    return row?.n ?? 0;
+  }
+  const ids = financeOwnerIds(actor);
+  if (ids.length === 0 || !can(actor, "finance:read", { ownerIds: ids })) return 0;
+  authorize(actor, "finance:read", { ownerIds: ids });
+  const [row] = await db
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
+    .from(invoices)
+    .innerJoin(shares, eq(shares.id, invoices.shareId))
+    .where(and(overdue, inArray(shares.ownerId, [...ids])));
+  return row?.n ?? 0;
 }
 
 /**

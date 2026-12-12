@@ -41,6 +41,7 @@
     "expand": "Show labels",
     "collapse": "Collapse",
     "pending": "{count, plural, one {# to handle} other {# to handle}}",
+    "overdue": "{count, plural, one {# past due} other {# past due}}",
     "planMore": "More to schedule",
     "planFlight": "A flight",
     "planMaintenance": "A maintenance",

@@ -1,6 +1,10 @@
 /* Icons, animated like the Lustra Airline admin's: when the link, button or label around an
    icon is hovered or keyboard-focused, every stroke redraws from its start (in turn), and the
-   icon makes its own small gesture. Still for people who prefer less motion. */
+   icon makes its own small gesture. Still for people who prefer less motion.
+
+   `.ic-play` is set by IconMotion (icon-motion.tsx) when the hover starts and taken off only once
+   every animation has finished, so a gesture always plays to its end and lands on the icon's rest
+   state: leaving early never snaps it back mid-way, and every keyframe below ends where it began. */
 
 :root {
   --ic-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -11,6 +15,7 @@
   vertical-align: middle;
   overflow: visible;
   flex: none;
+  transition: color 160ms ease-out;
 }
 .ic path {
   stroke-dasharray: 1;
@@ -21,86 +26,87 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* The redraw: each stroke traced from its start, the later ones a beat behind. */
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic path {
+  .ic.ic-play path {
     animation: ic-draw 0.7s var(--ic-ease) both;
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic path:nth-child(2) {
+  .ic.ic-play path:nth-child(2) {
     animation-delay: 0.06s;
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic path:nth-child(3) {
+  .ic.ic-play path:nth-child(3) {
     animation-delay: 0.12s;
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic path:nth-child(n + 4) {
+  .ic.ic-play path:nth-child(n + 4) {
     animation-delay: 0.18s;
   }
 
   /* The gestures, one per icon. */
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible)
-    :is(.ic--inbox, .ic--mail, .ic--home, .ic--chat, .ic--wallet) {
+  .ic-play:is(.ic--inbox, .ic--mail, .ic--home, .ic--chat, .ic--wallet) {
     animation: ic-hop 0.5s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--planeTakeoff {
+  .ic-play.ic--planeTakeoff {
     animation: ic-fly 0.6s var(--ic-ease);
   }
   /* The plane seen from above climbs straight ahead, out the top and back in from below. */
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--plane {
+  .ic-play.ic--plane {
     animation: ic-climb 0.6s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible)
-    :is(.ic--key, .ic--wrench, .ic--phone, .ic--search) {
+  .ic-play:is(.ic--key, .ic--wrench, .ic--phone, .ic--search) {
     animation: ic-wiggle 0.6s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--bell {
+  .ic-play.ic--bell {
     transform-origin: 50% 15%;
     animation: ic-wiggle 0.6s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible)
-    :is(.ic--plus, .ic--settings, .ic--code) {
+  .ic-play.ic--plus {
     animation: ic-spin90 0.45s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--logout {
+  /* Six teeth: a sixth of a turn lands on the very same gear, so nothing jumps at the end. */
+  .ic-play.ic--settings {
+    animation: ic-spin60 0.55s var(--ic-ease);
+  }
+  .ic-play.ic--logout {
     animation: ic-nudge 0.5s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--upload {
+  .ic-play.ic--upload {
     animation: ic-fly-up 0.5s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--invoice, .ic--receipt) {
+  .ic-play:is(.ic--invoice, .ic--receipt) {
     animation: ic-drop 0.55s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible)
-    :is(
-      .ic--people,
-      .ic--shield,
-      .ic--user,
-      .ic--menu,
-      .ic--calendar,
-      .ic--clipboard,
-      .ic--ledger,
-      .ic--list,
-      .ic--bulb,
-      .ic--heart,
-      .ic--cards,
-      .ic--pulse
-    ) {
+  .ic-play:is(
+    .ic--people,
+    .ic--shield,
+    .ic--user,
+    .ic--menu,
+    .ic--calendar,
+    .ic--clipboard,
+    .ic--ledger,
+    .ic--list,
+    .ic--bulb,
+    .ic--heart,
+    .ic--cards,
+    .ic--pulse,
+    .ic--code
+  ) {
     animation: ic-pop 0.5s var(--ic-ease);
   }
   /* The clock's hand goes round. */
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--clock .p1 {
+  .ic-play.ic--clock .p1 {
     animation: ic-spin 1.4s linear;
     transform-origin: 12px 12px;
     transform-box: view-box;
   }
   /* The dashboard's tiles pop one after the other. */
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--gauge, .ic--grid) .p0 {
+  .ic-play:is(.ic--gauge, .ic--grid) .p0 {
     animation: ic-pop 0.45s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--gauge, .ic--grid) .p1 {
+  .ic-play:is(.ic--gauge, .ic--grid) .p1 {
     animation: ic-pop 0.45s 0.06s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--gauge, .ic--grid) .p2 {
+  .ic-play:is(.ic--gauge, .ic--grid) .p2 {
     animation: ic-pop 0.45s 0.12s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--gauge, .ic--grid) .p3 {
+  .ic-play:is(.ic--gauge, .ic--grid) .p3 {
     animation: ic-pop 0.45s 0.18s var(--ic-ease);
   }
 }
@@ -150,6 +156,12 @@
     transform: rotate(360deg);
   }
 }
+@keyframes ic-spin60 {
+  to {
+    transform: rotate(60deg);
+  }
+}
+/* The plus is the same a quarter turn on, so ending there and dropping back to 0° is invisible. */
 @keyframes ic-spin90 {
   to {
     transform: rotate(90deg);

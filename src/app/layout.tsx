@@ -7,6 +7,7 @@ import { localeTag } from "@/lib/locale";
 import { ACCENT_COOKIE, parseAccent, parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 import "@/components/animated-icons/animated-icons.css";
+import { IconMotion } from "@/components/animated-icons/icon-motion";
 import { RoleSwitcherSlot } from "@/components/shell/role-switcher-slot";
 
 // Inter is the portal's face, as in Mercury; Montserrat stays for the few brand moments (font-brand).
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <NextIntlClientProvider>
           {children}
           <RoleSwitcherSlot />
+          <IconMotion />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -14,19 +14,42 @@ export type Side = "client" | "admin";
 /** Unread counts shown next to destinations, by item key. */
 export type Badges = Partial<Record<string, number>>;
 
-/** Messages are unread; anything else counted (reports waiting) is to handle. */
-function Count({ n, className, item }: { n: number | undefined; className?: string; item?: string }) {
+/**
+ * A count beside a destination, like a chat app's: messages are unread, invoices past due are a
+ * warning in red, anything else counted (reports, requests) is to handle. On the lime pill of the
+ * page you are on, it turns to a quiet dark tint.
+ */
+function Count({
+  n,
+  className,
+  item,
+  onAccent = false,
+  urgent = item === "invoices",
+}: {
+  n: number | undefined;
+  className?: string;
+  item?: string;
+  onAccent?: boolean;
+  /** Red rather than the accent: something is late. */
+  urgent?: boolean;
+}) {
   const t = useTranslations("nav");
   if (!n) return null;
+  const label = item === "messages" || !item ? "unread" : item === "invoices" ? "overdue" : "pending";
   return (
     <span
       className={cn(
-        "bg-accent text-accent-foreground tabular inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] leading-[18px] font-semibold",
+        "tabular inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold",
+        urgent
+          ? "bg-danger text-background"
+          : onAccent
+            ? "bg-on-accent/12 text-on-accent"
+            : "bg-accent text-accent-foreground",
         className,
       )}
     >
       <span aria-hidden>{n > 99 ? "99+" : n}</span>
-      <span className="sr-only">{t(item === "messages" || !item ? "unread" : "pending", { count: n })}</span>
+      <span className="sr-only">{t(label, { count: n })}</span>
     </span>
   );
 }
@@ -134,7 +157,7 @@ export function Sidebar({
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "ai-trigger text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-full px-3.5 text-sm transition-colors",
+                    "ai-trigger press text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-full px-3.5 text-sm",
                     // The page you are on: the lime pill of the reference nav.
                     "aria-[current=page]:accent-fill aria-[current=page]:font-semibold",
                     isActive(href) && "is-active",
@@ -146,11 +169,7 @@ export function Sidebar({
                     className={cn("shrink-0", isActive(href) ? "text-current" : "text-muted")}
                   />
                   <span className="min-w-0 flex-1 truncate">{t(`items.${key}`)}</span>
-                  <Count
-                    n={badges[key]}
-                    item={key}
-                    className={isActive(href) ? "bg-on-accent text-accent" : undefined}
-                  />
+                  <Count n={badges[key]} item={key} onAccent={isActive(href)} />
                 </Link>
               ))}
             </div>
@@ -195,11 +214,7 @@ function MenuList({
                 >
                   <AnimatedIcon name={icon} size={20} className="text-muted" />
                   <span className="flex-1">{t(`items.${key}`)}</span>
-                  <Count
-                    n={badges[key]}
-                    item={key}
-                    className={isActive(href) ? "bg-on-accent text-accent" : undefined}
-                  />
+                  <Count n={badges[key]} item={key} />
                 </Link>
               </li>
             ))}
@@ -245,7 +260,6 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
   const item = "ai-trigger hover:bg-surface-muted flex h-9 items-center gap-2.5 rounded-md px-3 text-sm";
   return (
     <div ref={ref} className="relative flex">
-      {/* The reference pill nav: the action in lime, the menu a dark pebble beside it, in one rail. */}
       {compact ? (
         // On a phone, one square « + » that opens both choices.
         <button
@@ -254,28 +268,33 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
           aria-expanded={open}
           aria-label={t("planCompact")}
           onClick={() => setOpen((o) => !o)}
-          className="accent-fill inline-flex size-9 items-center justify-center rounded-full transition-[filter] hover:brightness-105"
+          className="accent-fill press inline-flex size-9 items-center justify-center rounded-full hover:brightness-105"
         >
           <AnimatedIcon name="plus" size={18} />
         </button>
       ) : (
-        <div className="track">
+        // One lime pill: the action on the left, a hairline, then the chevron that opens the menu.
+        <div className="accent-fill press flex h-9 items-stretch rounded-full">
           <a
             href={href}
-            className="ai-trigger accent-fill inline-flex h-8 items-center gap-2 rounded-full pr-4 pl-3.5 text-sm font-semibold transition-[filter] hover:brightness-105"
+            className="ai-trigger hover:bg-on-accent/6 active:bg-on-accent/10 inline-flex items-center gap-2 rounded-l-full pr-3.5 pl-3.5 text-sm font-semibold transition-colors duration-150"
           >
             <AnimatedIcon name="plus" size={18} />
             {t("fabNewFlight")}
           </a>
+          <span aria-hidden className="bg-on-accent/15 my-2 w-px shrink-0" />
           <button
             type="button"
             aria-haspopup="menu"
             aria-expanded={open}
             aria-label={t("planMore")}
             onClick={() => setOpen((o) => !o)}
-            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors"
+            className="hover:bg-on-accent/6 active:bg-on-accent/10 aria-expanded:bg-on-accent/8 inline-flex w-9 items-center justify-center rounded-r-full pr-0.5 transition-colors duration-150"
           >
-            <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
+            <ChevronDown
+              className={cn("size-4 transition-transform duration-200 ease-out", open && "rotate-180")}
+              aria-hidden
+            />
           </button>
         </div>
       )}
@@ -306,7 +325,7 @@ function RequestOrCall({ fab, compact }: { fab: Fab; compact: boolean }) {
   const label = kind === "request" ? t("fabRequest") : kind === "call" ? t("fabCall") : t("fabNewFlight");
   // The top bar's main action: the lime pill.
   const className = cn(
-    "ai-trigger accent-fill inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[filter] hover:brightness-105",
+    "ai-trigger accent-fill press inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold hover:brightness-105",
     compact ? "w-9" : "px-4",
   );
   const icon = (
@@ -367,6 +386,10 @@ export function BottomTabs({
   // Logins that can't request get Vols there instead.
   const center = side === "client" ? (request ? "request" : all.find((i) => i.key === "flights")) : null;
   const inTabs = [...items.map((i) => i.key), ...(center && center !== "request" ? [center.key] : [])];
+  // What the "More" menu holds that's counted (invoices past due, reports): shown on its tab too.
+  const inMore = all.filter((i) => !inTabs.includes(i.key));
+  const moreCount = inMore.reduce((n, i) => n + (badges[i.key] ?? 0), 0);
+  const moreUrgent = inMore.some((i) => i.key === "invoices" && badges[i.key]);
 
   // The menu closes on navigation and can't be scrolled behind.
   useEffect(() => {
@@ -457,7 +480,7 @@ export function BottomTabs({
                 setOpenedAt(pathname);
                 setMoreOpen((o) => !o);
               }}
-              className={cn(tab, moreOpen && "is-active")}
+              className={cn(tab, "relative", moreOpen && "is-active")}
               aria-current={moreOpen ? "page" : undefined}
             >
               <span className={pill}>
@@ -467,6 +490,9 @@ export function BottomTabs({
                   <AnimatedIcon name="menu" size={20} />
                 )}
               </span>
+              {moreOpen ? null : (
+                <Count n={moreCount} item="more" urgent={moreUrgent} className="absolute top-1.5 left-1/2 ml-2" />
+              )}
               <span>{t("more")}</span>
             </button>
           </li>

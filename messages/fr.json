@@ -41,6 +41,7 @@
     "expand": "Afficher les libellés",
     "collapse": "Réduire",
     "pending": "{count, plural, one {# à traiter} other {# à traiter}}",
+    "overdue": "{count, plural, one {# en retard} other {# en retard}}",
     "planMore": "Autres choses à planifier",
     "planFlight": "Un vol",
     "planMaintenance": "Une maintenance",

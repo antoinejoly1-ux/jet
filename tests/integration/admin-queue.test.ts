@@ -4,8 +4,8 @@ import type { Db } from "@/lib/db";
 import { ownerMembers, user } from "@/lib/db/schema";
 import { addShare, createAircraft } from "@/lib/services/aircraft";
 import { getAdminQueue } from "@/lib/services/dashboard";
-import { requestFlight } from "@/lib/services/flight-requests";
-import { createInvoice, markInvoicePaid } from "@/lib/services/invoices";
+import { countPendingFlightRequests, requestFlight } from "@/lib/services/flight-requests";
+import { countOverdueInvoices, createInvoice, markInvoicePaid } from "@/lib/services/invoices";
 import { scheduleFlight } from "@/lib/services/flights";
 import { replyAsStaff, sendOwnerMessage, conversationIdForOwner } from "@/lib/services/messages";
 import { createOwner } from "@/lib/services/owners";
@@ -107,5 +107,28 @@ describe("À traiter", () => {
 
   it("is for staff only", async () => {
     await expect(getAdminQueue(db, anne)).rejects.toThrow();
+  });
+});
+
+describe("Navigation badges", () => {
+  it("counts invoices past due for finance and for the owner, and requests for dispatch", async () => {
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const invoice = (number: string, dueOn: string) =>
+      createInvoice(db, finance, { shareId, number, issuedOn: day(-40), dueOn, total: "100,00", currency: "CAD" });
+    await invoice("INV-1", day(-10));
+    await invoice("INV-2", day(10));
+    expect(await countOverdueInvoices(db, finance, "admin")).toBe(1);
+    expect(await countOverdueInvoices(db, anne, "client")).toBe(1);
+    // Dispatch doesn't see invoices: no badge, and no error.
+    expect(await countOverdueInvoices(db, dispatcher, "admin")).toBe(0);
+    // Another owner sees none of Anne's.
+    expect(
+      await countOverdueInvoices(db, { id: anne.id, staffRole: null, ownerIds: [crypto.randomUUID()] }, "client"),
+    ).toBe(0);
+
+    const d = day(9);
+    await requestFlight(db, anne, { shareId, from: "CYHU", to: "KBOS", date: d, passengers: "2" });
+    expect(await countPendingFlightRequests(db, dispatcher)).toBe(1);
+    expect(await countPendingFlightRequests(db, anne)).toBe(0);
   });
 });

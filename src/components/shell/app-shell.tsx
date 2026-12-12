@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { unreadMessageCount } from "@/lib/services/messages";
 import { unreadNotificationCount } from "@/lib/services/notification-center";
 import { countReportsWaiting } from "@/lib/services/flight-reports";
+import { countPendingFlightRequests } from "@/lib/services/flight-requests";
+import { countOverdueInvoices } from "@/lib/services/invoices";
 import { NotificationBell } from "./bell";
 import { LogoHorizontal, Star } from "@/components/brand/logo";
 import { TeamReach } from "@/components/brand/team";
@@ -31,7 +33,7 @@ function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
     <Link
       href={side === "admin" ? "/admin" : "/"}
       aria-label="Univair Management"
-      className="text-text flex min-w-0 items-center rounded-lg px-1"
+      className="text-text flex min-w-0 items-center rounded-lg px-1 transition-opacity duration-200 ease-out hover:opacity-70 active:opacity-55"
     >
       {compact ? (
         <>
@@ -53,12 +55,15 @@ function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
 export async function AppShell({ side, viewer, children }: { side: Side; viewer: Viewer; children: ReactNode }) {
   const t = await getTranslations("viewAs");
   const tShell = await getTranslations("shell");
-  const [messages, notifications] = await Promise.all([
+  // The sidebar's badges, like a chat app's: one small count query each, all at once.
+  const [messages, notifications, reports, requests, overdue] = await Promise.all([
     unreadMessageCount(db, viewer, side),
     unreadNotificationCount(db, viewer),
+    side === "admin" ? countReportsWaiting(db, viewer) : 0,
+    side === "admin" ? countPendingFlightRequests(db, viewer) : 0,
+    countOverdueInvoices(db, viewer, side),
   ]);
-  const reports = side === "admin" ? await countReportsWaiting(db, viewer) : 0;
-  const badges = { messages, flightReports: reports };
+  const badges = { messages, flightReports: reports, flights: requests, invoices: overdue };
   // Members who don't see any owner's finances don't get the finance pages.
   const hidden =
     side !== "client"

@@ -10,7 +10,7 @@ import { and, desc, eq, gte, inArray, isNull, or, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db, Tx } from "@/lib/db";
 import { aircraft, conversations, messages, shares, type FlightRequestMeta } from "@/lib/db/schema";
-import { authorize, type Actor } from "@/lib/auth/policy";
+import { authorize, can, type Actor } from "@/lib/auth/policy";
 import { airport } from "@/lib/airports";
 import { zonedDay } from "@/lib/time";
 import { recordAudit } from "./audit";
@@ -122,6 +122,20 @@ export async function listOpenFlightRequests(db: Db, actor: Actor) {
     )
     .orderBy(desc(messages.createdAt));
   return rows.map((r) => ({ id: r.id, createdAt: r.createdAt, ...(r.meta as FlightRequestMeta) }));
+}
+
+/**
+ * How many owners' requests dispatch hasn't planned yet, for the navigation's badge on Flights
+ * (the same count as the dashboard's « À traiter »). Zero for anyone who doesn't plan flights.
+ */
+export async function countPendingFlightRequests(db: Db, actor: Actor): Promise<number> {
+  if (!can(actor, "operations:write")) return 0;
+  authorize(actor, "operations:write");
+  const [row] = await db
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
+    .from(messages)
+    .where(and(sql`${messages.meta}->>'kind' = 'flight_request'`, sql`${messages.meta}->>'status' = 'requested'`));
+  return row?.n ?? 0;
 }
 
 /** One request, for staff planning it. */

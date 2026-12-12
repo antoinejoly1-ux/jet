@@ -21,7 +21,11 @@ export default async function PilotLayout({ children }: { children: ReactNode })
     <div className="bg-background min-h-dvh">
       <header className="border-border bg-background/85 sticky top-0 z-30 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/pilot" aria-label="Univair Management" className="text-text flex min-w-0 items-center gap-2.5">
+          <Link
+            href="/pilot"
+            aria-label="Univair Management"
+            className="text-text flex min-w-0 items-center gap-2.5 transition-opacity duration-200 ease-out hover:opacity-70"
+          >
             <LogoHorizontal title="Univair" className="h-[17px] w-auto" />
             <span aria-hidden className="text-faint border-border truncate border-l pl-2.5 text-[12px]">
               {t("side")}
