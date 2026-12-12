@@ -159,7 +159,8 @@ export function WelcomeFlow({
             alt=""
             fill
             priority
-            sizes="(min-width: 1024px) 55vw, 100vw"
+            // The panel is taller than it is wide: a landscape photo is cropped to fill its height.
+            sizes="(min-width: 1024px) 180vh, 100vw"
             placeholder="blur"
             className="animate-photo-in object-cover"
           />

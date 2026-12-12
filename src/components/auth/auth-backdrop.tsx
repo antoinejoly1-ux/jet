@@ -34,7 +34,8 @@ export function AuthPhoto() {
           alt=""
           fill
           priority
-          sizes="50vw"
+          // The panel is taller than it is wide: a landscape photo is cropped to fill its height.
+          sizes="180vh"
           placeholder="blur"
           className="object-cover"
         />

@@ -28,7 +28,7 @@ export function MemberAccessForm({
         aria-label={t("memberRoleFor", { name })}
         value={role}
         onChange={(e) => setRole(e.target.value as Role)}
-        className="h-9 w-auto"
+        className="h-9 w-48"
       >
         {(["owner", "assistant", "read_only"] as const).map((r) => (
           <option key={r} value={r}>
@@ -36,7 +36,13 @@ export function MemberAccessForm({
           </option>
         ))}
       </Select>
-      {role === "owner" ? null : (
+      {role === "owner" ? (
+        // Holds the checkbox's place so every member's row lines up.
+        <span aria-hidden className="invisible flex items-center gap-2 text-sm max-sm:hidden">
+          <span className="size-4" />
+          {t("seesFinances")}
+        </span>
+      ) : (
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
