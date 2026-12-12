@@ -1,6 +1,7 @@
 /**
- * Demo data for local work and demos: 3 aircraft, 8 owners, a year of flights,
- * budgets, transactions and invoices, plus three logins (password: demo-password-2026).
+ * Demo data for local work and demos: 5 aircraft, 13 owners, a year of flights,
+ * budgets, transactions and invoices, conversations with the team, and logins with
+ * profile photos for most owners and the whole team (password: demo-password-2026).
  *
  *   pnpm db:seed           wipes the domain tables and reseeds
  *
@@ -10,10 +11,10 @@
 import { createOTP } from "@better-auth/utils/otp";
 import { hashPassword, symmetricEncrypt } from "better-auth/crypto";
 import { createHash } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { config } from "dotenv";
-import { eq, isNull } from "drizzle-orm";
+import { desc, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { v7 as uuidv7 } from "uuid";
@@ -93,12 +94,43 @@ const rand = () => (state = (state * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
 const pick = <T>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)]!;
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
+/**
+ * Gives a demo person a profile photo from public/images/people (see its README for the sources),
+ * stored and served exactly like one they uploaded: a file under avatars/, read by the avatar route.
+ */
+async function setDemoPhoto(userId: string, photo: string) {
+  const bytes = await readFile(path.resolve("public/images/people", `${photo}.webp`));
+  const key = `avatars/${uuidv7()}.webp`;
+  if (process.env.STORAGE_DRIVER === "database")
+    await db.insert(s.storedFiles).values({ key, contentType: "image/webp", bytes });
+  else {
+    await mkdir(path.join(storageDir, "avatars"), { recursive: true });
+    await writeFile(path.join(storageDir, key), bytes);
+  }
+  const [file] = await db
+    .insert(s.files)
+    .values({
+      storageKey: key,
+      contentType: "image/webp",
+      sizeBytes: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      originalName: `${photo}.webp`,
+      uploadedByUserId: userId,
+    })
+    .returning();
+  // The same URL services/profile.ts sets on upload: the file id busts caches when the photo changes.
+  await db
+    .update(s.user)
+    .set({ avatarFileId: file!.id, image: `/avatars/${userId}?v=${file!.id}` })
+    .where(eq(s.user.id, userId));
+}
+
 async function createLogin(
   email: string,
   name: string,
   staffRole: s.StaffRole | null,
   withTwoFactor = false,
-  { onboarded = true } = {},
+  { onboarded = true, photo, locale }: { onboarded?: boolean; photo?: string; locale?: "fr" | "en" } = {},
 ) {
   const [u] = await db
     .insert(s.user)
@@ -109,6 +141,7 @@ async function createLogin(
       staffRole,
       twoFactorEnabled: withTwoFactor,
       onboardedAt: onboarded ? new Date() : null,
+      ...(locale ? { locale } : {}),
     })
     .returning();
   await db.insert(s.account).values({
@@ -127,6 +160,7 @@ async function createLogin(
       verified: true,
     });
   }
+  if (photo) await setDemoPhoto(u.id, photo);
   return u;
 }
 
@@ -136,7 +170,8 @@ async function main() {
     "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",
   );
   await pool.query(`TRUNCATE ${rows.map((r) => `"${r.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
-  await rm(path.join(storageDir, "invoices"), { recursive: true, force: true });
+  for (const folder of ["invoices", "receipts", "avatars"])
+    await rm(path.join(storageDir, folder), { recursive: true, force: true });
 
   const categories = await db
     .insert(s.budgetCategories)
@@ -742,7 +777,10 @@ async function main() {
       },
     ]);
   }
-  const pilot = await createLogin("pilote@jet.test", "Marc-André Lévesque", "pilot", staff2fa, tour);
+  const pilot = await createLogin("pilote@jet.test", "Marc-André Lévesque", "pilot", staff2fa, {
+    ...tour,
+    photo: "marc-andre-levesque",
+  });
   // The past reports were Marc-André's too: they read « Marc-André Lévesque », not an unknown pilot.
   await db.update(s.flightReports).set({ pilotUserId: pilot.id }).where(isNull(s.flightReports.pilotUserId));
   // Jean's trip to Teterboro two days ago: the pilot's report waits for finance, with its receipts.
@@ -811,16 +849,28 @@ async function main() {
   });
 
   // Sophie keeps Gestion Aviation JTA's books: she issues its invoices from the portal.
-  const manager = await createLogin("gestion@jet.test", "Sophie Gagnon", null, false, tour);
+  const manager = await createLogin("gestion@jet.test", "Sophie Gagnon", null, false, {
+    ...tour,
+    photo: "sophie-gagnon",
+  });
   await db.insert(s.holdingCompanyManagers).values({ holdingCompanyId: companies[0]!.id, userId: manager.id });
 
   console.log("Demo logins…");
-  await createLogin("admin@jet.test", "Alexandre Bouchard", "admin", staff2fa, tour);
-  const dispatch = await createLogin("dispatch@jet.test", "Danielle Morin", "dispatcher", staff2fa, tour);
-  await createLogin("finance@jet.test", "Frédérique Dubé", "finance", false, tour);
+  const admin = await createLogin("admin@jet.test", "Alexandre Bouchard", "admin", staff2fa, {
+    ...tour,
+    photo: "alexandre-bouchard",
+  });
+  const dispatch = await createLogin("dispatch@jet.test", "Danielle Morin", "dispatcher", staff2fa, {
+    ...tour,
+    photo: "danielle-morin",
+  });
+  const finance = await createLogin("finance@jet.test", "Frédérique Dubé", "finance", false, {
+    ...tour,
+    photo: "frederique-dube",
+  });
   // The product owner's own way in: the full team view, with the role switcher to see every other account.
   await createLogin("demo@jet.test", "Jordan Fortier", "admin", staff2fa);
-  const owner = await createLogin("owner@jet.test", "Jean Tremblay", null);
+  const owner = await createLogin("owner@jet.test", "Jean Tremblay", null, false, { photo: "jean-tremblay" });
   await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: owner.id, role: "owner" });
   // A brand-new owner (Hélène Fortin, King Air), to show the welcome tour on first sign-in.
   const newcomer = await createLogin("nouveau@jet.test", "Hélène Fortin", null, false, { onboarded: false });
@@ -828,35 +878,413 @@ async function main() {
     .insert(s.ownerMembers)
     .values({ id: uuidv7(), ownerId: ownerRows[8]!.id, userId: newcomer.id, role: "owner" });
   // Jean's executive assistant: sees the schedule, not the finances.
-  const assistant = await createLogin("assistant@jet.test", "Julie Bérubé", null);
+  const assistant = await createLogin("assistant@jet.test", "Julie Bérubé", null, false, { photo: "julie-berube" });
   await db
     .insert(s.ownerMembers)
     .values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: assistant.id, role: "assistant" });
 
-  // A short conversation with dispatch, already read on both sides.
-  const [conversation] = await db
-    .insert(s.conversations)
-    .values({ id: uuidv7(), ownerId: ownerRows[0]!.id, assignedToUserId: dispatch.id })
-    .returning();
-  const at = (hoursAgo: number) => new Date(now - hoursAgo * 3_600_000);
-  await db.insert(s.messages).values([
+  // The rest of the team, so the team list and the inbox's assignees look like a real operation.
+  const olivier = await createLogin("olivier.cloutier@jet.test", "Olivier Cloutier", "dispatcher", staff2fa, {
+    ...tour,
+    photo: "olivier-cloutier",
+  });
+  await createLogin("melanie.caron@jet.test", "Mélanie Caron", "finance", staff2fa, tour);
+  await createLogin("samuel.fournier@jet.test", "Samuel Fournier", "pilot", staff2fa, {
+    ...tour,
+    photo: "samuel-fournier",
+  });
+
+  // Most owners have a login: the people themselves, or the people who act for a company.
+  // Atlantique Capital has none yet, and Philippe Lavoie's invitation is on its way.
+  const people: [
+    owner: number,
+    email: string,
+    name: string,
+    role: (typeof s.memberRole.enumValues)[number],
+    photo?: string,
+  ][] = [
+    [1, "marie.gagnon@jet.test", "Marie Gagnon", "owner", "marie-gagnon"],
+    [2, "catherine.leblanc@jet.test", "Catherine Leblanc", "owner", "catherine-leblanc"],
+    [2, "etienne.lapointe@jet.test", "Étienne Lapointe", "read_only"],
+    [3, "sophie.roy@jet.test", "Sophie Roy", "owner", "sophie-roy"],
+    [4, "francois.cote@jet.test", "François Côté", "owner", "francois-cote"],
+    [5, "luc.bergeron@jet.test", "Luc Bergeron", "owner", "luc-bergeron"],
+    [6, "nadia.pelletier@jet.test", "Nadia Pelletier", "owner", "nadia-pelletier"],
+    [10, "genevieve.simard@jet.test", "Geneviève Simard", "owner", "genevieve-simard"],
+    [11, "isabelle.martel@jet.test", "Isabelle Martel", "owner", "isabelle-martel"],
+    [12, "mathieu.gendron@jet.test", "Mathieu Gendron", "owner", "mathieu-gendron"],
+  ];
+  const memberOf = new Map<number, { id: string }>();
+  for (const [o, email, name, role, photo] of people) {
+    const u = await createLogin(email, name, null, false, { photo, locale: ownerRows[o]!.locale });
+    await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[o]!.id, userId: u.id, role });
+    if (!memberOf.has(o)) memberOf.set(o, u);
+  }
+  await db.insert(s.invitations).values({
+    email: "philippe.lavoie@example.com",
+    ownerId: ownerRows[9]!.id,
+    memberRole: "owner",
+    tokenHash: createHash("sha256").update(`demo-invitation-${uuidv7()}`).digest("hex"),
+    expiresAt: new Date(now + 5 * 86_400_000),
+    invitedByUserId: admin.id,
+  });
+
+  console.log("Jean's next trips, messages and notifications…");
+  // Jean's own next trips on C-GJTA: a day in Québec City he asked for from the portal, and the
+  // holidays in Saint-Martin once the 600-hour inspection is done.
+  const jeanFlight = async (day: number, hm: string, from: string, to: string, minutes: number) => {
+    const departsAt = dayAt(day, hm);
+    const [f] = await db
+      .insert(s.flights)
+      .values({
+        aircraftId: fleet[0]!.id,
+        shareId: jeanShare.id,
+        fromAirport: from,
+        toAirport: to,
+        departsAt,
+        arrivesAt: new Date(departsAt.getTime() + minutes * 60_000),
+        status: "scheduled",
+      })
+      .returning();
+    return f!;
+  };
+  const quebec = await jeanFlight(4, "07:45", "CYHU", "CYQB", 50);
+  await jeanFlight(4, "17:30", "CYQB", "CYHU", 50);
+  await jeanFlight(22, "10:00", "CYHU", "TNCM", 300);
+  await jeanFlight(28, "13:00", "TNCM", "CYHU", 310);
+  // A day Univair holds C-GJTA for a charter client: owners see it as booked.
+  await db.insert(s.availabilityBlocks).values({
+    aircraftId: fleet[0]!.id,
+    startsAt: dayAt(8, "08:00"),
+    endsAt: dayAt(8, "18:00"),
+    kind: "booked",
+  });
+
+  // Conversations with the team, one running thread per owner. Times are Québec office hours on
+  // past days, or minutes ago for today's, so nothing is dated in the future whenever this runs.
+  const ago = (days: number, hm: string) => dayAt(-days, hm);
+  const minutesAgo = (m: number) => new Date(now - m * 60_000);
+  type Line = { from: { id: string }; at: Date; body: string; unread?: boolean; meta?: s.MessageMeta };
+  const converse = async (o: number, assignedTo: { id: string } | null, lines: Line[], { resolved = false } = {}) => {
+    const [c] = await db
+      .insert(s.conversations)
+      .values({
+        ownerId: ownerRows[o]!.id,
+        assignedToUserId: assignedTo?.id ?? null,
+        resolvedAt: resolved ? new Date(lines.at(-1)!.at.getTime() + 30 * 60_000) : null,
+      })
+      .returning();
+    await db.insert(s.messages).values(
+      lines.map((l, i) => ({
+        conversationId: c!.id,
+        senderUserId: l.from.id,
+        body: l.body,
+        meta: l.meta ?? null,
+        createdAt: l.at,
+        // Read by the other side soon after, or by the next reply.
+        readAt: l.unread
+          ? null
+          : new Date(Math.min(l.at.getTime() + 4 * 60_000, lines[i + 1]?.at.getTime() ?? Infinity, now)),
+      })),
+    );
+    return c!;
+  };
+
+  const marie = memberOf.get(1)!;
+  const catherine = memberOf.get(2)!;
+  const sophieRoy = memberOf.get(3)!;
+  const francois = memberOf.get(4)!;
+  const luc = memberOf.get(5)!;
+  const nadia = memberOf.get(6)!;
+  const genevieve = memberOf.get(10)!;
+  const isabelle = memberOf.get(11)!;
+  const mathieu = memberOf.get(12)!;
+  const quebecDay = zonedDay(quebec.departsAt);
+  const todayMessage =
+    "Bon vol! Vous pouvez suivre l'avion en direct dans le portail. Pour le retour demain, la voiture vous attendra au FBO à 10\u00a0h\u00a015.";
+
+  await converse(0, dispatch, [
     {
-      id: uuidv7(),
-      conversationId: conversation!.id,
-      senderUserId: owner.id,
-      body: "Bonjour, est-ce que l'appareil est libre la fin de semaine prochaine pour un aller-retour à Québec?",
-      createdAt: at(30),
-      readAt: at(29),
+      from: owner,
+      at: ago(33, "08:40"),
+      body: "Bonjour Danielle, est-ce que l'appareil est libre la fin de semaine prochaine pour un aller-retour à Québec?",
     },
     {
-      id: uuidv7(),
-      conversationId: conversation!.id,
-      senderUserId: dispatch.id,
+      from: dispatch,
+      at: ago(33, "08:52"),
       body: "Bonjour Jean! Oui, samedi et dimanche sont libres. Je vous le réserve pour samedi 9 h?",
-      createdAt: at(29),
-      readAt: at(28),
+    },
+    { from: owner, at: ago(33, "09:05"), body: "Parfait, merci. On sera trois, avec deux sacs de golf." },
+    { from: dispatch, at: ago(33, "09:07"), body: "C'est noté. Bonne fin de semaine d'avance!" },
+    {
+      from: owner,
+      at: ago(12, "14:20"),
+      body: "Bonjour, est-ce que mon comptable, Pierre Lajoie, pourrait recevoir mes factures lui aussi?",
+    },
+    {
+      from: finance,
+      at: ago(12, "14:41"),
+      body: "Bonjour M. Tremblay, bien sûr. Donnez-moi son courriel et je le mets en copie de vos factures à partir de maintenant.",
+    },
+    { from: owner, at: ago(12, "15:02"), body: "pierre.lajoie@example.com. Merci Frédérique!" },
+    { from: finance, at: ago(12, "15:10"), body: "C'est fait, il recevra la prochaine." },
+    {
+      from: assistant,
+      at: ago(4, "10:15"),
+      body: "Bonjour, c'est Julie, l'adjointe de M. Tremblay. Pour Teterboro, est-ce qu'on peut prévoir une voiture à l'arrivée? Il a une réunion à Manhattan à 11\u00a0h.",
+    },
+    {
+      from: dispatch,
+      at: ago(4, "10:31"),
+      body: "Bonjour Julie! Oui, je réserve une berline chez Signature à KTEB pour 9\u00a0h\u00a050. Je vous envoie le nom du chauffeur la veille.",
+    },
+    { from: assistant, at: ago(4, "10:33"), body: "Merci beaucoup!" },
+    {
+      from: owner,
+      at: ago(3, "08:05"),
+      body: `Demande de vol · C-GJTA · CYHU → CYQB · ${quebecDay} 07:45, retour le ${quebecDay} · 3 passagers\nRéunion chez un client à Québec, retour en fin de journée.`,
+      meta: {
+        kind: "flight_request",
+        status: "scheduled",
+        shareId: jeanShare.id,
+        aircraftId: fleet[0]!.id,
+        registration: "C-GJTA",
+        from: "CYHU",
+        to: "CYQB",
+        date: quebecDay,
+        time: "07:45",
+        returnDate: quebecDay,
+        passengers: 3,
+        notes: "Réunion chez un client à Québec, retour en fin de journée.",
+        flightId: quebec.id,
+      },
+    },
+    {
+      from: dispatch,
+      at: ago(3, "08:26"),
+      body: "C'est confirmé pour Québec, départ 7\u00a0h\u00a045 de Saint-Hubert et retour à 17\u00a0h\u00a030. Bonne journée!",
+    },
+    {
+      from: owner,
+      at: ago(1, "18:05"),
+      body: "Pour demain, c'est toujours bon pour Palm Beach? On sera deux, avec le chien.",
+    },
+    {
+      from: dispatch,
+      at: ago(1, "18:20"),
+      body: "Tout est prêt! Marc-André sera votre pilote et l'avion sera sorti du hangar 30 minutes avant. Le chien est le bienvenu, on met une couverture à l'arrière.",
+    },
+    { from: owner, at: ago(1, "18:24"), body: "Super, merci Danielle." },
+    { from: dispatch, at: minutesAgo(25), body: todayMessage, unread: true },
+  ]);
+
+  const waiting = [
+    await converse(1, dispatch, [
+      {
+        from: marie,
+        at: minutesAgo(18 * 60 + 12),
+        body: "Bonjour Danielle! Mon mari et moi aimerions aller à Mont-Tremblant une fin de semaine ce mois-ci. Est-ce que le PC-12 peut se poser à CYFJ l'hiver?",
+        unread: true,
+      },
+      { from: marie, at: minutesAgo(18 * 60 + 10), body: "Et est-ce qu'on peut apporter nos skis?", unread: true },
+    ]),
+    await converse(5, null, [
+      {
+        from: luc,
+        at: minutesAgo(95),
+        body: "Bonjour, j'ai vu que C-FJTB est en maintenance. Savez-vous quand il sera de retour? J'aurais besoin de l'avion jeudi prochain.",
+        unread: true,
+      },
+    ]),
+    await converse(12, olivier, [
+      {
+        from: mathieu,
+        at: ago(5, "11:00"),
+        body: "Hello, we're planning a team trip to Teterboro next month, 8 people. Does the Challenger seat that many comfortably?",
+      },
+      {
+        from: olivier,
+        at: ago(5, "11:25"),
+        body: "Hi Mathieu! Yes, it seats up to 10, so 8 is comfortable with room for bags. Do you have dates in mind?",
+      },
+      {
+        from: mathieu,
+        at: minutesAgo(40),
+        body: "Thinking of leaving on a Monday morning and coming back Wednesday night. Can you check what's open?",
+        unread: true,
+      },
+    ]),
+  ];
+  await converse(2, finance, [
+    {
+      from: catherine,
+      at: ago(3, "09:30"),
+      body: "Bonjour, pourriez-vous nous envoyer le relevé annuel de la part de Groupe Laurentides? Notre fin d'année approche.",
+    },
+    {
+      from: finance,
+      at: ago(3, "10:02"),
+      body: "Bonjour Catherine, il est dans le portail sous Finances, bouton «\u00a0Relevé annuel\u00a0». Je peux aussi vous l'envoyer en PDF si c'est plus simple.",
+    },
+    { from: catherine, at: ago(3, "10:15"), body: "Trouvé, merci! C'est parfait comme ça." },
+    { from: finance, at: ago(3, "10:16"), body: "Avec plaisir. Bonne fin d'année!" },
+  ]);
+  await converse(4, dispatch, [
+    {
+      from: francois,
+      at: minutesAgo(22 * 60),
+      body: "Bonjour Danielle, merci de nous avoir prévenus pour le démarreur-générateur. Est-ce que mon vol de la semaine prochaine est compromis?",
+    },
+    {
+      from: dispatch,
+      at: minutesAgo(21 * 60 + 40),
+      body: "Bonjour François! Normalement non\u00a0: la pièce arrive demain et l'avion devrait revenir en service d'ici trois jours. Je vous confirme dès que c'est fait.",
     },
   ]);
+  await converse(6, dispatch, [
+    {
+      from: nadia,
+      at: minutesAgo(20 * 60),
+      body: "Allô! On est bien revenus de Palm Beach, vol impeccable. Merci à l'équipage, ils ont été aux petits soins avec ma mère.",
+    },
+    {
+      from: dispatch,
+      at: minutesAgo(19 * 60 + 30),
+      body: "Ça nous fait vraiment plaisir, Nadia! Je transmets vos remerciements à l'équipage.",
+      unread: true,
+    },
+  ]);
+  await converse(11, finance, [
+    {
+      from: isabelle,
+      at: ago(7, "14:00"),
+      body: "Bonjour Frédérique, est-ce possible de payer mes factures par prélèvement automatique?",
+    },
+    {
+      from: finance,
+      at: ago(7, "14:30"),
+      body: "Bonjour Isabelle! Oui, je vous envoie le formulaire par courriel aujourd'hui. Une fois signé, ce sera en place pour la facture suivante.",
+    },
+  ]);
+  await converse(
+    3,
+    olivier,
+    [
+      {
+        from: sophieRoy,
+        at: ago(9, "13:20"),
+        body: "Hi Olivier, quick one: can we add a third passenger to Friday's flight? My sister is joining.",
+      },
+      {
+        from: olivier,
+        at: ago(9, "13:34"),
+        body: "Hi Sophie, no problem at all. I've updated the manifest. Could you send me her full name and date of birth for customs?",
+      },
+      { from: sophieRoy, at: ago(9, "13:50"), body: "Claire Roy, March 4, 1986. Thanks!" },
+      { from: olivier, at: ago(9, "13:52"), body: "All set. Have a great trip!" },
+    ],
+    { resolved: true },
+  );
+  await converse(
+    10,
+    olivier,
+    [
+      {
+        from: genevieve,
+        at: ago(20, "15:00"),
+        body: "Bonjour, nous aurons un nouveau directeur financier en janvier. Comment lui donner accès au portail?",
+      },
+      {
+        from: olivier,
+        at: ago(20, "15:20"),
+        body: "Bonjour Geneviève! Envoyez-moi son nom et son courriel, je lui envoie une invitation. Il verra les finances seulement si vous le souhaitez.",
+      },
+      { from: genevieve, at: ago(20, "15:41"), body: "Parfait, je vous reviens avec ses coordonnées. Merci!" },
+    ],
+    { resolved: true },
+  );
+
+  // The bell. Jean's: what happened on his account lately, the newest still unread.
+  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Montreal", ...opts }).format(d);
+  const [lastInvoice] = await db
+    .select()
+    .from(s.invoices)
+    .where(eq(s.invoices.shareId, jeanShare.id))
+    .orderBy(desc(s.invoices.issuedOn))
+    .limit(1);
+  const inspection = zonedLocalToUtc(`${zonedDay(new Date(now + 18 * 86_400_000))}T08:00`)!;
+  const flightConfirmed = {
+    type: "flight.confirmed",
+    data: {
+      route: "CYHU → CYQB",
+      aircraft: "C-GJTA",
+      when: fmt(quebec.departsAt, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }),
+    },
+    createdAt: ago(3, "08:26"),
+  };
+  const fromDispatch = {
+    type: "message.from_dispatch",
+    data: { preview: todayMessage.length > 140 ? `${todayMessage.slice(0, 137)}…` : todayMessage },
+    createdAt: minutesAgo(25),
+  };
+  const maintenancePlanned = {
+    type: "maintenance.planned",
+    data: { aircraft: "C-GJTA", when: fmt(inspection, { dateStyle: "long" }) },
+    createdAt: ago(6, "11:30"),
+  };
+  await db.insert(s.notifications).values([
+    { userId: owner.id, ...fromDispatch },
+    { userId: owner.id, ...flightConfirmed, readAt: ago(3, "09:00") },
+    { userId: owner.id, ...maintenancePlanned, readAt: ago(6, "12:00") },
+    ...(lastInvoice
+      ? [
+          {
+            userId: owner.id,
+            type: "invoice.issued",
+            data: {
+              number: lastInvoice.number,
+              amount: new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(
+                lastInvoice.totalCents / 100,
+              ),
+              aircraft: "C-GJTA",
+            },
+            createdAt: zonedLocalToUtc(`${lastInvoice.issuedOn}T09:00`)!,
+            readAt: zonedLocalToUtc(`${lastInvoice.issuedOn}T12:00`)!,
+          },
+        ]
+      : []),
+    {
+      userId: owner.id,
+      type: "budget.published",
+      data: { year: String(year), aircraft: "C-GJTA" },
+      createdAt: zonedLocalToUtc(`${year}-01-08T10:00`)!,
+      readAt: zonedLocalToUtc(`${year}-01-08T18:00`)!,
+    },
+    // Julie sees the schedule and the team's messages, never the money.
+    { userId: assistant.id, ...fromDispatch },
+    { userId: assistant.id, ...flightConfirmed, readAt: ago(3, "09:30") },
+    { userId: assistant.id, ...maintenancePlanned, readAt: ago(6, "14:00") },
+  ]);
+  // The team's: owners waiting for an answer, for whoever has the thread (or everyone who answers).
+  const answerers = [admin, dispatch, olivier];
+  for (const c of waiting) {
+    const [last] = await db
+      .select()
+      .from(s.messages)
+      .where(eq(s.messages.conversationId, c.id))
+      .orderBy(desc(s.messages.createdAt))
+      .limit(1);
+    const [who] = await db.select().from(s.owners).where(eq(s.owners.id, c.ownerId));
+    await db.insert(s.notifications).values(
+      (c.assignedToUserId ? [{ id: c.assignedToUserId }] : answerers).map((u) => ({
+        userId: u.id,
+        type: "message.from_owner",
+        data: { conversationId: c.id, messageId: last!.id, ownerName: who!.legalName, preview: last!.body },
+        createdAt: last!.createdAt,
+      })),
+    );
+  }
 
   const otpauth = createOTP(DEMO_TOTP_SECRET).url("Jet (demo)", "staff@jet.test");
   console.log(`\nSeeded. Sign in with any of these (password: ${DEMO_PASSWORD}):`);
@@ -867,6 +1295,9 @@ async function main() {
   console.log("  owner@jet.test     owner of 25% of C-GJTA (in the air now)");
   console.log("  assistant@jet.test the owner's assistant: schedule, no finances");
   console.log("  nouveau@jet.test   a new owner: goes through the welcome tour");
+  console.log(
+    "  …and the other owners and team members as firstname.lastname@jet.test (marie.gagnon, sophie.roy, olivier.cloutier…)",
+  );
   console.log(`\nDemo 2FA key for admin and dispatch (add it to an authenticator app):`);
   console.log(`  ${new URL(otpauth).searchParams.get("secret")}`);
   console.log(`  backup codes: ${DEMO_BACKUP_CODES.join(", ")}\n`);

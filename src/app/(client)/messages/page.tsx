@@ -112,7 +112,12 @@ export default async function OwnerMessagesPage({ searchParams }: PageProps<"/me
             tabIndex={0}
             className="focus-visible:ring-ring flex min-h-0 flex-1 flex-col overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset"
           >
-            <Thread messages={thread.messages} perspective="owner" empty={t("ownerEmpty")} />
+            <Thread
+              messages={thread.messages}
+              perspective="owner"
+              viewerId={viewer.viewingAs ? undefined : viewer.id}
+              empty={t("ownerEmpty")}
+            />
           </div>
           <div className="border-border bg-surface border-t p-3 sm:px-5 sm:py-4">
             {viewer.viewingAs ? (

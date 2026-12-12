@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/ui/person";
 import type { InboxFilter } from "@/lib/services/messages";
 import { zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -11,22 +12,41 @@ type Row = {
   ownerName: string;
   ownerImage?: string | null;
   assignedToName: string | null;
+  assignedToImage?: string | null;
   lastMessageAt: Date | string | null;
   lastBody: string | null;
+  lastSender?: { id: string; name: string; staff: boolean } | null;
   unread: number;
 };
 
 /** The conversation list: filter tabs, then one row per owner with the latest line. */
-export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filter: InboxFilter; activeId?: string }) {
+export async function InboxList({
+  rows,
+  filter,
+  activeId,
+  viewerId,
+}: {
+  rows: Row[];
+  filter: InboxFilter;
+  activeId?: string;
+  /** The signed-in team member: their own last reply reads « You: … ». */
+  viewerId?: string;
+}) {
   const t = await getTranslations("messages");
   const format = await getFormatter();
-  const today = zonedDay(new Date());
+  const now = new Date();
+  const today = zonedDay(now);
+  const yesterday = zonedDay(new Date(now.getTime() - 86_400_000));
+  // Like a phone's inbox: the time today, then « Yesterday », the weekday this week, the date before.
   const when = (value: Date | string) => {
     const d = new Date(value);
-    return zonedDay(d) === today
-      ? format.dateTime(d, { hour: "numeric", minute: "2-digit" })
-      : format.dateTime(d, { day: "numeric", month: "short" });
+    const day = zonedDay(d);
+    if (day === today) return format.dateTime(d, { hour: "numeric", minute: "2-digit" });
+    if (day === yesterday) return t("yesterday");
+    if (now.getTime() - d.getTime() < 6 * 86_400_000) return format.dateTime(d, { weekday: "short" });
+    return format.dateTime(d, { day: "numeric", month: "short" });
   };
+  const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
   const href = (f: InboxFilter, id?: string) =>
     `/admin/messages${id ? `/${id}` : ""}${f === "waiting" ? "" : `?filter=${f}`}` as Route;
 
@@ -77,6 +97,13 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
                   </span>
                   <span className="flex items-center gap-2">
                     <span className={cn("min-w-0 flex-1 truncate text-[13px]", r.unread ? "text-text" : "text-muted")}>
+                      {r.lastSender?.staff ? (
+                        <span className="text-faint">
+                          {t("previewBy", {
+                            name: r.lastSender.id === viewerId ? t("you") : firstName(r.lastSender.name),
+                          })}{" "}
+                        </span>
+                      ) : null}
                       {r.lastBody || t("attachment")}
                     </span>
                     {r.unread ? (
@@ -86,7 +113,16 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
                       </span>
                     ) : null}
                   </span>
-                  <span className="text-muted text-xs">{r.assignedToName ?? t("unassigned")}</span>
+                  <span className="text-muted mt-0.5 flex items-center gap-1.5 text-xs">
+                    {r.assignedToName ? (
+                      <>
+                        <PersonAvatar name={r.assignedToName} image={r.assignedToImage} />
+                        <span className="truncate">{r.assignedToName}</span>
+                      </>
+                    ) : (
+                      t("unassigned")
+                    )}
+                  </span>
                 </span>
               </Link>
             </li>

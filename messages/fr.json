@@ -539,6 +539,13 @@
       "contactBody": "Pour les factures, les avis et la langue dans laquelle on lui écrit.",
       "team": "Pour l’équipe",
       "teamBody": "Visible seulement par l’équipe Univair."
+    },
+    "groups": {
+      "noShare": "Sans part en cours",
+      "summary": "{owners, plural, one {# propriétaire} other {# propriétaires}} · {accounts, plural, =0 {aucun compte pour l'instant} other {# avec un compte}}",
+      "allocated": "{percent} attribués",
+      "faces": "Propriétaires",
+      "members": "Copropriétaires"
     }
   },
   "invitations": {
@@ -1558,6 +1565,9 @@
     "responseHint": "L'équipe répond habituellement en moins d'une heure.",
     "noOwner": "Les messages seront disponibles dès que votre compte sera relié à un propriétaire.",
     "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "you": "Vous",
+    "previewBy": "{name} :",
     "dispatchName": "Répartition · {name}",
     "team": "Équipe",
     "read": "Lu",

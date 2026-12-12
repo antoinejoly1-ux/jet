@@ -40,6 +40,10 @@ const parse = (raw: MessageInput) => {
 
 const preview = (body: string) => (body.length > 140 ? `${body.slice(0, 137)}…` : body);
 
+/** The owner's face in a list: the photo of one of their logins, the owner's own login first. */
+const ownerImage = sql<string | null>`(select u.image from owner_members m join users u on u.id = m.user_id
+  where m.owner_id = ${owners.id} and u.image is not null order by (m.role = 'owner') desc limit 1)`;
+
 const sender = alias(user, "sender");
 const threadColumns = {
   id: messages.id,
@@ -48,6 +52,7 @@ const threadColumns = {
   readAt: messages.readAt,
   senderUserId: messages.senderUserId,
   senderName: sender.name,
+  senderImage: sender.image,
   fromStaff: sql<boolean>`${sender.staffRole} is not null`,
   attachmentFileId: messages.attachmentFileId,
   attachmentName: files.originalName,
@@ -178,15 +183,19 @@ export async function listInbox(db: Db, actor: Actor, filter: InboxFilter = "wai
         id: conversations.id,
         ownerId: conversations.ownerId,
         ownerName: owners.legalName,
-        ownerImage: sql<string | null>`(select u.image from owner_members m join users u on u.id = m.user_id
-          where m.owner_id = ${owners.id} and u.image is not null order by (m.role = 'owner') desc limit 1)`,
+        ownerImage,
         assignedToUserId: conversations.assignedToUserId,
         assignedToName: assignee.name,
+        assignedToImage: assignee.image,
         resolvedAt: conversations.resolvedAt,
         lastMessageAt: lastAt,
         lastBody: sql<
           string | null
         >`(select m.body from messages m where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1)`,
+        // Who wrote the latest line: the team (shown as "Danielle: …") or the owner's side.
+        lastSender: sql<{ id: string; name: string; staff: boolean } | null>`(select json_build_object(
+          'id', u.id, 'name', u.name, 'staff', u.staff_role is not null) from messages m join users u on u.id = m.sender_user_id
+          where m.conversation_id = ${conversations.id} order by m.created_at desc limit 1)`,
         unread: sql<number>`(select count(*)::int from messages m join users u on u.id = m.sender_user_id
         where m.conversation_id = ${conversations.id} and m.read_at is null and u.staff_role is null)`,
       })
@@ -212,6 +221,7 @@ export async function getStaffThread(db: Db, actor: Actor, conversationId: strin
       ownerName: owners.legalName,
       ownerEmail: owners.email,
       ownerPhone: owners.phone,
+      ownerImage,
       assignedToUserId: conversations.assignedToUserId,
       assignedToName: assignee.name,
       resolvedAt: conversations.resolvedAt,

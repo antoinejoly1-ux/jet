@@ -45,6 +45,10 @@ Demo logins created by the seed (password `demo-password-2026`):
 | `owner@jet.test`     | Owner of 25% of C-GJTA                        | Not required for owners                 |
 | `assistant@jet.test` | The owner's executive assistant (no finances) | Not required for owners                 |
 
+The seed also gives most other owners and the rest of the team a login, as `firstname.lastname@jet.test` (for example
+`marie.gagnon@jet.test`, `catherine.leblanc@jet.test` for Groupe Laurentides, `olivier.cloutier@jet.test`), with the
+same password, and profile photos from `public/images/people/` (sources in its README).
+
 Who gets which role at Univair:
 
 - **Staff.** Directors are `admin`. `finance` handles invoices, budgets and owners; `dispatcher` handles flights and
