@@ -61,7 +61,7 @@ export default async function OwnersPage({ searchParams }: PageProps<"/admin/own
             defaultValue={query}
             placeholder={t("searchPlaceholder")}
             aria-label={t("search")}
-            className="h-9 rounded-full pl-10"
+            className="h-9 rounded-md pl-10"
           />
         </form>
         <FilterPills

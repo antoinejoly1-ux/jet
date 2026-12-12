@@ -266,14 +266,14 @@ export function WelcomeFlow({
               </div>
               <fieldset>
                 <legend className="mb-1.5 text-sm font-medium">{t("name.language")}</legend>
-                <div className="bg-surface-muted inline-flex h-10 rounded-full p-1">
+                <div className="bg-surface-muted inline-flex h-10 rounded-lg p-1">
                   {(["fr", "en"] as const).map((l) => (
                     <button
                       key={l}
                       type="button"
                       aria-pressed={locale === l}
                       onClick={() => chooseLocale(l)}
-                      className="text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-card rounded-full px-4 text-sm font-medium transition-colors"
+                      className="text-muted aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-card rounded-sm px-4 text-sm font-medium transition-colors"
                     >
                       {l === "fr" ? "Français" : "English"}
                     </button>

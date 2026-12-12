@@ -40,7 +40,11 @@
     "fabRequest": "Request a flight",
     "expand": "Show labels",
     "collapse": "Collapse",
-    "pending": "{count, plural, one {# to handle} other {# to handle}}"
+    "pending": "{count, plural, one {# to handle} other {# to handle}}",
+    "planMore": "More to schedule",
+    "planFlight": "A flight",
+    "planMaintenance": "A maintenance",
+    "planCompact": "Schedule"
   },
   "toggle": {
     "label": "Switch view",
@@ -436,13 +440,7 @@
     "flightsThisWeek": "Flights this week",
     "inMaintenance": "Aircraft in maintenance",
     "ownersWithoutAccess": "Owners never invited",
-    "hello": "Hello, {name}",
-    "heroLight": "Operations,",
-    "heroNow": "right now",
     "inTheAir": "Aircraft in the air",
-    "todayTitle": "Today's flights",
-    "todayEmpty": "No flights today.",
-    "newFlight": "Schedule a flight",
     "ofFleet": "of {total} aircraft",
     "queue": {
       "title": "To do",
@@ -456,23 +454,15 @@
       "ownersNeverInvited": "{count, plural, one {owner never invited} other {owners never invited}}",
       "flightReports": "{count, plural, one {flight report to check} other {flight reports to check}}",
       "toInvoice": "{count, plural, one {approved flight to invoice} other {approved flights to invoice}}",
-      "overdueInvoices": "{count, plural, one {invoice past due} other {invoices past due}}"
+      "overdueInvoices": "{count, plural, one {invoice past due} other {invoices past due}}",
+      "summary": "{count, plural, one {# item} other {# items}}",
+      "urgentCount": "{count} urgent",
+      "urgent": "Urgent"
     },
-    "money": {
-      "flightReports": "To review ({count})",
-      "toInvoice": "To invoice ({count})",
-      "overdueInvoices": "Overdue invoices ({count})"
-    },
-    "actions": {
-      "label": "Quick actions",
-      "newMaintenance": "Schedule maintenance",
-      "inviteOwner": "Invite an owner",
-      "newOwner": "New owner"
-    },
-    "allFlights": "All flights",
-    "todayCount": "{count, plural, =0 {No flights} one {# flight} other {# flights}}",
-    "arrives": "Arrives {time}",
-    "atAGlance": "The fleet in numbers"
+    "atAGlance": "The fleet in numbers",
+    "greeting": "Hey {name},",
+    "greetingEvening": "Evening, {name},",
+    "greetingRest": "here's everything for today."
   },
   "owners": {
     "title": "Owners",
@@ -2851,6 +2841,25 @@
       "dispatch": "Flights, aircraft and messages",
       "finance": "Flight reports, invoices and transactions",
       "pilot": "Flight reports, on a phone"
+    },
+    "accent": "Accent color (trial)",
+    "accents": {
+      "blue": "Aviation blue",
+      "gold": "Gold",
+      "orange": "Orange",
+      "white": "White",
+      "indigo": "Indigo (current)"
     }
+  },
+  "timeline": {
+    "today": "Today",
+    "todayButton": "Today",
+    "previous": "Previous day",
+    "next": "Next day",
+    "count": "{count, plural, =0 {No flights} one {# flight} other {# flights}}",
+    "region": "Flights, midnight to midnight",
+    "flightLabel": "{from} → {to}, {registration}, {departs} to {lands}, {status}",
+    "noAircraft": "No aircraft in the fleet.",
+    "hint": "Drag the strip or use the arrows to move from one day to the next."
   }
 }

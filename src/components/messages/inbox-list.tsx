@@ -41,7 +41,7 @@ export async function InboxList({ rows, filter, activeId }: { rows: Row[]; filte
             key={f}
             href={href(f)}
             aria-current={f === filter ? "page" : undefined}
-            className="text-muted hover:text-text aria-[current=page]:bg-surface-muted aria-[current=page]:text-text flex h-8 shrink-0 items-center rounded-full px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
+            className="text-muted hover:text-text aria-[current=page]:bg-surface-muted aria-[current=page]:text-text flex h-8 shrink-0 items-center rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors"
           >
             {t(`filterNames.${f}`)}
           </Link>

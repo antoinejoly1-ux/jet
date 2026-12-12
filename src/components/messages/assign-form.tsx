@@ -31,7 +31,7 @@ export function AssignForm({
         defaultValue={current}
         disabled={pending}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className="h-9 flex-1 rounded-full md:h-8 md:w-48 md:flex-none md:text-[13px]"
+        className="h-9 flex-1 rounded-md md:h-8 md:w-48 md:flex-none md:text-[13px]"
       >
         <option value="">{t("unassigned")}</option>
         {people.map((p) => (

@@ -35,7 +35,7 @@ export function SettingsNav({ label, sections }: { label: string; sections: { id
               href={`#${s.id}`}
               aria-current={active === s.id ? "true" : undefined}
               className={cn(
-                "block rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors lg:rounded-lg lg:px-3 lg:py-2",
+                "block rounded-md px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors lg:rounded-lg lg:px-3 lg:py-2",
                 active === s.id
                   ? "bg-surface-muted text-text font-medium"
                   : "text-muted hover:text-text hover:bg-surface-sunken",

@@ -41,7 +41,7 @@ export function AircraftPhotoPicker({
     <div className={cn("flex flex-col items-end gap-1", className)}>
       <label
         className={cn(
-          "bg-surface/90 text-text hover:bg-surface inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium shadow-sm backdrop-blur",
+          "bg-surface/90 text-text hover:bg-surface inline-flex h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium shadow-sm backdrop-blur",
           "has-[:focus-visible]:ring-accent/60 has-[:focus-visible]:ring-2",
         )}
       >

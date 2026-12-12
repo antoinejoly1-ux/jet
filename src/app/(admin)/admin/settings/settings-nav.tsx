@@ -35,7 +35,7 @@ export function SettingsNav({ label, groups }: { label: string; groups: { title:
                 href={l.href as Route}
                 aria-current={active(l.href) ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-8 items-center rounded-full border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors",
+                  "inline-flex h-8 items-center rounded-md border px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors",
                   active(l.href)
                     ? "bg-primary text-primary-foreground border-primary"
                     : "border-border bg-surface text-muted hover:text-text",

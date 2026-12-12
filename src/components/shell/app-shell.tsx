@@ -135,6 +135,11 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
                   <FloatingAction fab={fab} />
                 </div>
               ) : null}
+              {fab?.kind === "newFlight" ? (
+                <div className="lg:hidden">
+                  <FloatingAction fab={fab} compact />
+                </div>
+              ) : null}
               <NotificationBell side={side} unread={notifications} />
               <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} />
             </div>

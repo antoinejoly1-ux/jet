@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { localeTag } from "@/lib/locale";
-import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { ACCENT_COOKIE, parseAccent, parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 import "@/components/animated-icons/animated-icons.css";
 import { RoleSwitcherSlot } from "@/components/shell/role-switcher-slot";
@@ -37,9 +37,16 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   // Set on the server so the chosen look paints from the first frame, with no flash.
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const jar = await cookies();
+  const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
+  const accent = parseAccent(jar.get(ACCENT_COOKIE)?.value);
   return (
-    <html lang={localeTag(locale)} data-theme={theme} className={`${montserrat.variable} ${inter.variable} h-full`}>
+    <html
+      lang={localeTag(locale)}
+      data-theme={theme}
+      data-accent={accent}
+      className={`${montserrat.variable} ${inter.variable} h-full`}
+    >
       <body className="min-h-full">
         <NextIntlClientProvider>
           {children}

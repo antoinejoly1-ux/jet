@@ -2,7 +2,7 @@
 
 /*
  * Design tokens, after Mercury: neutral greys, white cards with a hairline,
- * one blue accent (docs/design.md). Light is the default; dark is chosen in
+ * one accent (docs/design.md). Dark is the default; light is chosen in
  * Settings or follows the device with "system". The base block below is the
  * dark palette that light overrides. Components use only these semantic names.
  */
@@ -18,15 +18,15 @@
   --border: #2a2a30;
   --primary: #ededf0;
   --primary-foreground: #111113;
-  --accent: #8593ff;
-  --accent-foreground: #0d0f24;
-  --accent-soft: rgb(133 147 255 / 0.14);
+  --accent: var(--acc-d);
+  --accent-foreground: var(--acc-d-fg);
+  --accent-soft: var(--acc-d-soft);
   --bronze: var(--accent);
   --success: #4cc489;
   --warning: #f0b458;
   --danger: #ff8a7d;
   --live: #4cc489;
-  --ring: #8593ff;
+  --ring: var(--acc-d);
   --glass: rgb(17 17 19 / 0.6);
   --glass-strong: rgb(17 17 19 / 0.8);
   --glass-line: rgb(255 255 255 / 0.12);
@@ -35,9 +35,10 @@
   --card-border: #2a2a30;
   --map-water: #0e0f12;
   --map-land: #18181b;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --radius-xl: 11px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
@@ -54,15 +55,15 @@
   --border: #e7e7ec;
   --primary: #1b1b1f;
   --primary-foreground: #ffffff;
-  --accent: #5266eb;
-  --accent-foreground: #ffffff;
-  --accent-soft: rgb(82 102 235 / 0.1);
+  --accent: var(--acc-l);
+  --accent-foreground: var(--acc-l-fg);
+  --accent-soft: var(--acc-l-soft);
   --bronze: var(--accent);
   --success: #12804a;
   --warning: #a35a00;
   --danger: #c93a2c;
   --live: #12804a;
-  --ring: #5266eb;
+  --ring: var(--acc-l);
   --glass: rgb(17 17 19 / 0.5);
   --glass-strong: rgb(17 17 19 / 0.72);
   --glass-line: rgb(255 255 255 / 0.16);
@@ -87,15 +88,15 @@
     --border: #e7e7ec;
     --primary: #1b1b1f;
     --primary-foreground: #ffffff;
-    --accent: #5266eb;
-    --accent-foreground: #ffffff;
-    --accent-soft: rgb(82 102 235 / 0.1);
+    --accent: var(--acc-l);
+    --accent-foreground: var(--acc-l-fg);
+    --accent-soft: var(--acc-l-soft);
     --bronze: var(--accent);
     --success: #12804a;
     --warning: #a35a00;
     --danger: #c93a2c;
     --live: #12804a;
-    --ring: #5266eb;
+    --ring: var(--acc-l);
     --glass: rgb(17 17 19 / 0.5);
     --glass-strong: rgb(17 17 19 / 0.72);
     --glass-line: rgb(255 255 255 / 0.16);
@@ -106,6 +107,52 @@
     --map-land: #f5f6f8;
     color-scheme: light;
   }
+}
+
+/*
+ * The accent, chosen with `data-accent` on <html> (the role switcher lets the
+ * team try each one). Each has a dark-theme and a light-theme value, the text
+ * colour that sits on it, and a soft tint.
+ */
+:root {
+  --acc-d: #4f9dff;
+  --acc-d-fg: #06121f;
+  --acc-d-soft: rgb(79 157 255 / 0.14);
+  --acc-l: #1f6feb;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(31 111 235 / 0.1);
+}
+:root[data-accent="indigo"] {
+  --acc-d: #8593ff;
+  --acc-d-fg: #0d0f24;
+  --acc-d-soft: rgb(133 147 255 / 0.14);
+  --acc-l: #5266eb;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(82 102 235 / 0.1);
+}
+:root[data-accent="gold"] {
+  --acc-d: #d4b26a;
+  --acc-d-fg: #1a1405;
+  --acc-d-soft: rgb(212 178 106 / 0.14);
+  --acc-l: #8a6a1f;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(138 106 31 / 0.1);
+}
+:root[data-accent="orange"] {
+  --acc-d: #ff8a3d;
+  --acc-d-fg: #1f0d00;
+  --acc-d-soft: rgb(255 138 61 / 0.14);
+  --acc-l: #c2410c;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(194 65 12 / 0.1);
+}
+:root[data-accent="white"] {
+  --acc-d: #f2f2f4;
+  --acc-d-fg: #111113;
+  --acc-d-soft: rgb(242 242 244 / 0.14);
+  --acc-l: #18181b;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(24 24 27 / 0.07);
 }
 
 @theme inline {
@@ -135,6 +182,7 @@
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -332,6 +380,7 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .um-plane[data-state="in_flight"] .um-plane-halo {
+  background: color-mix(in srgb, var(--live) 30%, transparent);
   animation: live-ping 2.2s ease-out infinite;
 }
 .um-plane:not([data-state="in_flight"]) .um-plane-halo {
@@ -344,7 +393,7 @@
   transform: translateX(-50%);
   margin-top: -2px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--primary);
   color: var(--primary-foreground);
   font: 600 10px/1.4 var(--font-sans);
@@ -398,15 +447,15 @@
   --border: #2a2a30;
   --primary: #ededf0;
   --primary-foreground: #111113;
-  --accent: #8593ff;
-  --accent-foreground: #0d0f24;
-  --accent-soft: rgb(133 147 255 / 0.14);
+  --accent: var(--acc-d);
+  --accent-foreground: var(--acc-d-fg);
+  --accent-soft: var(--acc-d-soft);
   --bronze: var(--accent);
   --success: #4cc489;
   --warning: #f0b458;
   --danger: #ff8a7d;
   --live: #4cc489;
-  --ring: #8593ff;
+  --ring: var(--acc-d);
   --glass: rgb(17 17 19 / 0.6);
   --glass-strong: rgb(17 17 19 / 0.8);
   --glass-line: rgb(255 255 255 / 0.12);

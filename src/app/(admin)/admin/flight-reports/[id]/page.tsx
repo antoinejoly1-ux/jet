@@ -74,7 +74,7 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
     <>
       <Link
         href="/admin/flight-reports"
-        className="text-muted hover:text-text mb-3 -ml-1 inline-flex h-9 items-center gap-1 rounded-full pr-2 text-[13px] font-medium transition-colors"
+        className="text-muted hover:text-text mb-3 -ml-1 inline-flex h-9 items-center gap-1 rounded-md pr-2 text-[13px] font-medium transition-colors"
       >
         <ChevronLeft className="size-4" aria-hidden />
         {t("title")}

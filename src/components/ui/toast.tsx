@@ -15,7 +15,7 @@ export function Toast({ id, message, closeLabel }: { id: string; message: string
   return (
     <div
       role="status"
-      className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-full border py-2 pr-2 pl-4 text-sm lg:bottom-8"
+      className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-lg border py-2 pr-2 pl-4 text-sm lg:bottom-8"
     >
       <CheckCircle2 className="text-success size-5 shrink-0" strokeWidth={1.5} aria-hidden />
       <span className="flex-1">{message}</span>

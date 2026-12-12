@@ -83,29 +83,43 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
                     sizes="40px"
                     className="object-cover"
                   />
-                  <span
-                    className={cn(
-                      "ring-surface absolute right-1 bottom-1 size-2.5 rounded-full ring-2",
-                      a.state === "in_flight" ? "bg-live" : a.state === "maintenance" ? "bg-warning" : "bg-muted",
-                    )}
-                    aria-hidden
-                  />
+                  {a.state === "in_flight" ? (
+                    <span className="bg-surface absolute right-0.5 bottom-0.5 flex rounded-full p-0.5">
+                      <LiveDot className="size-2" />
+                    </span>
+                  ) : (
+                    <span
+                      className={cn(
+                        "ring-surface absolute right-1 bottom-1 size-2.5 rounded-full ring-2",
+                        a.state === "maintenance" ? "bg-warning" : "bg-muted",
+                      )}
+                      aria-hidden
+                    />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">
                     {a.registration} <span className="text-muted font-normal">· {a.model}</span>
                   </span>
-                  <span className="text-muted block truncate text-xs">
-                    {a.state === "in_flight"
-                      ? a.leg
-                        ? `${t("states.in_flight")} · ${a.leg.from.icao} → ${a.leg.to.icao}`
-                        : t("states.in_flight")
-                      : a.state === "maintenance"
+                  {a.state === "in_flight" ? (
+                    <span className="flex items-center gap-1.5 truncate text-xs">
+                      <LiveDot className="size-2" />
+                      <span className="text-live font-medium">{t("states.in_flight")}</span>
+                      {a.leg ? (
+                        <span className="text-muted truncate">
+                          · {a.leg.from.icao} → {a.leg.to.icao}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    <span className="text-muted block truncate text-xs">
+                      {a.state === "maintenance"
                         ? t("states.maintenance")
                         : a.place
                           ? t("onGroundAt", { city: a.place.icao })
                           : t("states.unknown")}
-                  </span>
+                    </span>
+                  )}
                 </span>
                 <ChevronRight
                   className="text-faint size-4 transition-transform group-hover:translate-x-0.5"

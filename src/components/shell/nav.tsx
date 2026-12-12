@@ -1,10 +1,10 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { Route } from "next";
 import { useRequestFlight } from "@/components/flights/request-flight";
 import { AnimatedIcon, type AnimatedIconName } from "@/components/animated-icons/AnimatedIcon";
@@ -209,6 +209,86 @@ export type Fab =
   { kind: "request"; callHref: string | null } | { kind: "call"; href: string } | { kind: "newFlight"; href: Route };
 
 export function FloatingAction({ fab, compact = false }: { fab: Fab; compact?: boolean }) {
+  if (fab.kind === "newFlight") return <PlanButton href={fab.href} compact={compact} />;
+  return <RequestOrCall fab={fab} compact={compact} />;
+}
+
+/**
+ * The team's main action, top right: « Planifier un vol » in the accent, with
+ * a menu beside it for the other thing dispatch plans, a maintenance.
+ */
+function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
+  const t = useTranslations("nav");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  const item = "ai-trigger hover:bg-surface-muted flex h-9 items-center gap-2.5 rounded-md px-3 text-sm";
+  return (
+    <div ref={ref} className="relative flex">
+      {compact ? (
+        // On a phone, one square « + » that opens both choices.
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={t("planCompact")}
+          onClick={() => setOpen((o) => !o)}
+          className="bg-accent text-accent-foreground hover:bg-accent/90 inline-flex size-9 items-center justify-center rounded-md transition-colors"
+        >
+          <AnimatedIcon name="plus" size={18} />
+        </button>
+      ) : (
+        <>
+          <a
+            href={href}
+            className="ai-trigger bg-accent text-accent-foreground hover:bg-accent/90 inline-flex h-9 items-center gap-2 rounded-l-md pr-3 pl-3.5 text-sm font-semibold transition-colors"
+          >
+            <AnimatedIcon name="plus" size={18} />
+            {t("fabNewFlight")}
+          </a>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label={t("planMore")}
+            onClick={() => setOpen((o) => !o)}
+            className="bg-accent text-accent-foreground hover:bg-accent/90 border-accent-foreground/20 inline-flex h-9 w-8 items-center justify-center rounded-r-md border-l transition-colors"
+          >
+            <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
+          </button>
+        </>
+      )}
+      {open ? (
+        <div
+          role="menu"
+          className="border-border bg-surface shadow-float absolute top-full right-0 z-40 mt-2 w-60 rounded-lg border p-1.5"
+        >
+          <a role="menuitem" href={href} className={item}>
+            <AnimatedIcon name="planeTakeoff" size={18} />
+            {t("planFlight")}
+          </a>
+          <a role="menuitem" href="/admin/maintenance/new" className={item}>
+            <AnimatedIcon name="wrench" size={18} />
+            {t("planMaintenance")}
+          </a>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function RequestOrCall({ fab, compact }: { fab: Fab; compact: boolean }) {
   const t = useTranslations("nav");
   const request = useRequestFlight();
   const kind = fab.kind === "request" && !request ? (fab.callHref ? "call" : null) : fab.kind;
@@ -216,7 +296,7 @@ export function FloatingAction({ fab, compact = false }: { fab: Fab; compact?: b
   const label = kind === "request" ? t("fabRequest") : kind === "call" ? t("fabCall") : t("fabNewFlight");
   // The top bar's main action, an outlined pill with accent text, as Mercury's « Move Money ».
   const className = cn(
-    "ai-trigger border-border bg-surface text-accent shadow-card hover:bg-accent-soft inline-flex h-9 items-center justify-center gap-2 rounded-full border text-sm font-medium transition-colors",
+    "ai-trigger border-border bg-surface text-accent shadow-card hover:bg-accent-soft inline-flex h-9 items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors",
     compact ? "w-9" : "px-4",
   );
   const icon = (
@@ -293,7 +373,7 @@ export function BottomTabs({
 
   const tab =
     "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-accent";
-  const pill = "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200";
+  const pill = "flex h-7 w-12 items-center justify-center rounded-md transition-colors duration-200";
   return (
     <>
       {moreOpen ? (

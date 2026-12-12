@@ -67,7 +67,7 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
           name="share"
           defaultValue={shareId}
           aria-label={t("share")}
-          className="h-9 w-full rounded-full pl-4 text-sm sm:w-96"
+          className="h-9 w-full rounded-md pl-4 text-sm sm:w-96"
         >
           <option value="">{t("chooseShare")}</option>
           {shares.map((s) => (
@@ -80,7 +80,7 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
           name="year"
           defaultValue={String(year)}
           aria-label={t("year")}
-          className="h-9 w-28 rounded-full pl-4 text-sm"
+          className="h-9 w-28 rounded-md pl-4 text-sm"
         >
           {[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map((y) => (
             <option key={y} value={y}>

@@ -6,6 +6,21 @@ import { cn } from "@/lib/utils";
 
 type Persona = { key: string; group: "owners" | "team" };
 
+/** Each accent as it shows on the dark theme, for its swatch (brand candidates, not UI colours). */
+const SWATCH: Record<string, string> = {
+  blue: "#4f9dff",
+  gold: "#d4b26a",
+  orange: "#ff8a3d",
+  white: "#f2f2f4",
+  indigo: "#8593ff",
+};
+
+/** Repaints the page in an accent right away and keeps it for the next visits. */
+function applyAccent(next: string) {
+  document.documentElement.dataset.accent = next;
+  document.cookie = `accent=${next}; path=/; max-age=31536000; samesite=lax`;
+}
+
 /**
  * A pill floating over every screen, for the one person allowed to switch:
  * it says whose portal is on screen and opens the list of roles to jump to.
@@ -15,8 +30,12 @@ export function RoleSwitcher({
   current,
   viewerName,
   originName,
+  accents,
+  accent: initialAccent,
 }: {
   personas: Persona[];
+  accents: string[];
+  accent: string;
   /** The persona on screen, or null on one's own account. */
   current: string | null;
   viewerName: string;
@@ -26,6 +45,12 @@ export function RoleSwitcher({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [accent, setAccent] = useState(initialAccent);
+
+  function pickAccent(next: string) {
+    setAccent(next);
+    applyAccent(next);
+  }
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,6 +98,25 @@ export function RoleSwitcher({
           aria-label={t("title")}
           className="border-border bg-surface shadow-float absolute bottom-full left-1/2 mb-2 max-h-[70vh] w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-xl border p-1.5"
         >
+          <div className="border-border border-b px-3 pt-2 pb-3">
+            <p className="text-muted text-xs">{t("accent")}</p>
+            <div role="radiogroup" aria-label={t("accent")} className="mt-2 flex gap-2">
+              {accents.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  role="radio"
+                  aria-checked={accent === a}
+                  aria-label={t(`accents.${a}`)}
+                  title={t(`accents.${a}`)}
+                  onClick={() => pickAccent(a)}
+                  className="ring-offset-surface aria-checked:ring-text size-7 rounded-md ring-offset-2 aria-checked:ring-2"
+                  style={{ background: SWATCH[a] }}
+                />
+              ))}
+            </div>
+            <p className="text-muted mt-1.5 text-[11px]">{t(`accents.${accent}`)}</p>
+          </div>
           <p className="text-muted px-3 pt-2 pb-1 text-xs">{t("title")}</p>
           {(["owners", "team"] as const).map((group) => (
             <div key={group} className="py-1">
@@ -138,7 +182,7 @@ export function RoleSwitcher({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="bg-text text-surface shadow-float flex h-10 max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full pr-3.5 pl-3 text-[13px] whitespace-nowrap"
+        className="bg-text text-surface shadow-float flex h-10 max-w-[calc(100vw-2rem)] items-center gap-2 rounded-lg pr-3.5 pl-3 text-[13px] whitespace-nowrap"
       >
         <span aria-hidden className="bg-accent size-2 shrink-0 rounded-full" />
         <span className="opacity-70">{t("viewing")}</span>

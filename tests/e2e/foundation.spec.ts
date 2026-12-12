@@ -35,7 +35,7 @@ test("staff without a share of their own don't get a Client side to switch to", 
   await page.goto("/");
   await toggle.getByRole("link", { name: "Admin" }).click();
   await expect(page).toHaveURL("/admin");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Les opérations|Operations/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(Bonjour|Bonsoir|Hey|Evening,) Alexandre,/);
 });
 
 test("an invited owner signs up, verifies their email, takes the welcome tour and lands on their dashboard", async ({

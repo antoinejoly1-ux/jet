@@ -1,25 +1,20 @@
-import { CheckCircle2, ChevronRight, PlaneTakeoff } from "lucide-react";
+import { CheckCircle2, ChevronRight } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
-import { FlightRowActions } from "@/components/admin/flight-row-actions";
+import { getTranslations } from "next-intl/server";
+import { FlightTimeline, type TimelineFlight, type TimelineLane } from "@/components/flights/flight-timeline";
 import { FleetLive } from "@/components/tracking/fleet-live";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
 import { AnimatedIcon, type AnimatedIconName } from "@/components/animated-icons/AnimatedIcon";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
-import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { dayStart } from "@/lib/availability-days";
 import { getAdminQueue, getAdminStats, type QueueKey } from "@/lib/services/dashboard";
 import { listFlights } from "@/lib/services/flights";
 import { getFleetLive } from "@/lib/services/tracking";
-import { cancelFlightAction, completeFlightAction } from "./flights/actions";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
+import { DEFAULT_FLIGHT_MS, flightDisplayStatus } from "@/lib/flight-status";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("dashboard") };
@@ -28,189 +23,64 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminDashboardPage() {
   const viewer = await requireStaff();
   const t = await getTranslations("adminDashboard");
-  const tf = await getTranslations("flights");
-  const format = await getFormatter();
-  const todayStart = dayStart(zonedDay(new Date()));
-  const [stats, fleet, today, queue] = await Promise.all([
-    getAdminStats(db, viewer, todayStart),
+  const now = new Date();
+  const today = zonedDay(now);
+  // The timeline runs from a few days back to two weeks ahead, one midnight to the next.
+  const dayStarts = Array.from({ length: DAYS_BEFORE + DAYS_AFTER + 2 }, (_, i) =>
+    dayStart(shiftDay(today, i - DAYS_BEFORE)),
+  );
+  const [stats, fleet, flights, queue] = await Promise.all([
+    getAdminStats(db, viewer, dayStarts[DAYS_BEFORE]!),
     getFleetLive(db, viewer),
-    listFlights(db, viewer, { from: todayStart, to: new Date(todayStart.getTime() + 86_400_000) }),
+    listFlights(db, viewer, { from: new Date(dayStarts[0]!.getTime() - 86_400_000), to: dayStarts.at(-1)! }),
     getAdminQueue(db, viewer),
   ]);
   const airborne = fleet.filter((a) => a.state === "in_flight").length;
   const firstName = viewer.name.split(" ")[0] ?? "";
-  const date = format.dateTime(new Date(), {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: OPERATOR_TIME_ZONE,
-  });
+  const hour = Number(
+    new Intl.DateTimeFormat("en-CA", { hour: "numeric", hourCycle: "h23", timeZone: OPERATOR_TIME_ZONE }).format(now),
+  );
 
-  const queued = (key: QueueKey) => queue.find((r) => r.key === key)?.count ?? 0;
-  // Those whose day is money (finance: the books, not the fleet) start with it, even when it's all done.
-  const moneyLead =
-    can(viewer, "finance:write") && !can(viewer, "fleet:write")
-      ? ([
-          { key: "flightReports", href: "/admin/flight-reports" },
-          { key: "toInvoice", href: "/admin/flight-reports#to-invoice" },
-          { key: "overdueInvoices", href: "/admin/invoices?status=issued" },
-        ] as const)
-      : null;
-  const now = new Date();
-
-  const canOperate = can(viewer, "operations:write");
-  const time = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
+  const timeline: TimelineFlight[] = flights.map((f) => ({
+    id: f.id,
+    aircraftId: f.aircraftId,
+    registration: f.registration,
+    from: f.fromAirport,
+    to: f.toAirport,
+    departs: f.departsAt.getTime(),
+    lands:
+      f.arrivesAt?.getTime() ??
+      f.departsAt.getTime() + (f.flightMinutes ? f.flightMinutes * 60_000 : DEFAULT_FLIGHT_MS),
+    shown: flightDisplayStatus(f, now),
+    ownerName: f.ownerName,
+  }));
+  const lanes: TimelineLane[] = fleet.map((a) => ({ id: a.aircraftId, registration: a.registration, model: a.model }));
+  for (const f of flights)
+    if (!lanes.some((l) => l.id === f.aircraftId))
+      lanes.push({ id: f.aircraftId, registration: f.registration, model: null });
+  lanes.sort((a, b) => a.registration.localeCompare(b.registration));
 
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
-      <div>
-        <header className="animate-rise">
-          <p className="text-muted text-sm">
-            {t("hello", { name: firstName })} · <span className="inline-block first-letter:uppercase">{date}</span>
-          </p>
-          <h1 className="mt-1.5 text-[28px] leading-9 font-normal tracking-[-0.015em] text-balance sm:text-[32px] sm:leading-10">
-            {t("heroLight")} <span className="text-muted">{t("heroNow")}</span>
-          </h1>
-        </header>
-        {/* Mercury's Send · Request · Transfer: the day's usual moves, as pills. Finance's are its own queue. */}
-        {moneyLead ? (
-          <nav aria-label={t("actions.label")} className="mt-5 flex flex-wrap gap-2">
-            {moneyLead.map(({ key, href }, i) => (
-              <Button key={key} asChild size="sm" variant={i === 0 ? "primary" : "secondary"}>
-                <Link href={href as Route}>{t(`money.${key}`, { count: queued(key) })}</Link>
-              </Button>
-            ))}
-          </nav>
-        ) : canOperate || can(viewer, "owners:invite") ? (
-          <nav aria-label={t("actions.label")} className="mt-5 flex flex-wrap gap-2">
-            {canOperate ? (
-              <>
-                <Button asChild size="sm">
-                  <Link href="/admin/flights/new" className="ai-trigger">
-                    <AnimatedIcon name="planeTakeoff" size={16} />
-                    {t("newFlight")}
-                  </Link>
-                </Button>
-                <Button asChild size="sm" variant="secondary">
-                  <Link href="/admin/maintenance/new" className="ai-trigger">
-                    <AnimatedIcon name="wrench" size={16} />
-                    {t("actions.newMaintenance")}
-                  </Link>
-                </Button>
-              </>
-            ) : null}
-            {can(viewer, "owners:invite") ? (
-              <Button asChild size="sm" variant="secondary">
-                <Link href="/admin/invitations" className="ai-trigger">
-                  <AnimatedIcon name="mail" size={16} />
-                  {t("actions.inviteOwner")}
-                </Link>
-              </Button>
-            ) : null}
-          </nav>
-        ) : null}
-      </div>
+      <header className="animate-rise">
+        <h1 className="text-[28px] leading-9 font-normal tracking-[-0.015em] text-balance sm:text-[32px] sm:leading-10">
+          {t(hour >= 18 ? "greetingEvening" : "greeting", { name: firstName })}{" "}
+          <span className="text-muted">{t("greetingRest")}</span>
+        </h1>
+      </header>
 
       <Queue rows={queue} />
 
-      <Card aria-labelledby="today-title" className="p-0 sm:p-0">
-        <CardHeader
-          id="today-title"
-          title={t("todayTitle")}
-          description={t("todayCount", { count: today.length })}
-          className="mb-0 px-5 pt-5 pb-4 sm:px-6 sm:pt-6"
-          actions={
-            <Button asChild size="sm" variant="ghost" className="text-muted hover:text-text -mr-2">
-              <Link href="/admin/flights">
-                {t("allFlights")}
-                <ChevronRight aria-hidden />
-              </Link>
-            </Button>
-          }
-        />
-        {today.length === 0 ? (
-          <div className="border-border text-muted flex items-center gap-3 border-t px-5 py-8 text-sm sm:px-6">
-            <span className="bg-surface-muted flex size-9 items-center justify-center rounded-full">
-              <PlaneTakeoff className="size-4" strokeWidth={1.75} aria-hidden />
-            </span>
-            {t("todayEmpty")}
-          </div>
-        ) : (
-          <ol className="border-border divide-border divide-y border-t">
-            {today.map((f) => {
-              const shown = flightDisplayStatus(f, now);
-              const closeHere = canOperate && f.status === "scheduled" && f.departsAt <= now;
-              return (
-                <li
-                  key={f.id}
-                  className="hover:bg-surface-sunken relative flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:gap-6 sm:px-6"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-                    {/* The leg as an itinerary: departure, a hairline with a dot at each end, arrival. */}
-                    <div className="w-16 shrink-0 sm:w-20">
-                      <p className="tabular text-[15px] leading-6 font-medium whitespace-nowrap">{time(f.departsAt)}</p>
-                      {f.arrivesAt ? (
-                        <p className="tabular text-muted text-xs whitespace-nowrap">
-                          <span aria-hidden>→ {time(f.arrivesAt)}</span>
-                          <span className="sr-only">{t("arrives", { time: time(f.arrivesAt) })}</span>
-                        </p>
-                      ) : null}
-                    </div>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "hidden size-2 shrink-0 rounded-full sm:block",
-                        f.status === "completed"
-                          ? "bg-success"
-                          : f.status === "cancelled"
-                            ? "bg-faint"
-                            : shown === "in_flight"
-                              ? "bg-live"
-                              : "bg-accent",
-                      )}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/admin/flights/${f.id}`}
-                        className={cn(
-                          "block font-medium after:absolute after:inset-0",
-                          f.status === "cancelled" && "text-muted line-through",
-                        )}
-                      >
-                        {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
-                      </Link>
-                      <span className="text-muted block truncate text-[13px]">
-                        {f.registration} · {f.ownerName ?? tf("noShare")}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="relative z-10 flex shrink-0 items-center gap-2 pl-20 sm:pl-0">
-                    <Badge tone={FLIGHT_STATUS_TONE[shown]}>{tf(`statuses.${shown}`)}</Badge>
-                    {/* Departed but still "Prévu": close it right here. */}
-                    {closeHere ? (
-                      <FlightRowActions
-                        id={f.id}
-                        status={f.status}
-                        departed
-                        complete={completeFlightAction.bind(null, f.id)}
-                        cancel={cancelFlightAction.bind(null, f.id)}
-                        plannedMinutes={
-                          f.arrivesAt ? Math.round((f.arrivesAt.getTime() - f.departsAt.getTime()) / 60_000) : null
-                        }
-                        ownerName={f.ownerName}
-                      />
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </Card>
-
       <FleetLive initial={fleet} />
 
-      {/* Today's flights are listed above: the strip keeps what the page doesn't already show. */}
+      <FlightTimeline
+        flights={timeline}
+        lanes={lanes}
+        dayStarts={dayStarts.map((d) => d.getTime())}
+        todayIndex={DAYS_BEFORE}
+        now={now.getTime()}
+      />
+
       <section aria-labelledby="glance-title">
         <h2 id="glance-title" className="sr-only">
           {t("atAGlance")}
@@ -223,6 +93,15 @@ export default async function AdminDashboardPage() {
       </section>
     </div>
   );
+}
+
+const DAYS_BEFORE = 3;
+const DAYS_AFTER = 13;
+
+/** "YYYY-MM-DD", `by` days later (calendar days, not 24-hour steps). */
+function shiftDay(day: string, by: number) {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + by)).toISOString().slice(0, 10);
 }
 
 const QUEUE_ICON: Record<QueueKey, AnimatedIconName> = {
@@ -238,43 +117,90 @@ const QUEUE_ICON: Record<QueueKey, AnimatedIconName> = {
   ownersNeverInvited: "mail",
 };
 
-/** "À traiter": what needs someone today, most urgent first, each a compact card with its count and a way in. */
+/** How pressing each item is: late or blocking first, then the day's work, then what can wait. */
+const QUEUE_LEVEL: Record<QueueKey, "urgent" | "todo" | "later"> = {
+  overdueInvoices: "urgent",
+  maintenanceOverdue: "urgent",
+  flightsToClose: "urgent",
+  flightRequests: "todo",
+  awaitingReply: "todo",
+  flightReports: "todo",
+  toInvoice: "todo",
+  maintenanceSoon: "later",
+  lowHours: "later",
+  ownersNeverInvited: "later",
+};
+
+const LEVEL_TILE = {
+  urgent: "bg-danger/12 text-danger",
+  todo: "bg-accent-soft text-accent",
+  later: "bg-surface-muted text-muted",
+} as const;
+
+/**
+ * « À traiter »: what needs someone today, the urgent first, each with its
+ * count, what it is and a way straight in.
+ */
 async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: string }[] }) {
   const t = await getTranslations("adminDashboard.queue");
+  const order = { urgent: 0, todo: 1, later: 2 } as const;
+  const sorted = [...rows].sort((a, b) => order[QUEUE_LEVEL[a.key]] - order[QUEUE_LEVEL[b.key]]);
+  const urgent = rows.filter((r) => QUEUE_LEVEL[r.key] === "urgent").length;
   return (
     <section aria-labelledby="queue-title">
-      <h2 id="queue-title" className="mb-3 text-[17px] leading-7 font-medium tracking-[-0.005em]">
-        {t("title")}
-      </h2>
+      <div className="mb-3 flex items-baseline gap-3">
+        <h2 id="queue-title" className="text-[17px] leading-7 font-medium tracking-[-0.005em]">
+          {t("title")}
+        </h2>
+        {rows.length ? (
+          <p className="text-muted text-[13px]">
+            {t("summary", { count: rows.length })}
+            {urgent ? <span className="text-danger"> · {t("urgentCount", { count: urgent })}</span> : null}
+          </p>
+        ) : null}
+      </div>
       {rows.length === 0 ? (
         <p className="bg-surface border-border shadow-card text-muted flex items-center gap-3 rounded-xl border px-5 py-4 text-sm">
-          <span className="bg-success/12 text-success flex size-8 items-center justify-center rounded-full">
+          <span className="bg-success/12 text-success flex size-8 items-center justify-center rounded-md">
             <CheckCircle2 className="size-4" strokeWidth={1.75} aria-hidden />
           </span>
           {t("empty")}
         </p>
       ) : (
-        <ul className="stagger grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map(({ key, count, href }) => (
-            <li key={key}>
-              <Link
-                href={href as Route}
-                className="group ai-trigger bg-surface border-border shadow-card hover:border-faint relative flex h-full items-start gap-3.5 rounded-xl border p-4 transition-colors sm:items-center"
-              >
-                <span className="bg-surface-muted text-muted group-hover:text-text hidden size-9 shrink-0 items-center justify-center rounded-full transition-colors sm:flex">
-                  <AnimatedIcon name={QUEUE_ICON[key]} size={17} />
-                </span>
-                <span className="min-w-0 flex-1 pr-4 sm:pr-0">
-                  <span className="tabular block text-xl leading-7 font-normal tracking-[-0.01em]">{count}</span>
-                  <span className="text-muted block text-[13px] leading-snug">{t(key, { count })}</span>
-                </span>
-                <ChevronRight
-                  className="text-faint group-hover:text-text absolute top-4 right-3 size-4 shrink-0 transition-[color,transform] group-hover:translate-x-0.5 sm:static"
-                  aria-hidden
-                />
-              </Link>
-            </li>
-          ))}
+        <ul className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {sorted.map(({ key, count, href }) => {
+            const level = QUEUE_LEVEL[key];
+            return (
+              <li key={key}>
+                <Link
+                  href={href as Route}
+                  className={cn(
+                    "group ai-trigger bg-surface shadow-card hover:bg-surface-sunken relative flex h-full items-center gap-4 rounded-xl border p-4 transition-colors",
+                    level === "urgent" ? "border-danger/35" : "border-border",
+                  )}
+                >
+                  <span
+                    className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg", LEVEL_TILE[level])}
+                  >
+                    <AnimatedIcon name={QUEUE_ICON[key]} size={20} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className="tabular text-2xl leading-8 font-medium tracking-[-0.01em]">{count}</span>
+                      {level === "urgent" ? (
+                        <span className="text-danger text-[11px] font-semibold">{t("urgent")}</span>
+                      ) : null}
+                    </span>
+                    <span className="text-muted block text-[13px] leading-snug">{t(key, { count })}</span>
+                  </span>
+                  <ChevronRight
+                    className="text-faint group-hover:text-text size-4 shrink-0 transition-[color,transform] group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

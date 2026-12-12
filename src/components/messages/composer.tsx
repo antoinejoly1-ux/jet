@@ -52,7 +52,7 @@ export function Composer({
       <FormAlert state={state} />
       {uploadError ? <p className="text-danger text-sm font-medium">{uploadError}</p> : null}
       {file ? (
-        <p className="bg-surface-muted inline-flex max-w-full items-center gap-2 self-start rounded-full py-1 pr-1 pl-3 text-sm">
+        <p className="bg-surface-muted inline-flex max-w-full items-center gap-2 self-start rounded-md py-1 pr-1 pl-3 text-sm">
           <Paperclip className="size-3.5 shrink-0" aria-hidden />
           <span className="truncate">{file.name}</span>
           <button

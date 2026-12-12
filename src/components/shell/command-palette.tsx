@@ -158,7 +158,7 @@ export function CommandPalette() {
         onClick={open}
         aria-label={t("open")}
         title={`${t("open")} (⌘K)`}
-        className="ai-trigger border-border bg-surface-muted/60 hover:bg-surface-muted text-muted hover:text-text hidden h-9 w-full max-w-[420px] items-center gap-2.5 rounded-full border px-3.5 text-sm transition-colors sm:inline-flex"
+        className="ai-trigger border-border bg-surface-muted/60 hover:bg-surface-muted text-muted hover:text-text hidden h-9 w-full max-w-[420px] items-center gap-2.5 rounded-md border px-3.5 text-sm transition-colors sm:inline-flex"
       >
         <AnimatedIcon name="search" size={16} />
         <span className="flex-1 truncate text-left">{t("open")}</span>

@@ -239,7 +239,7 @@ function RequestFlightForm({
         <div
           role="group"
           aria-labelledby="rf-pax-label"
-          className="border-border bg-surface flex items-center rounded-full border"
+          className="border-border bg-surface flex items-center rounded-lg border"
         >
           <button
             type="button"

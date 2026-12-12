@@ -66,7 +66,7 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
               <li key={o.id}>
                 <Link
                   href={o.email ? `/admin/owners/${o.id}` : `/admin/owners/${o.id}/edit`}
-                  className="bg-surface-muted hover:bg-border inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors"
+                  className="bg-surface-muted hover:bg-border inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] transition-colors"
                 >
                   {o.legalName}
                   {!o.email ? <span className="text-warning text-xs font-medium">{t("noEmail")}</span> : null}

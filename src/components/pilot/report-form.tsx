@@ -252,7 +252,7 @@ function ExpenseItem({
           <div
             role="radiogroup"
             aria-label={t("currency")}
-            className="bg-surface-muted inline-flex h-10 shrink-0 rounded-full p-1"
+            className="bg-surface-muted inline-flex h-10 shrink-0 rounded-lg p-1"
           >
             {(["CAD", "USD"] as const).map((c) => (
               <button
@@ -262,7 +262,7 @@ function ExpenseItem({
                 aria-checked={row.currency === c}
                 onClick={() => onChange({ currency: c })}
                 className={cn(
-                  "text-muted min-w-12 rounded-full px-3 text-[13px] font-medium transition-colors",
+                  "text-muted min-w-12 rounded-sm px-3 text-[13px] font-medium transition-colors",
                   row.currency === c && "bg-surface text-text shadow-card",
                 )}
               >
@@ -292,7 +292,7 @@ function ExpenseItem({
       <div className="border-border -mx-4 flex flex-wrap items-center gap-3 border-t px-4 pt-4 sm:-mx-5 sm:px-5">
         <label
           className={cn(
-            "border-border bg-surface shadow-card hover:bg-surface-sunken inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
+            "border-border bg-surface shadow-card hover:bg-surface-sunken inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors",
             "has-[:focus-visible]:ring-accent/60 has-[:focus-visible]:ring-2",
             row.receiptFileId && "border-success/40 text-success",
           )}

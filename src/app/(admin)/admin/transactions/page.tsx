@@ -120,7 +120,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
             name="share"
             defaultValue={shareId}
             aria-label={t("share")}
-            className="h-8 min-w-0 basis-full rounded-full pl-3.5 text-base sm:w-64 sm:flex-none sm:basis-auto sm:text-[13px]"
+            className="h-8 min-w-0 basis-full rounded-md pl-3.5 text-base sm:w-64 sm:flex-none sm:basis-auto sm:text-[13px]"
           >
             <option value="">{t("allShares")}</option>
             {shares.map((s) => (
@@ -133,7 +133,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
             name="year"
             defaultValue={String(year)}
             aria-label={t("year")}
-            className="h-8 flex-1 rounded-full pl-3.5 text-base sm:w-[108px] sm:flex-none sm:text-[13px]"
+            className="h-8 flex-1 rounded-md pl-3.5 text-base sm:w-[108px] sm:flex-none sm:text-[13px]"
           >
             {[thisYear, thisYear - 1, thisYear - 2].map((y) => (
               <option key={y} value={y}>

@@ -97,7 +97,7 @@ export async function NotificationList({ items, staff = false }: { items: Item[]
                     <span className="flex shrink-0 items-center gap-3 self-center">
                       {unread ? <span className="bg-accent size-2 rounded-full" aria-hidden /> : null}
                       <span
-                        className="border-border text-muted group-hover:text-text hidden h-8 items-center gap-1 rounded-full border px-3 text-[13px] font-medium sm:inline-flex"
+                        className="border-border text-muted group-hover:text-text hidden h-8 items-center gap-1 rounded-md border px-3 text-[13px] font-medium sm:inline-flex"
                         aria-hidden
                       >
                         {t("open")}

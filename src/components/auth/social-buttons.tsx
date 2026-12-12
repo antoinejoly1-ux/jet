@@ -75,7 +75,7 @@ export function SocialButtons({ buttons, callbackURL }: { buttons: SocialButton[
               setPending(provider);
               await authClient.signIn.social({ provider, callbackURL });
             }}
-            className="border-border bg-surface hover:bg-surface-muted focus-visible:ring-accent flex h-11 items-center justify-center gap-2 rounded-full border text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
+            className="border-border bg-surface hover:bg-surface-muted focus-visible:ring-accent flex h-11 items-center justify-center gap-2 rounded-md border text-[13px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
           >
             <Mark provider={provider} />
             <span className="max-[359px]:sr-only">{NAMES[provider]}</span>
