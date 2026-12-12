@@ -169,7 +169,7 @@ export default async function AccountPage() {
               <ThemePicker current={theme} action={setThemeAction} />
             </div>
             <Row label={t("language")}>
-              <form action={setLocaleAction} className="bg-surface-muted flex rounded-lg p-0.5">
+              <form action={setLocaleAction} className="track">
                 {(["fr", "en"] as const).map((l) => (
                   <button
                     key={l}
@@ -178,8 +178,8 @@ export default async function AccountPage() {
                     value={l}
                     aria-pressed={locale === l}
                     className={cn(
-                      "rounded-sm px-4 py-1.5 text-sm transition-colors",
-                      locale === l ? "bg-surface text-text shadow-card font-medium" : "text-muted hover:text-text",
+                      "rounded-full px-4 py-1.5 text-sm transition-colors",
+                      locale === l ? "accent-fill font-semibold" : "text-muted hover:text-text",
                     )}
                   >
                     {t(`languages.${l}`)}

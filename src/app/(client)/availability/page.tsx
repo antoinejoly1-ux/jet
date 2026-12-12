@@ -75,18 +75,15 @@ export default async function OwnerAvailabilityPage({ searchParams }: PageProps<
         }
       />
       {unique.length > 1 ? (
-        <nav
-          aria-label={t("chooseAircraft")}
-          className="bg-surface-muted mb-4 inline-flex flex-wrap gap-1 rounded-lg p-1"
-        >
+        <nav aria-label={t("chooseAircraft")} className="track mb-4 flex-wrap">
           {unique.map((a) => (
             <a
               key={a.id}
               href={href(month, a.id)}
               aria-current={a.id === chosen.id ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center rounded-sm px-3.5 text-[13px] font-medium transition-colors",
-                a.id === chosen.id ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
+                "inline-flex h-8 items-center rounded-full px-4 text-[13px] font-medium transition-colors",
+                a.id === chosen.id ? "accent-fill font-semibold" : "text-muted hover:text-text",
               )}
             >
               {a.registration}

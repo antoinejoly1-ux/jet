@@ -134,9 +134,7 @@ export async function Thread({
                 <div
                   className={cn(
                     "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap",
-                    mine
-                      ? "bg-accent text-accent-foreground rounded-br-md"
-                      : "bg-surface-muted text-text rounded-bl-md",
+                    mine ? "accent-fill rounded-br-md" : "bg-surface-muted text-text rounded-bl-md",
                   )}
                 >
                   {m.body}

@@ -8,7 +8,7 @@ export async function NotificationBell({ side, unread }: { side: Side; unread: n
   return (
     <Link
       href={side === "admin" ? "/admin/notifications" : "/notifications"}
-      className="ai-trigger hover:bg-surface-muted text-muted hover:text-text relative inline-flex size-9 items-center justify-center rounded-full transition-colors"
+      className="ai-trigger pebble hover:bg-surface-muted text-muted hover:text-text relative inline-flex size-9 items-center justify-center rounded-full transition-colors"
       aria-label={unread ? t("bellUnread", { count: unread }) : t("title")}
     >
       <AnimatedIcon name="bell" size={18} />

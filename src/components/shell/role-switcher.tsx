@@ -8,6 +8,7 @@ type Persona = { key: string; group: "owners" | "team" };
 
 /** Each accent as it shows on the dark theme, for its swatch (brand candidates, not UI colours). */
 const SWATCH: Record<string, string> = {
+  lime: "#c2f95c",
   blue: "#4f9dff",
   gold: "#d4b26a",
   orange: "#ff8a3d",

@@ -2845,8 +2845,9 @@
     },
     "accent": "Accent color (trial)",
     "accents": {
+      "lime": "Lime (default)",
       "blue": "Aviation blue",
-      "gold": "Gold (default)",
+      "gold": "Gold",
       "orange": "Orange",
       "white": "White",
       "indigo": "Indigo (previous)"

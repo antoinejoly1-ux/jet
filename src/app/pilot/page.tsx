@@ -76,7 +76,7 @@ export default async function PilotHome() {
         ) : null}
         <span className="border-border mt-4 flex items-center justify-between border-t pt-3">
           <span className="text-muted text-[13px]">{t("reportDue")}</span>
-          <span className="bg-accent text-accent-foreground group-hover:bg-accent/90 inline-flex h-8 items-center gap-1 rounded-md pr-2.5 pl-3.5 text-[13px] font-medium transition-colors">
+          <span className="accent-fill inline-flex h-8 items-center gap-1 rounded-full pr-3 pl-4 text-[13px] font-semibold transition-[filter] group-hover:brightness-105">
             {action}
             <ChevronRight className="size-4" aria-hidden />
           </span>

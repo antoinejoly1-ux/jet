@@ -14,7 +14,7 @@ import type { Side } from "./nav";
 export function SideToggle({ current }: { current: Side }) {
   const t = useTranslations("toggle");
   return (
-    <div role="group" aria-label={t("label")} className="bg-surface-muted grid w-full grid-cols-2 rounded-lg p-0.5">
+    <div role="group" aria-label={t("label")} className="track grid w-full grid-cols-2">
       {(["client", "admin"] as const).map((side) => (
         <Link
           key={side}
@@ -22,8 +22,8 @@ export function SideToggle({ current }: { current: Side }) {
           onClick={() => rememberSide(side)}
           aria-current={current === side ? "page" : undefined}
           className={cn(
-            "text-muted hover:text-text flex h-7 items-center justify-center rounded-md px-3 text-[13px] font-medium transition-colors",
-            current === side && "bg-surface text-text shadow-card",
+            "text-muted hover:text-text flex h-7 items-center justify-center rounded-full px-3 text-[13px] font-medium transition-colors",
+            current === side && "accent-fill hover:text-on-accent font-semibold",
           )}
         >
           {t(side)}

@@ -134,18 +134,23 @@ export function Sidebar({
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "ai-trigger text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
-                    "aria-[current=page]:bg-surface-muted aria-[current=page]:text-text aria-[current=page]:font-medium",
+                    "ai-trigger text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-full px-3.5 text-sm transition-colors",
+                    // The page you are on: the lime pill of the reference nav.
+                    "aria-[current=page]:accent-fill aria-[current=page]:font-semibold",
                     isActive(href) && "is-active",
                   )}
                 >
                   <AnimatedIcon
                     name={icon}
                     size={18}
-                    className={cn("shrink-0", isActive(href) ? "text-text" : "text-muted")}
+                    className={cn("shrink-0", isActive(href) ? "text-current" : "text-muted")}
                   />
                   <span className="min-w-0 flex-1 truncate">{t(`items.${key}`)}</span>
-                  <Count n={badges[key]} item={key} />
+                  <Count
+                    n={badges[key]}
+                    item={key}
+                    className={isActive(href) ? "bg-on-accent text-accent" : undefined}
+                  />
                 </Link>
               ))}
             </div>
@@ -190,7 +195,11 @@ function MenuList({
                 >
                   <AnimatedIcon name={icon} size={20} className="text-muted" />
                   <span className="flex-1">{t(`items.${key}`)}</span>
-                  <Count n={badges[key]} item={key} />
+                  <Count
+                    n={badges[key]}
+                    item={key}
+                    className={isActive(href) ? "bg-on-accent text-accent" : undefined}
+                  />
                 </Link>
               </li>
             ))}
@@ -236,6 +245,7 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
   const item = "ai-trigger hover:bg-surface-muted flex h-9 items-center gap-2.5 rounded-md px-3 text-sm";
   return (
     <div ref={ref} className="relative flex">
+      {/* The reference pill nav: the action in lime, the menu a dark pebble beside it, in one rail. */}
       {compact ? (
         // On a phone, one square « + » that opens both choices.
         <button
@@ -244,15 +254,15 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
           aria-expanded={open}
           aria-label={t("planCompact")}
           onClick={() => setOpen((o) => !o)}
-          className="bg-accent text-accent-foreground hover:bg-accent/90 inline-flex size-9 items-center justify-center rounded-md transition-colors"
+          className="accent-fill inline-flex size-9 items-center justify-center rounded-full transition-[filter] hover:brightness-105"
         >
           <AnimatedIcon name="plus" size={18} />
         </button>
       ) : (
-        <>
+        <div className="track">
           <a
             href={href}
-            className="ai-trigger bg-accent text-accent-foreground hover:bg-accent/90 inline-flex h-9 items-center gap-2 rounded-l-md pr-3 pl-3.5 text-sm font-semibold transition-colors"
+            className="ai-trigger accent-fill inline-flex h-8 items-center gap-2 rounded-full pr-4 pl-3.5 text-sm font-semibold transition-[filter] hover:brightness-105"
           >
             <AnimatedIcon name="plus" size={18} />
             {t("fabNewFlight")}
@@ -263,11 +273,11 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
             aria-expanded={open}
             aria-label={t("planMore")}
             onClick={() => setOpen((o) => !o)}
-            className="bg-accent text-accent-foreground hover:bg-accent/90 border-accent-foreground/20 inline-flex h-9 w-8 items-center justify-center rounded-r-md border-l transition-colors"
+            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors"
           >
             <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
           </button>
-        </>
+        </div>
       )}
       {open ? (
         <div
@@ -294,9 +304,9 @@ function RequestOrCall({ fab, compact }: { fab: Fab; compact: boolean }) {
   const kind = fab.kind === "request" && !request ? (fab.callHref ? "call" : null) : fab.kind;
   if (!kind) return null;
   const label = kind === "request" ? t("fabRequest") : kind === "call" ? t("fabCall") : t("fabNewFlight");
-  // The top bar's main action, an outlined pill with accent text, as Mercury's « Move Money ».
+  // The top bar's main action: the lime pill.
   const className = cn(
-    "ai-trigger border-border bg-surface text-accent shadow-card hover:bg-accent-soft inline-flex h-9 items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors",
+    "ai-trigger accent-fill inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[filter] hover:brightness-105",
     compact ? "w-9" : "px-4",
   );
   const icon = (
@@ -372,8 +382,10 @@ export function BottomTabs({
   }
 
   const tab =
-    "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-accent";
-  const pill = "flex h-7 w-12 items-center justify-center rounded-md transition-colors duration-200";
+    "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-text";
+  // The tab you are on gets the lime pill; the others stay grey.
+  const pill =
+    "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200 group-aria-[current=page]:accent-fill";
   return (
     <>
       {moreOpen ? (
@@ -401,7 +413,7 @@ export function BottomTabs({
                 <li>
                   {center === "request" ? (
                     <button type="button" onClick={() => request?.()} className={tab}>
-                      <span className="bg-accent text-accent-foreground shadow-card flex size-10 items-center justify-center rounded-full">
+                      <span className="accent-fill flex size-10 items-center justify-center rounded-full">
                         <AnimatedIcon name="planeTakeoff" size={20} />
                       </span>
                       <span>{t("tabs.request")}</span>

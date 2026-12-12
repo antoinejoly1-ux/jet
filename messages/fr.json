@@ -2845,8 +2845,9 @@
     },
     "accent": "Couleur d'accent (essai)",
     "accents": {
+      "lime": "Lime (par défaut)",
       "blue": "Bleu aviation",
-      "gold": "Or (par défaut)",
+      "gold": "Or",
       "orange": "Orange",
       "white": "Blanc",
       "indigo": "Indigo (ancien)"

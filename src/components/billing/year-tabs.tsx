@@ -18,15 +18,15 @@ export function YearTabs({
   href: (year: number) => string;
 }) {
   return (
-    <nav aria-label={label} className="bg-surface-muted inline-flex h-9 items-center rounded-lg p-1">
+    <nav aria-label={label} className="track h-9">
       {years.map((y) => (
         <Link
           key={y}
           href={href(y) as Route}
           aria-current={y === year ? "page" : undefined}
           className={cn(
-            "tabular flex h-7 items-center rounded-sm px-3.5 text-[13px] font-medium transition-colors",
-            y === year ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
+            "tabular flex h-7 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors",
+            y === year ? "accent-fill font-semibold" : "text-muted hover:text-text",
           )}
         >
           {y}

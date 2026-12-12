@@ -4,27 +4,28 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Buttons: squared-off with a small radius. `primary` is the one accent action on a view;
- * `secondary` the grey buttons beside it; `outline` a surface button with a hairline.
+ * Buttons are full pills, after the reference nav. `primary` is the one accent action on a view,
+ * filled with the lime gradient and near-black type; `secondary` and `outline` are dark "pebbles"
+ * whose icons sit in grey until hovered.
  */
 const buttonVariants = cva(
-  "group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[background-color,color,box-shadow,border-color] duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-[background-color,color,box-shadow,border-color,filter] duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-foreground shadow-card hover:bg-accent/90",
-        secondary: "bg-surface-muted text-text hover:bg-border/70",
-        outline: "border border-border bg-surface text-text shadow-card hover:bg-surface-sunken",
-        accent: "border border-border bg-surface text-accent shadow-card hover:bg-accent-soft",
+        primary: "accent-fill font-semibold hover:brightness-105 active:brightness-95",
+        secondary: "pebble hover:bg-surface-muted [&_svg]:text-muted [&:hover_svg]:text-text",
+        outline: "pebble hover:bg-surface-muted [&_svg]:text-muted [&:hover_svg]:text-text",
+        accent: "pebble text-accent hover:bg-accent-soft",
         glass: "border border-glass-line bg-white/10 text-white backdrop-blur-md hover:bg-white/20",
-        ghost: "text-text hover:bg-surface-muted",
+        ghost: "text-text hover:bg-surface-muted [&_svg]:text-muted [&:hover_svg]:text-text",
         danger: "bg-danger text-white hover:bg-danger/90",
         link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-8 px-3.5 text-[13px]",
-        md: "h-9 px-4",
-        lg: "h-11 px-5 text-[15px]",
+        sm: "h-8 px-4 text-[13px]",
+        md: "h-9 px-4.5",
+        lg: "h-11 px-6 text-[15px]",
         icon: "size-9",
       },
     },

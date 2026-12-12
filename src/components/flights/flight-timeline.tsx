@@ -238,7 +238,7 @@ export function FlightTimeline({
             onClick={() => goTo(day - 1)}
             disabled={day === 0}
             aria-label={t("previous")}
-            className="border-border hover:bg-surface-muted inline-flex size-8 items-center justify-center rounded-md border transition-colors disabled:opacity-40"
+            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors disabled:opacity-40"
           >
             <ChevronLeft className="size-4" aria-hidden />
           </button>
@@ -246,7 +246,7 @@ export function FlightTimeline({
             type="button"
             onClick={() => goTo(todayIndex)}
             disabled={day === todayIndex}
-            className="border-border hover:bg-surface-muted inline-flex h-8 items-center rounded-md border px-3 text-[13px] font-medium transition-colors disabled:opacity-40"
+            className="pebble hover:bg-surface-muted inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors disabled:opacity-40"
           >
             {t("todayButton")}
           </button>
@@ -255,7 +255,7 @@ export function FlightTimeline({
             onClick={() => goTo(day + 1)}
             disabled={day === days - 1}
             aria-label={t("next")}
-            className="border-border hover:bg-surface-muted inline-flex size-8 items-center justify-center rounded-md border transition-colors disabled:opacity-40"
+            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors disabled:opacity-40"
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>
@@ -305,12 +305,12 @@ export function FlightTimeline({
                       {/* The tag at take-off. */}
                       <span
                         className={cn(
-                          "flex h-[38px] items-center gap-2 overflow-hidden rounded-md border p-[3px] pr-2.5 transition-[filter] group-hover:brightness-125",
+                          "flex h-[38px] items-center gap-2 overflow-hidden rounded-full border p-[3px] pr-3 transition-[filter] group-hover:brightness-125",
                           TAG[f.shown],
                         )}
                         style={{ width: TAG_W }}
                       >
-                        <span className="bg-surface-muted relative h-full w-11 shrink-0 overflow-hidden rounded-[4px]">
+                        <span className="bg-surface-muted relative h-full w-11 shrink-0 overflow-hidden rounded-full">
                           <Image
                             src={f.photo}
                             unoptimized={f.uploaded}

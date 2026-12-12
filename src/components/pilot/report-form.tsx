@@ -249,11 +249,7 @@ function ExpenseItem({
               onChange={(e) => onChange({ amount: e.target.value })}
             />
           </div>
-          <div
-            role="radiogroup"
-            aria-label={t("currency")}
-            className="bg-surface-muted inline-flex h-10 shrink-0 rounded-lg p-1"
-          >
+          <div role="radiogroup" aria-label={t("currency")} className="track h-10 shrink-0">
             {(["CAD", "USD"] as const).map((c) => (
               <button
                 key={c}
@@ -262,8 +258,8 @@ function ExpenseItem({
                 aria-checked={row.currency === c}
                 onClick={() => onChange({ currency: c })}
                 className={cn(
-                  "text-muted min-w-12 rounded-sm px-3 text-[13px] font-medium transition-colors",
-                  row.currency === c && "bg-surface text-text shadow-card",
+                  "text-muted h-full min-w-12 rounded-full px-3 text-[13px] font-medium transition-colors",
+                  row.currency === c && "accent-fill",
                 )}
               >
                 {c}
