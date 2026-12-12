@@ -1,5 +1,6 @@
 "use client";
 
+import { zonedDay } from "@/lib/time";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -69,7 +70,7 @@ export function AddTransactionForm({
           name="occurredOn"
           type="date"
           label={t("date")}
-          defaultValue={submitted(state, "occurredOn", new Date().toISOString().slice(0, 10))}
+          defaultValue={submitted(state, "occurredOn", zonedDay(new Date()))}
           error={err("occurredOn")}
         />
         <SelectField id="kind" name="kind" label={t("kind")} defaultValue={submitted(state, "kind", "cost")}>

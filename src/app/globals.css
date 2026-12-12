@@ -14,7 +14,7 @@
   --surface-sunken: #1d1d21;
   --text: #ededf0;
   --text-muted: #9b9ba6;
-  --text-faint: #6e6e78;
+  --text-faint: #8a8a95;
   --border: #2a2a30;
   --primary: #ededf0;
   --primary-foreground: #111113;
@@ -50,7 +50,7 @@
   --surface-sunken: #f8f8fa;
   --text: #1b1b1f;
   --text-muted: #6c6c78;
-  --text-faint: #9e9ea8;
+  --text-faint: #6f6f7a;
   --border: #e7e7ec;
   --primary: #1b1b1f;
   --primary-foreground: #ffffff;
@@ -83,7 +83,7 @@
     --surface-sunken: #f8f8fa;
     --text: #1b1b1f;
     --text-muted: #6c6c78;
-    --text-faint: #9e9ea8;
+    --text-faint: #6f6f7a;
     --border: #e7e7ec;
     --primary: #1b1b1f;
     --primary-foreground: #ffffff;
@@ -394,7 +394,7 @@
   --surface-sunken: #1d1d21;
   --text: #ededf0;
   --text-muted: #9b9ba6;
-  --text-faint: #6e6e78;
+  --text-faint: #8a8a95;
   --border: #2a2a30;
   --primary: #ededf0;
   --primary-foreground: #111113;

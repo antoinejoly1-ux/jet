@@ -172,10 +172,12 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
                   {r.status === "void" && r.voidReason ? ` · ${r.voidReason}` : ""}
                 </p>
               </div>
-              <span className={`tabular text-sm font-medium ${r.status === "void" ? "text-muted line-through" : ""}`}>
+              <span
+                className={`tabular text-sm font-medium sm:w-28 sm:text-right ${r.status === "void" ? "text-muted line-through" : ""}`}
+              >
                 {formatMoney(r.totalCents, r.currency, viewer.locale)}
               </span>
-              <div className="-mx-3 flex flex-wrap items-center gap-1 has-[form]:mx-0 has-[form]:basis-full sm:mx-0">
+              <div className="-mx-3 flex flex-wrap items-center gap-1 has-[form]:mx-0 has-[form]:basis-full sm:mx-0 sm:w-[19.5rem] sm:justify-end has-[form]:sm:w-auto">
                 {/* One action for every invoice: open it (its page, or the uploaded PDF). */}
                 {r.holdingCompanyId ? (
                   <Button asChild size="sm" variant="ghost">

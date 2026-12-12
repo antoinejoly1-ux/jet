@@ -1,3 +1,4 @@
+import { zonedDay } from "@/lib/time";
 import { Eye, MailPlus, MessageSquare, Pencil, Plane, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export default async function OwnerDetailPage({ params }: PageProps<"/admin/owne
     e instanceof NotFoundError ? notFound() : Promise.reject(e),
   );
   const canWrite = can(viewer, "owners:write");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDay(new Date());
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
 
   const activeShares = shares.filter((s) => !s.endsOn || s.endsOn > today);

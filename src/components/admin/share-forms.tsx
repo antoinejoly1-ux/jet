@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { zonedDay } from "@/lib/time";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -81,7 +82,7 @@ export function AddShareForm({
         name="startsOn"
         type="date"
         label={t("startsOn")}
-        defaultValue={submitted(state, "startsOn", new Date().toISOString().slice(0, 10))}
+        defaultValue={submitted(state, "startsOn", zonedDay(new Date()))}
         error={err("startsOn")}
       />
       <Button type="submit" disabled={pending} className="self-start">
@@ -127,7 +128,7 @@ export function EndShareForm({
         type="date"
         name="endsOn"
         autoFocus
-        defaultValue={submitted(state, "endsOn", new Date().toISOString().slice(0, 10))}
+        defaultValue={submitted(state, "endsOn", zonedDay(new Date()))}
         className="border-border bg-surface h-9 rounded-md border px-2 text-sm"
       />
       <Button type="submit" variant="danger" size="sm" disabled={pending}>

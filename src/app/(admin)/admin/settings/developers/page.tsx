@@ -61,9 +61,9 @@ export default async function DevelopersPage() {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                       {k.name}
-                      <code className="bg-surface-muted text-muted rounded-md px-1.5 py-0.5 font-mono text-xs font-normal">
+                      <span className="bg-surface-muted text-muted rounded-md px-1.5 py-0.5 font-mono text-xs font-normal">
                         {k.prefix}_…
-                      </code>
+                      </span>
                       {k.revokedAt ? <Badge>{t("revoked")}</Badge> : null}
                     </p>
                     <p className="text-muted mt-0.5 text-[13px]">

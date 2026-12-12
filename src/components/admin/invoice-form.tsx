@@ -1,5 +1,6 @@
 "use client";
 
+import { zonedDay } from "@/lib/time";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
@@ -31,7 +32,7 @@ export function InvoiceForm({
   const [fileId, setFileId] = useState(submitted(state, "fileId"));
   const [number, setNumber] = useState(submitted(state, "number"));
   const err = (f: string) => (state.status === "error" && state.fields?.[f] ? tf(`fields.${f}`) : undefined);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDay(new Date());
 
   async function onFile(file: File) {
     setDrop({ kind: "uploading", name: file.name });

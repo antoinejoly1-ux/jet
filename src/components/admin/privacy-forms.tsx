@@ -1,5 +1,6 @@
 "use client";
 
+import { zonedDay } from "@/lib/time";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export function IncidentForm({ action }: { action: Action }) {
   const tf = useTranslations("formErrors");
   const [state, formAction, pending] = useActionState(action, idle);
   const err = (f: string) => (state.status === "error" && state.fields?.[f] ? tf(`fields.${f}`) : undefined);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDay(new Date());
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <FormAlert state={state} />
