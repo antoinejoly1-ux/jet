@@ -1,12 +1,13 @@
-import { CalendarDays, ChevronRight, Plus, Wrench } from "lucide-react";
+import { CalendarDays, ChevronRight, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { flightFormOptions } from "@/components/admin/flight-options";
 import { MaintenanceBoard, type BoardItem } from "@/components/admin/maintenance-board";
 import { MaintenanceRowActions } from "@/components/admin/maintenance-row-actions";
+import { PlanMaintenanceSheet } from "@/components/admin/plan-maintenance-sheet";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
@@ -16,7 +17,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { listMaintenance, sentToReviewByMe } from "@/lib/services/maintenance";
 import { zonedDay } from "@/lib/time";
-import { setMaintenanceStatusAction } from "./actions";
+import { deleteMaintenanceAction, setMaintenanceStatusAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("maintenance") };
@@ -34,7 +35,7 @@ const COLUMNS = ["planned", "in_progress", "review", "done"] as const;
 
 /**
  * Maintenance as a board: Planifié · En cours · En vérification · Terminé.
- * Each card moves to the next column with one button or by dragging it
+ * Each card moves on with one button, or to any later column by dragging it
  * (MaintenanceBoard); cancelled jobs sit below. Jobs synced from CAMP carry its badge.
  */
 export default async function AdminMaintenancePage() {
@@ -48,6 +49,8 @@ export default async function AdminMaintenancePage() {
     open.filter((r) => r.status === "review").map((r) => r.id),
   );
   const canWrite = can(viewer, "operations:write");
+  // The aircraft « Plan maintenance » offers, for the sheet that opens over the board.
+  const planOptions = canWrite ? (await flightFormOptions(viewer)).aircraft : [];
   const dt = (d: Date) => format.dateTime(d, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const hm = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit" });
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
@@ -130,12 +133,14 @@ export default async function AdminMaintenancePage() {
               id={r.id}
               status={r.status}
               awaitingOther={mine.has(r.id)}
+              deletable={r.source === "manual"}
               actions={{
                 start: status(r.id, "in_progress"),
                 review: status(r.id, "review"),
                 done: status(r.id, "done"),
                 back: status(r.id, "in_progress"),
                 cancel: status(r.id, "cancelled"),
+                remove: deleteMaintenanceAction.bind(null, r.id),
               }}
             />
           </div>
@@ -152,16 +157,7 @@ export default async function AdminMaintenancePage() {
       <PageHeader
         title={t("title")}
         description={canWrite ? t("boardSubtitleDrag") : t("boardSubtitle")}
-        actions={
-          canWrite ? (
-            <Button asChild size="sm">
-              <Link href="/admin/maintenance/new">
-                <Plus aria-hidden />
-                {t("new")}
-              </Link>
-            </Button>
-          ) : null
-        }
+        actions={canWrite ? <PlanMaintenanceSheet aircraft={planOptions} /> : null}
       />
       {all.length === 0 ? (
         <EmptyState icon={Wrench} title={t("emptyTitle")} body={t("emptyBody")} />

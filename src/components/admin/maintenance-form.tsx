@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
 import { TextareaField } from "@/components/ui/textarea";
 import { idle, submitted, type FormState } from "@/lib/forms";
+import { cn } from "@/lib/utils";
 import type { AircraftOption } from "./flight-form";
 import { FieldRow, FormActions, FormSection } from "./page-parts";
 
@@ -28,21 +29,40 @@ export function MaintenanceForm({
   action,
   aircraft,
   defaults,
+  onCancel,
+  onSuccess,
+  inSheet = false,
 }: {
   action: (s: FormState, d: FormData) => Promise<FormState>;
   aircraft: AircraftOption[];
   defaults?: MaintenanceDefaults;
+  /** In a sheet, « Cancel » closes it rather than leaving the page. */
+  onCancel?: () => void;
+  /** Called once the action succeeds without redirecting (the board's sheet). */
+  onSuccess?: () => void;
+  /** Sections without their cards, separated by hairlines: the sheet is already the card. */
+  inSheet?: boolean;
 }) {
   const t = useTranslations("maintenance");
   const tf = useTranslations("formErrors");
   const [state, formAction, pending] = useActionState(action, idle);
   const err = (f: string) => (state.status === "error" && state.fields?.[f] ? tf(`fields.${f}`) : undefined);
   const editing = !!defaults;
+  useEffect(() => {
+    if (state.status === "success") onSuccess?.();
+  }, [state, onSuccess]);
+  const section = (first = false) =>
+    inSheet
+      ? cn(
+          "rounded-none border-0 bg-transparent p-0 shadow-none sm:p-0",
+          !first && "border-border border-t pt-5 sm:pt-6",
+        )
+      : undefined;
 
   return (
     <form action={formAction} className="flex flex-col gap-5 sm:gap-6" noValidate>
       <FormAlert state={state} />
-      <FormSection title={t("formSections.work")}>
+      <FormSection title={t("formSections.work")} className={section(true)}>
         <FieldRow>
           {editing ? (
             <input type="hidden" name="aircraftId" value={defaults.aircraftId} />
@@ -88,7 +108,7 @@ export function MaintenanceForm({
           required
         />
       </FormSection>
-      <FormSection title={t("formSections.when")} description={t("formSections.whenBody")}>
+      <FormSection title={t("formSections.when")} description={t("formSections.whenBody")} className={section()}>
         <FieldRow>
           <Field
             id="startsAt"
@@ -120,7 +140,7 @@ export function MaintenanceForm({
           />
         </FieldRow>
       </FormSection>
-      <FormSection title={t("formSections.notes")}>
+      <FormSection title={t("formSections.notes")} className={section()}>
         <TextareaField
           id="notes"
           name="notes"
@@ -133,9 +153,15 @@ export function MaintenanceForm({
         <Button type="submit" disabled={pending}>
           {pending ? t("saving") : t("save")}
         </Button>
-        <Button asChild variant="ghost">
-          <Link href="/admin/maintenance">{t("cancel")}</Link>
-        </Button>
+        {onCancel ? (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t("cancel")}
+          </Button>
+        ) : (
+          <Button asChild variant="ghost">
+            <Link href="/admin/maintenance">{t("cancel")}</Link>
+          </Button>
+        )}
       </FormActions>
     </form>
   );

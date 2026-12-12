@@ -1,4 +1,4 @@
-import { eq, ne } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ForbiddenError, type Actor } from "@/lib/auth/policy";
 import type { Db } from "@/lib/db";
@@ -8,7 +8,7 @@ import { addShare, createAircraft, endShare } from "@/lib/services/aircraft";
 import { addBlock, getAvailability, listOwnerAircraft, removeBlock } from "@/lib/services/availability";
 import { cancelFlight, completeFlight, listOwnerFlights, scheduleFlight, updateFlight } from "@/lib/services/flights";
 import { addHours, listHours } from "@/lib/services/ledger";
-import { planMaintenance, setMaintenanceStatus } from "@/lib/services/maintenance";
+import { deleteMaintenance, planMaintenance, setMaintenanceStatus } from "@/lib/services/maintenance";
 import { createOwner } from "@/lib/services/owners";
 import { getIntegrationStatus, linkShare, syncScheduling } from "@/lib/services/scheduling-sync";
 import { createTestDb } from "../support/db";
@@ -173,6 +173,60 @@ describe("maintenance", () => {
     await expect(setMaintenanceStatus(db, dispatcher, job.id, "cancelled")).rejects.toMatchObject({
       code: "invalid_transition",
     });
+  });
+});
+
+describe("maintenance shortcuts", () => {
+  it("goes from planned straight to done, recording the start and end, and audits it", async () => {
+    const later = new Date(Date.now() + 5 * 86_400_000);
+    const job = await planMaintenance(db, dispatcher, {
+      aircraftId: planeId,
+      type: "inspection",
+      title: "Déjà faite",
+      startsAt: later.toISOString().slice(0, 16),
+      endsAt: new Date(later.getTime() + 86_400_000).toISOString().slice(0, 16),
+    });
+    const before = Date.now();
+    const done = await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    expect(done.status).toBe("done");
+    // The work happened by now: its window is pulled back to now, not left in the future.
+    expect(done.startsAt!.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(done.endsAt!.getTime()).toBeGreaterThanOrEqual(done.startsAt!.getTime());
+    expect(done.endsAt!.getTime()).toBeLessThanOrEqual(Date.now());
+    expect((await db.select().from(aircraft).where(eq(aircraft.id, planeId)))[0]!.status).toBe("available");
+    const [audit] = await db
+      .select()
+      .from(auditLog)
+      .where(eq(auditLog.entityId, job.id))
+      .orderBy(desc(auditLog.createdAt))
+      .limit(1);
+    expect(audit).toMatchObject({ action: "maintenance.status", before: { status: "planned" } });
+  });
+
+  it("deletes an open job, returns the aircraft to service and keeps the row in the audit", async () => {
+    const job = await planMaintenance(db, dispatcher, {
+      aircraftId: planeId,
+      type: "unscheduled",
+      title: "Saisie par erreur",
+      dueOn: "2026-12-30",
+    });
+    await setMaintenanceStatus(db, dispatcher, job.id, "in_progress");
+    expect((await db.select().from(aircraft).where(eq(aircraft.id, planeId)))[0]!.status).toBe("maintenance");
+    await deleteMaintenance(db, dispatcher, job.id);
+    expect((await db.select().from(aircraft).where(eq(aircraft.id, planeId)))[0]!.status).toBe("available");
+    const [audit] = await db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, job.id), eq(auditLog.action, "maintenance.delete")));
+    expect(audit!.before).toMatchObject({ title: "Saisie par erreur", status: "in_progress" });
+    await expect(deleteMaintenance(db, dispatcher, job.id)).rejects.toMatchObject({ entity: "maintenance" });
+    await expect(deleteMaintenance(db, ownerA.actor, job.id)).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("keeps finished work", async () => {
+    const job = await planMaintenance(db, dispatcher, { aircraftId: planeId, type: "other", title: "Lavage" });
+    await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    await expect(deleteMaintenance(db, dispatcher, job.id)).rejects.toMatchObject({ code: "maintenance_closed" });
   });
 });
 

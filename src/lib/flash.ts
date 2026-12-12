@@ -15,6 +15,7 @@ export const FLASHES = [
   "flightCancelled",
   "maintenanceSaved",
   "maintenanceStatus",
+  "maintenanceDeleted",
   "invitationSent",
   "invitationRevoked",
   "profileSaved",

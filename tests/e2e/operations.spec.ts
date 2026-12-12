@@ -174,16 +174,16 @@ test("dragging a card from Planifié to En cours starts the job", async ({ page 
   const card = planned.getByRole("listitem").filter({ hasText: title });
   await expect(card).toBeVisible();
 
-  if (testInfo.project.name === "desktop") {
-    // A jump of two columns is refused, with the reason, and the card stays put.
-    await dragTo(page, card.getByText(title), page.getByRole("region", { name: /^Terminé/ }));
-    await expect(page.getByRole("alert").filter({ hasText: "une colonne à la fois" })).toBeVisible();
-    await expect(planned).toContainText(title);
-  }
-
   await dragTo(page, card.getByText(title), inProgress);
   await expect(inProgress).toContainText(title);
   await expect(planned).not.toContainText(title);
+
+  if (testInfo.project.name === "desktop") {
+    // Started work can't go back to Planifié: refused, with the reason, and the card stays put.
+    await dragTo(page, inProgress.getByRole("listitem").filter({ hasText: title }).getByText(title), planned);
+    await expect(page.getByRole("alert").filter({ hasText: "ne peuvent pas revenir" })).toBeVisible();
+    await expect(inProgress).toContainText(title);
+  }
   // It sticks: the server moved it, not only the screen.
   await page.reload();
   await expect(page.getByRole("region", { name: /^En cours/ })).toContainText(title);
@@ -199,4 +199,68 @@ test("dragging a card from Planifié to En cours starts the job", async ({ page 
   await row.getByRole("button", { name: "Annuler les travaux" }).click();
   await page.getByRole("button", { name: "Annuler les travaux" }).last().click();
   await expect(page.getByRole("region", { name: /^En cours/ })).not.toContainText(title);
+});
+
+test("planning from the board's sheet, then dragging the card straight from Planifié to Terminé", async ({
+  page,
+}, testInfo) => {
+  const title = `Déjà fait e2e ${testInfo.project.name} ${Date.now()}`;
+  await signIn(page, "dispatch@jet.test");
+  await page.goto("/admin/maintenance");
+  // « Planifier » opens the form over the board rather than another page.
+  await page.getByRole("link", { name: "Planifier", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Planifier une maintenance" });
+  await expect(sheet).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/maintenance$/);
+  await sheet.getByLabel("Appareil").selectOption({ label: "C-GUVR · Beechcraft King Air 350i" });
+  await sheet.getByLabel("Travaux").fill(title);
+  await sheet.getByLabel("Début").fill(local(25, "08:00"));
+  await sheet.getByLabel("Fin", { exact: true }).fill(local(26, "17:00"));
+  await sheet.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByText("Maintenance enregistrée.")).toBeVisible();
+
+  const planned = page.getByRole("region", { name: /^Planifié/ });
+  const done = page.getByRole("region", { name: /^Terminé/ });
+  await expect(planned).toContainText(title);
+  if (testInfo.project.name !== "desktop") {
+    // On a phone, Terminé is three columns away, off screen: the drag itself is checked on desktop.
+    const card = planned.getByRole("listitem").filter({ hasText: title });
+    await card.getByRole("button", { name: "Autres actions" }).click();
+    await card.getByRole("button", { name: "Annuler les travaux" }).click();
+    await page.getByRole("button", { name: "Annuler les travaux" }).last().click();
+    await expect(planned).not.toContainText(title);
+    return;
+  }
+  await dragTo(page, planned.getByRole("listitem").filter({ hasText: title }).getByText(title), done);
+  await expect(done).toContainText(title);
+  // It sticks, with its completion recorded, and the aircraft never left service.
+  await page.reload();
+  const card = page
+    .getByRole("region", { name: /^Terminé/ })
+    .getByRole("listitem")
+    .filter({ hasText: title });
+  await expect(card).toContainText("Terminé le");
+  await page.goto("/admin/aircraft");
+  await expect(page.getByRole("listitem").filter({ hasText: "C-GUVR" })).toContainText("Disponible");
+});
+
+test("deleting a job from its « ⋯ » menu", async ({ page }, testInfo) => {
+  const title = `À supprimer e2e ${testInfo.project.name} ${Date.now()}`;
+  await signIn(page, "dispatch@jet.test");
+  await page.goto("/admin/maintenance/new");
+  await page.getByLabel("Appareil").selectOption({ label: "C-GUVR · Beechcraft King Air 350i" });
+  await page.getByLabel("Travaux").fill(title);
+  await page.getByLabel("Échéance").fill(local(40, "08:00").slice(0, 10));
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("Maintenance enregistrée.")).toBeVisible();
+
+  const card = page.getByRole("listitem").filter({ hasText: title });
+  await card.getByRole("button", { name: "Autres actions" }).click();
+  await card.getByRole("button", { name: "Supprimer" }).click();
+  await card.getByRole("group", { name: "Supprimer ces travaux?" }).getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByText("Maintenance supprimée.")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: title })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("main")).not.toContainText(title);
 });

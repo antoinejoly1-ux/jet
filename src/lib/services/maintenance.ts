@@ -1,9 +1,10 @@
 /**
  * Maintenance events. Planned → in progress → in review (the work is checked
- * and signed off) → done, or cancelled. Starting work puts the aircraft in
- * maintenance, and it stays there through the review; finishing or
- * cancelling the last open job makes it available again. Planned windows
- * block availability.
+ * and signed off) → done, or cancelled. A job may skip ahead (Planned → Done
+ * for work that's already finished); its start and end are still recorded.
+ * Starting work puts the aircraft in maintenance, and it stays there through
+ * the review; finishing, cancelling or deleting the last open job makes it
+ * available again. Planned windows block availability.
  */
 import "server-only";
 import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
@@ -22,7 +23,7 @@ export type MaintenanceStatus = (typeof maintenanceEvents.$inferSelect)["status"
 
 /** Which status each status may move to. */
 export const NEXT_STATUS: Record<MaintenanceStatus, readonly MaintenanceStatus[]> = {
-  planned: ["in_progress", "cancelled"],
+  planned: ["in_progress", "review", "done", "cancelled"],
   in_progress: ["review", "done", "cancelled"],
   review: ["done", "in_progress", "cancelled"],
   done: [],
@@ -169,10 +170,34 @@ export async function setMaintenanceStatus(db: Db, actor: Actor, id: string, sta
       action: "maintenance.status",
       entityType: "maintenance",
       entityId: id,
-      before: { status: before.status },
-      after: { status },
+      before: { status: before.status, startsAt: before.startsAt, endsAt: before.endsAt },
+      after: { status, startsAt: row.startsAt, endsAt: row.endsAt },
     });
     return row;
+  });
+}
+
+/**
+ * Deletes a job entered by mistake. Finished work is history and stays;
+ * jobs synced from CAMP are removed there (the next sync would bring them
+ * back). The audit keeps the whole row, and the aircraft returns to service
+ * if this was its last open job.
+ */
+export async function deleteMaintenance(db: Db, actor: Actor, id: string) {
+  authorize(actor, "operations:write");
+  return db.transaction(async (tx) => {
+    const before = await lock(tx, id);
+    if (before.status === "done") throw new ConflictError("maintenance_closed");
+    if (before.source !== "manual") throw new ConflictError("maintenance_is_synced");
+    await tx.delete(maintenanceEvents).where(eq(maintenanceEvents.id, id));
+    await syncAircraftStatus(tx, before.aircraftId);
+    await recordAudit(tx, {
+      actorUserId: actor.id,
+      action: "maintenance.delete",
+      entityType: "maintenance",
+      entityId: id,
+      before,
+    });
   });
 }
 
@@ -248,12 +273,16 @@ export async function applyMaintenanceStatus(
 ) {
   if (!NEXT_STATUS[event.status].includes(status)) throw new ConflictError("invalid_transition");
   const now = new Date();
+  const started = status === "in_progress" || status === "review" || status === "done";
+  // Skipping « In progress » (Planned → Review or Done): the work happened, so it
+  // started by now at the latest, even if the planned window was later.
+  const skipped = event.status === "planned" && (status === "review" || status === "done");
   const [row] = await tx
     .update(maintenanceEvents)
     .set({
       status,
       // Record when work actually started and ended, unless the planner already said.
-      startsAt: status === "in_progress" && !event.startsAt ? now : event.startsAt,
+      startsAt: started && (!event.startsAt || (skipped && event.startsAt > now)) ? now : event.startsAt,
       endsAt: status === "done" && (!event.endsAt || event.endsAt > now) ? now : event.endsAt,
     })
     .where(eq(maintenanceEvents.id, event.id))

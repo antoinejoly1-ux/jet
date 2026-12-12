@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { flash } from "@/lib/flash";
 import { formError, formValues, type FormState } from "@/lib/forms";
 import {
+  deleteMaintenance,
   planMaintenance,
   setMaintenanceStatus,
   updateMaintenance,
@@ -20,6 +21,13 @@ function refresh() {
 }
 
 export async function planMaintenanceAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const state = await planMaintenanceInPlaceAction(_prev, formData);
+  if (state.status !== "success") return state;
+  redirect("/admin/maintenance");
+}
+
+/** Plans from the board's sheet: the board refreshes behind it, and the sheet closes on success. */
+export async function planMaintenanceInPlaceAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireStaff();
   try {
     await planMaintenance(db, viewer, formValues(formData) as unknown as MaintenanceInput);
@@ -28,7 +36,7 @@ export async function planMaintenanceAction(_prev: FormState, formData: FormData
   }
   await flash("maintenanceSaved");
   refresh();
-  redirect("/admin/maintenance");
+  return { status: "success" };
 }
 
 export async function updateMaintenanceAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -55,6 +63,18 @@ export async function setMaintenanceStatusAction(
     return formError(err);
   }
   await flash("maintenanceStatus");
+  refresh();
+  return { status: "success" };
+}
+
+export async function deleteMaintenanceAction(id: string, _prev: FormState): Promise<FormState> {
+  const viewer = await requireStaff();
+  try {
+    await deleteMaintenance(db, viewer, id);
+  } catch (err) {
+    return formError(err);
+  }
+  await flash("maintenanceDeleted");
   refresh();
   return { status: "success" };
 }
