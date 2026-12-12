@@ -8,8 +8,9 @@ import { db } from "@/lib/db";
 import { account, rateLimit, session, twoFactor as twoFactorTable, user, verification } from "@/lib/db/schema";
 import { actionEmail, firstNameOf } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
-import { env, googleEnabled } from "@/lib/env";
+import { env, socialConfigured } from "@/lib/env";
 import { recordAudit } from "@/lib/services/audit";
+import { roleSwitcher } from "./role-switcher";
 import { secondFactorEverywhere } from "./second-factor-everywhere";
 import { notifyAdminsOfUninvitedSignUp } from "@/lib/services/notifications";
 
@@ -64,11 +65,27 @@ export const auth = betterAuth({
       );
     },
   },
-  socialProviders: googleEnabled
-    ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
-    : {},
+  socialProviders: {
+    ...(socialConfigured.google
+      ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
+      : {}),
+    // "common": personal Outlook/Hotmail accounts and work or school Microsoft 365 accounts.
+    ...(socialConfigured.microsoft
+      ? {
+          microsoft: {
+            clientId: env.MICROSOFT_CLIENT_ID,
+            clientSecret: env.MICROSOFT_CLIENT_SECRET,
+            tenantId: "common",
+          },
+        }
+      : {}),
+    ...(socialConfigured.facebook
+      ? { facebook: { clientId: env.FACEBOOK_CLIENT_ID, clientSecret: env.FACEBOOK_CLIENT_SECRET } }
+      : {}),
+  },
   account: {
-    // Signing in with Google using the same verified email lands in the same account.
+    // Signing in with Google using the same verified email lands in the same account. Microsoft and
+    // Facebook link only when the provider says the email is verified: a work tenant can set any address.
     accountLinking: { enabled: true, trustedProviders: ["google", "email-password"] },
   },
   rateLimit: {
@@ -128,6 +145,8 @@ export const auth = betterAuth({
     // The plugin above only challenges password sign-ins; this covers magic links,
     // Google and email verification, so 2FA can't be skipped by changing method.
     secondFactorEverywhere(),
+    // The product owner's quick switch between the demo roles (demo accounts only).
+    roleSwitcher(),
     // Checks new passwords against known breaches. Needs outbound network, so production only.
     ...(process.env.NODE_ENV === "production" ? [haveIBeenPwned()] : []),
     nextCookies(),

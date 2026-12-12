@@ -703,8 +703,8 @@ async function main() {
       },
     ]);
   }
-  const pilot = await createLogin("pilote@jet.test", "Marc Pilote", "pilot", staff2fa, tour);
-  // The past reports were Marc's too: they read « Marc Pilote », not an unknown pilot.
+  const pilot = await createLogin("pilote@jet.test", "Marc-André Lévesque", "pilot", staff2fa, tour);
+  // The past reports were Marc-André's too: they read « Marc-André Lévesque », not an unknown pilot.
   await db.update(s.flightReports).set({ pilotUserId: pilot.id }).where(isNull(s.flightReports.pilotUserId));
   // Jean's trip to Teterboro two days ago: the pilot's report waits for finance, with its receipts.
   const tripDeparts = new Date(now - 2 * 86_400_000);
@@ -776,9 +776,11 @@ async function main() {
   await db.insert(s.holdingCompanyManagers).values({ holdingCompanyId: companies[0]!.id, userId: manager.id });
 
   console.log("Demo logins…");
-  await createLogin("admin@jet.test", "Alex Admin", "admin", staff2fa, tour);
-  const dispatch = await createLogin("dispatch@jet.test", "Dani Dispatch", "dispatcher", staff2fa, tour);
-  await createLogin("finance@jet.test", "Fred Finance", "finance", false, tour);
+  await createLogin("admin@jet.test", "Alexandre Bouchard", "admin", staff2fa, tour);
+  const dispatch = await createLogin("dispatch@jet.test", "Danielle Morin", "dispatcher", staff2fa, tour);
+  await createLogin("finance@jet.test", "Frédérique Dubé", "finance", false, tour);
+  // The product owner's own way in: the full team view, with the role switcher to see every other account.
+  await createLogin("demo@jet.test", "Accès démo", "admin", staff2fa);
   const owner = await createLogin("owner@jet.test", "Jean Tremblay", null);
   await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: owner.id, role: "owner" });
   // A brand-new owner (Hélène Fortin, King Air), to show the welcome tour on first sign-in.
@@ -787,7 +789,7 @@ async function main() {
     .insert(s.ownerMembers)
     .values({ id: uuidv7(), ownerId: ownerRows[8]!.id, userId: newcomer.id, role: "owner" });
   // Jean's executive assistant: sees the schedule, not the finances.
-  const assistant = await createLogin("assistant@jet.test", "Julie Assistante", null);
+  const assistant = await createLogin("assistant@jet.test", "Julie Bérubé", null);
   await db
     .insert(s.ownerMembers)
     .values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: assistant.id, role: "assistant" });
@@ -819,6 +821,7 @@ async function main() {
 
   const otpauth = createOTP(DEMO_TOTP_SECRET).url("Jet (demo)", "staff@jet.test");
   console.log(`\nSeeded. Sign in with any of these (password: ${DEMO_PASSWORD}):`);
+  console.log("  demo@jet.test      admin + role switcher (every account below, one click away)");
   console.log("  admin@jet.test     admin       2FA on");
   console.log("  dispatch@jet.test  dispatcher  2FA on");
   console.log("  finance@jet.test   finance     2FA not set up yet: shows the setup flow");

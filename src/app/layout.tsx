@@ -7,6 +7,7 @@ import { localeTag } from "@/lib/locale";
 import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
 import "@/components/animated-icons/animated-icons.css";
+import { RoleSwitcherSlot } from "@/components/shell/role-switcher-slot";
 
 // Inter is the portal's face, as in Mercury; Montserrat stays for the few brand moments (font-brand).
 const montserrat = Montserrat({
@@ -40,7 +41,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={localeTag(locale)} data-theme={theme} className={`${montserrat.variable} ${inter.variable} h-full`}>
       <body className="min-h-full">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <RoleSwitcherSlot />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -12,6 +12,14 @@ const schema = z.object({
   BETTER_AUTH_URL: z.string().url(),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+  /** Microsoft accounts (Outlook, Hotmail, Microsoft 365), from an Entra app registration. */
+  MICROSOFT_CLIENT_ID: z.string().optional().default(""),
+  MICROSOFT_CLIENT_SECRET: z.string().optional().default(""),
+  /** Facebook (Meta) login, from a Meta for Developers app. */
+  FACEBOOK_CLIENT_ID: z.string().optional().default(""),
+  FACEBOOK_CLIENT_SECRET: z.string().optional().default(""),
+  /** Comma-separated emails allowed to switch between the demo roles from inside the portal. */
+  ROLE_SWITCHER_EMAILS: z.string().optional().default(""),
   RESEND_API_KEY: z.string().optional().default(""),
   EMAIL_FROM: z.string().default("Univair Management <noreply@example.com>"),
   /**
@@ -56,3 +64,23 @@ const schema = z.object({
 export const env = schema.parse(process.env);
 
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+
+/** The sign-in providers offered next to email, and whether each has its keys. */
+export const SOCIAL_PROVIDERS = ["google", "microsoft", "facebook"] as const;
+export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
+export const socialConfigured: Record<SocialProvider, boolean> = {
+  google: googleEnabled,
+  microsoft: Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
+  facebook: Boolean(env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET),
+};
+
+/** Production on Vercel. Previews, local work and tests are not. */
+export const isLiveProduction = process.env.VERCEL_ENV === "production";
+
+/**
+ * The buttons sign-in shows. In production, only providers with keys; elsewhere all of them,
+ * so a preview shows the final screen, and one without keys says so when clicked.
+ */
+export const socialButtons = SOCIAL_PROVIDERS.filter((p) => socialConfigured[p] || !isLiveProduction).map(
+  (provider) => ({ provider, ready: socialConfigured[provider] }),
+);

@@ -71,7 +71,6 @@
     "noAccount": "Vous avez reçu une invitation d'Univair?",
     "createAccount": "Créer mon compte",
     "magicLinkSent": "Un lien de connexion a été envoyé à {email}.",
-    "continueWithGoogle": "Continuer avec Google",
     "signUpTitle": "Créer votre compte",
     "signUpSubtitle": "Le portail est réservé aux propriétaires et à l'équipe d'Univair.",
     "name": "Nom complet",
@@ -116,7 +115,9 @@
     "requestNewLink": "Demander un nouveau lien",
     "resetSuccess": "Votre mot de passe a été changé. Connectez-vous avec le nouveau.",
     "wrongAddress": "Mauvaise adresse?",
-    "startOver": "Recommencer"
+    "startOver": "Recommencer",
+    "continueWith": "Continuer avec {provider}",
+    "providerSoon": "La connexion avec {provider} arrive bientôt. Pour l'instant, utilisez votre courriel."
   },
   "twoFactor": {
     "invalidCode": "Code invalide. Réessayez.",
@@ -985,7 +986,8 @@
       "sync_maintenance_unchanged": "a vérifié un entretien (aucun changement)",
       "webhook_create": "a créé un webhook",
       "webhook_disable": "a désactivé un webhook",
-      "webhook_enable": "a activé un webhook"
+      "webhook_enable": "a activé un webhook",
+      "auth_switch_role": "a changé de rôle (démo)"
     },
     "entities": {
       "aircraft": "appareil",
@@ -2819,5 +2821,36 @@
     "title": "Cette page n'existe pas",
     "body": "Le lien est peut-être incomplet, ou la page a été déplacée. Revenez à votre espace pour retrouver votre chemin.",
     "home": "Retour à mon espace"
+  },
+  "switcher": {
+    "viewing": "Vue :",
+    "title": "Voir le portail comme…",
+    "me": "Mon compte",
+    "opening": "ouverture…",
+    "failed": "Ce compte démo est introuvable. Relancez la démo pour le recréer.",
+    "groups": {
+      "owners": "Côté propriétaires",
+      "team": "Équipe Univair"
+    },
+    "roles": {
+      "owner": "Propriétaire",
+      "assistant": "Adjointe",
+      "newcomer": "Nouveau propriétaire",
+      "manager": "Gestionnaire de société",
+      "admin": "Administration",
+      "dispatch": "Répartition",
+      "finance": "Comptabilité",
+      "pilot": "Pilote"
+    },
+    "hints": {
+      "owner": "Son appareil, ses vols et ses finances",
+      "assistant": "L'horaire du propriétaire, sans les finances",
+      "newcomer": "La première connexion, avec la visite",
+      "manager": "La facturation de sa société",
+      "admin": "Tout le portail, côté équipe",
+      "dispatch": "Vols, appareils et messages",
+      "finance": "Rapports de vol, factures et transactions",
+      "pilot": "Les rapports de vol, sur téléphone"
+    }
   }
 }

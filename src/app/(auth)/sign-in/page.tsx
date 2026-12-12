@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SignInForm, type SignInNotice } from "@/components/auth/sign-in-form";
-import { googleEnabled } from "@/lib/env";
+import { socialButtons } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,5 +32,5 @@ function readNotice(params: Record<string, string | string[] | undefined>): {
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const params = await searchParams;
   const { next, notice } = readNotice(params);
-  return <SignInForm next={next} googleEnabled={googleEnabled} defaultEmail={str(params.email)} notice={notice} />;
+  return <SignInForm next={next} social={socialButtons} defaultEmail={str(params.email)} notice={notice} />;
 }

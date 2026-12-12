@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth/auth-client";
 import { fullPageLoad } from "@/lib/full-page-load";
-import { GoogleButton } from "./google-button";
+import { SocialButtons, type SocialButton } from "./social-buttons";
 import { PasswordField } from "./password-field";
 
 /** The address last used to sign in on this device, so returning people only type their password. */
@@ -21,12 +21,13 @@ export type SignInNotice = "linkUsed" | "linkExpired" | "resetDone";
 
 export function SignInForm({
   next,
-  googleEnabled,
+  social,
   defaultEmail,
   notice: arrival = null,
 }: {
   next: string;
-  googleEnabled: boolean;
+  /** Google, Microsoft, Facebook: the ones this deployment offers. */
+  social: SocialButton[];
   defaultEmail?: string;
   notice?: SignInNotice | null;
 }) {
@@ -155,6 +156,7 @@ export function SignInForm({
         <span className="bg-border h-px flex-1" />
       </div>
       <div className="flex flex-col gap-3">
+        <SocialButtons buttons={social} callbackURL={next} />
         <Button
           type="button"
           variant="secondary"
@@ -165,7 +167,6 @@ export function SignInForm({
           <AnimatedIcon name="mail" size={18} />
           {pending === "link" ? t("sending") : t("emailMeALink")}
         </Button>
-        {googleEnabled ? <GoogleButton callbackURL={next} /> : null}
         <p className="text-muted text-xs leading-relaxed">{t("magicLinkHint")}</p>
       </div>
       <p className="border-border text-muted border-t pt-6 text-sm">

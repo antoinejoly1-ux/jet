@@ -71,7 +71,6 @@
     "noAccount": "Got an invitation from Univair?",
     "createAccount": "Create my account",
     "magicLinkSent": "A sign-in link was sent to {email}.",
-    "continueWithGoogle": "Continue with Google",
     "signUpTitle": "Create your account",
     "signUpSubtitle": "The portal is for Univair's owners and team.",
     "name": "Full name",
@@ -116,7 +115,9 @@
     "requestNewLink": "Ask for a new link",
     "resetSuccess": "Your password was changed. Sign in with the new one.",
     "wrongAddress": "Wrong address?",
-    "startOver": "Start over"
+    "startOver": "Start over",
+    "continueWith": "Continue with {provider}",
+    "providerSoon": "Signing in with {provider} is coming soon. For now, use your email."
   },
   "twoFactor": {
     "invalidCode": "Invalid code. Try again.",
@@ -985,7 +986,8 @@
       "sync_maintenance_unchanged": "checked maintenance (no change)",
       "webhook_create": "created a webhook",
       "webhook_disable": "disabled a webhook",
-      "webhook_enable": "enabled a webhook"
+      "webhook_enable": "enabled a webhook",
+      "auth_switch_role": "switched role (demo)"
     },
     "entities": {
       "aircraft": "aircraft",
@@ -2819,5 +2821,36 @@
     "title": "This page doesn't exist",
     "body": "The link may be incomplete, or the page has moved. Head back to your space to find your way.",
     "home": "Back to my space"
+  },
+  "switcher": {
+    "viewing": "Viewing:",
+    "title": "See the portal as…",
+    "me": "My account",
+    "opening": "opening…",
+    "failed": "This demo account can't be found. Reseed the demo to bring it back.",
+    "groups": {
+      "owners": "Owner side",
+      "team": "Univair team"
+    },
+    "roles": {
+      "owner": "Owner",
+      "assistant": "Assistant",
+      "newcomer": "New owner",
+      "manager": "Company manager",
+      "admin": "Administration",
+      "dispatch": "Dispatch",
+      "finance": "Accounting",
+      "pilot": "Pilot"
+    },
+    "hints": {
+      "owner": "Their aircraft, flights and finances",
+      "assistant": "The owner's schedule, without finances",
+      "newcomer": "The first sign-in, with the tour",
+      "manager": "Their company's billing",
+      "admin": "The whole portal, team side",
+      "dispatch": "Flights, aircraft and messages",
+      "finance": "Flight reports, invoices and transactions",
+      "pilot": "Flight reports, on a phone"
+    }
   }
 }

@@ -102,10 +102,19 @@ test("dispatchers can look but not change owners, the fleet or the team", async 
 test("the last admin can't be demoted, and the audit log records the team's actions", async ({ page }) => {
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/settings");
+  // The demo account is an admin too: step it down first, so admin@ is the last one.
+  const demo = page.getByRole("listitem").filter({ hasText: "demo@jet.test" });
+  await demo.getByLabel(/Rôle de/).selectOption("finance");
+  await demo.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(demo.getByLabel(/Rôle de/)).toHaveValue("finance");
   const me = page.getByRole("listitem").filter({ hasText: "admin@jet.test" });
   await me.getByLabel(/Rôle de/).selectOption("finance");
   await me.getByRole("button", { name: "Enregistrer" }).click();
   await expect(me.getByText("Il doit rester au moins un administrateur.")).toBeVisible();
+  // And back, as the seed had it.
+  await demo.getByLabel(/Rôle de/).selectOption("admin");
+  await demo.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(demo.getByLabel(/Rôle de/)).toHaveValue("admin");
 
   await page.getByRole("link", { name: /Journal d'audit/ }).click();
   await expect(page.getByText("s'est connecté").first()).toBeVisible();

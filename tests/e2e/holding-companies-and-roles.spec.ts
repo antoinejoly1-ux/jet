@@ -51,7 +51,7 @@ test("staff change what an owner's login can do", async ({ page }) => {
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/owners");
   await page.getByRole("link", { name: "Jean Tremblay" }).first().click();
-  const julie = page.getByRole("listitem").filter({ hasText: "Julie Assistante" });
-  await expect(julie.getByLabel("Rôle de Julie Assistante")).toHaveValue("assistant");
+  const julie = page.getByRole("listitem").filter({ hasText: "Julie Bérubé" });
+  await expect(julie.getByLabel("Rôle de Julie Bérubé")).toHaveValue("assistant");
   await expect(julie.getByLabel("Voit les finances")).not.toBeChecked();
 });

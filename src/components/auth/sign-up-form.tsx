@@ -8,17 +8,18 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth/auth-client";
-import { GoogleButton } from "./google-button";
+import { SocialButtons, type SocialButton } from "./social-buttons";
 import { PasswordField } from "./password-field";
 
 export function SignUpForm({
   next,
-  googleEnabled,
+  social,
   defaultEmail,
   call,
 }: {
   next: string;
-  googleEnabled: boolean;
+  /** Google, Microsoft, Facebook: the ones this deployment offers. */
+  social: SocialButton[];
   defaultEmail?: string;
   /** The team's phone, to ask for an invitation. */
   call: { href: string; label: string } | null;
@@ -125,14 +126,14 @@ export function SignUpForm({
           {pending ? t("creating") : t("createAccount")}
         </Button>
       </form>
-      {googleEnabled ? (
+      {social.length ? (
         <>
           <div className="text-muted flex items-center gap-3 text-xs">
             <span className="bg-border h-px flex-1" />
             {t("or")}
             <span className="bg-border h-px flex-1" />
           </div>
-          <GoogleButton callbackURL={next} />
+          <SocialButtons buttons={social} callbackURL={next} />
         </>
       ) : null}
       <p className="border-border text-muted border-t pt-6 text-sm">
