@@ -964,6 +964,7 @@
       "holding_company_manager_remove": "removed a manager",
       "integration_link_share": "linked a share to the scheduling software",
       "invoice_issue": "issued an invoice",
+      "maintenance_delete": "deleted maintenance",
       "maintenance_plan": "planned maintenance",
       "maintenance_status": "moved maintenance to another stage",
       "maintenance_update": "edited maintenance",

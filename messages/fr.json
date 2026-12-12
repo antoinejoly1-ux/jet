@@ -964,6 +964,7 @@
       "holding_company_manager_remove": "a retiré un gestionnaire",
       "integration_link_share": "a relié une part au logiciel de planification",
       "invoice_issue": "a émis une facture",
+      "maintenance_delete": "a supprimé un entretien",
       "maintenance_plan": "a planifié un entretien",
       "maintenance_status": "a changé l'étape d'un entretien",
       "maintenance_update": "a modifié un entretien",
