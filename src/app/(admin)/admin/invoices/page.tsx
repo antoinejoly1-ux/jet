@@ -161,7 +161,22 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
             >
               <div className="min-w-0 flex-1 basis-60">
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-medium">{r.number}</span>
+                  {r.holdingCompanyId ? (
+                    <Link href={`/admin/invoices/${r.id}`} className="text-sm font-medium hover:underline">
+                      {r.number}
+                    </Link>
+                  ) : r.fileId ? (
+                    <a
+                      href={`/files/${r.fileId}?inline=1`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium hover:underline"
+                    >
+                      {r.number}
+                    </a>
+                  ) : (
+                    <span className="text-sm font-medium">{r.number}</span>
+                  )}
                   <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
                   {r.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
                 </p>
@@ -177,14 +192,14 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
               >
                 {formatMoney(r.totalCents, r.currency, viewer.locale)}
               </span>
-              <div className="-mx-3 flex flex-wrap items-center gap-1 has-[form]:mx-0 has-[form]:basis-full sm:mx-0 sm:w-[19.5rem] sm:justify-end has-[form]:sm:w-auto">
+              <div className="-mx-2.5 flex flex-wrap items-center gap-0.5 has-[form]:mx-0 has-[form]:basis-full sm:mx-0 sm:w-[24rem] sm:flex-nowrap sm:justify-end sm:gap-1 has-[form]:sm:w-auto">
                 {/* One action for every invoice: open it (its page, or the uploaded PDF). */}
                 {r.holdingCompanyId ? (
-                  <Button asChild size="sm" variant="ghost">
+                  <Button asChild size="sm" variant="ghost" className="max-sm:hidden">
                     <Link href={`/admin/invoices/${r.id}`}>{t("open")}</Link>
                   </Button>
                 ) : r.fileId ? (
-                  <Button asChild size="sm" variant="ghost">
+                  <Button asChild size="sm" variant="ghost" className="max-sm:hidden">
                     <a href={`/files/${r.fileId}?inline=1`} target="_blank" rel="noreferrer">
                       {t("open")}
                     </a>

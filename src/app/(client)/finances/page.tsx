@@ -73,6 +73,13 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
   const day = (iso: string) =>
     format.dateTime(new Date(`${iso}T12:00:00`), { day: "numeric", month: "short", year: "numeric" });
   const yearHref = (y: number) => `/finances?year=${y}`;
+  // How far into the year we are: a category near its plan in December is on track, not a worry.
+  const elapsed =
+    year < thisYear
+      ? 1
+      : year > thisYear
+        ? 0
+        : (Date.now() - Date.UTC(year, 0, 1)) / (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1));
 
   return (
     <>
@@ -144,9 +151,9 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                         const x = (i / Math.max(1, s.months.length - 1)) * 100;
                         const edge =
                           i === 0
-                            ? "translate-x-0 pl-5 sm:pl-6"
+                            ? "translate-x-0 pl-2 sm:pl-6"
                             : i === s.months.length - 1
-                              ? "-translate-x-full pr-5 sm:pr-6"
+                              ? "-translate-x-full pr-2 sm:pr-6"
                               : "-translate-x-1/2";
                         return (
                           <span key={m.month} className={cn("absolute top-3", edge)} style={{ left: `${x}%` }}>
@@ -225,7 +232,7 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                             ? "bg-accent"
                             : ratio > 1
                               ? "bg-danger"
-                              : ratio > 0.9
+                              : ratio > 0.9 && ratio > elapsed + 0.1
                                 ? "bg-warning"
                                 : "bg-accent";
                         const name = locale === "en" ? r.nameEn : r.nameFr;

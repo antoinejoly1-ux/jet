@@ -95,13 +95,13 @@ export function InvoiceRowActions({
     );
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
-      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen("paid")}>
+    <>
+      <Button type="button" size="sm" variant="ghost" className="max-sm:px-2.5" onClick={() => setOpen("paid")}>
         {t("markPaid")}
       </Button>
-      <Button type="button" size="sm" variant="ghost" onClick={() => setOpen("void")}>
+      <Button type="button" size="sm" variant="ghost" className="max-sm:px-2.5" onClick={() => setOpen("void")}>
         {t("void")}
       </Button>
-    </div>
+    </>
   );
 }
