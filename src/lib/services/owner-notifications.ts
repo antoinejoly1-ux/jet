@@ -29,7 +29,12 @@ export async function notifyOwnerMembers(
   ownerId: string,
   type: string,
   data: NotificationData,
-  email: { template: TemplateName; path: string },
+  email: {
+    template: TemplateName;
+    path: string;
+    /** The email's words, written out in each recipient's language, when the stored data is raw. */
+    vars?: (locale: "fr" | "en") => Record<string, string>;
+  },
 ): Promise<PendingEmail[]> {
   const rows = await tx
     .select({
@@ -61,7 +66,7 @@ export async function notifyOwnerMembers(
       to: m.email,
       locale: m.locale,
       path: email.path,
-      vars: { ...dataFor(m.locale), firstName: firstNameOf(m.name) },
+      vars: { ...(email.vars ? email.vars(m.locale) : dataFor(m.locale)), firstName: firstNameOf(m.name) },
     }));
 }
 

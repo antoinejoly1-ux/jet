@@ -4,13 +4,20 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { RequestDay } from "@/components/flights/request-day";
-import { monthDays, shiftMonth, type Day, type DayStatus, type Period } from "@/lib/availability-days";
-import { zonedDay } from "@/lib/time";
+import { dayStart, monthDays, shiftMonth, type Day, type DayStatus, type Period } from "@/lib/availability-days";
+import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { DAY_BAR, DAY_DOT } from "./day-status";
 
 type Cell = { day: Day; past: boolean } | null;
 type Taken = Exclude<DayStatus, "free">;
+
+// A partly booked day's block is outlined, dashed, in its hue: free around it.
+const PARTIAL_BORDER: Record<Taken, string> = {
+  mine: "sm:border-accent/60",
+  booked: "sm:border-muted/60",
+  maintenance: "sm:border-warning/60",
+};
 
 // The words on a bar stay in the text colour (AA on every tint); the bar carries the hue.
 const LABEL: Record<Taken, string> = { mine: "text-text", booked: "text-text", maintenance: "text-text" };
@@ -79,8 +86,21 @@ export async function AvailabilityCalendar({
     if (s === "booked") return p?.ownerName ?? t("legend.booked");
     return staff ? (p?.ownerName ?? t("legend.flight")) : t("yourFlight");
   };
-  // A past day keeps no bar: what's done is in the list (and the flight history).
-  const shown = (c: Cell): Taken | null => (c && !c.past && c.day.status !== "free" ? (c.day.status as Taken) : null);
+  // A past day keeps no bar: what's done is in the list (and the flight history). A day taken for
+  // only a few hours gets its own short bar with the hours, never one that runs on.
+  const shown = (c: Cell): Taken | null =>
+    c && !c.past && c.day.status !== "free" && !c.day.partial ? (c.day.status as Taken) : null;
+  const hm = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
+  /** « 8:30–10:30 » for the part of the day that's taken (the first booking, « +1 » for more). */
+  const hours = (d: Day) => {
+    const start = dayStart(d.day);
+    const end = new Date(start.getTime() + 86_400_000);
+    const [p, ...more] = d.periods;
+    if (!p) return null;
+    const a = p.startsAt < start ? start : p.startsAt;
+    const b = p.endsAt > end ? end : p.endsAt;
+    return { from: `${hm(a)}–`, to: `${hm(b)}${more.length ? ` +${more.length}` : ""}` };
+  };
 
   return (
     <div className="@container">
@@ -129,6 +149,7 @@ export async function AvailabilityCalendar({
                   if (startsRun) while (shown(week[i + runLength] ?? null) === status) runLength++;
                   const n = Number(d.day.slice(8));
                   const isToday = d.day === today;
+                  const partial = !c.past && d.partial ? (d.status as Taken) : null;
                   const inner = (
                     <>
                       <span
@@ -149,6 +170,22 @@ export async function AvailabilityCalendar({
                           )}
                         />
                       ) : null}
+                      {partial ? (
+                        // Partly booked: a short bar (a soft block with the hours from `sm`), free either side.
+                        <span
+                          className={cn(
+                            "absolute bottom-2 left-1/2 h-1.5 w-4 -translate-x-1/2 rounded-full sm:right-1.5 sm:bottom-2 sm:left-1.5 sm:h-auto sm:w-auto sm:translate-x-0 sm:rounded-md sm:border sm:border-dashed",
+                            DAY_BAR[partial],
+                            PARTIAL_BORDER[partial],
+                          )}
+                        >
+                          {/* The hours on two lines (start, end), so neither is ever cut off. */}
+                          <span className="tabular text-text hidden px-1.5 py-0.5 text-[11px] leading-[13px] font-medium sm:block">
+                            <span className="block truncate">{hours(d)?.from}</span>
+                            <span className="block truncate">{hours(d)?.to}</span>
+                          </span>
+                        </span>
+                      ) : null}
                       {status && startsRun ? (
                         // The label runs along the whole bar, not just its first day.
                         <span
@@ -164,7 +201,7 @@ export async function AvailabilityCalendar({
                     </>
                   );
                   const cell = "relative flex h-14 flex-col items-center text-left sm:h-[76px] sm:items-start";
-                  return requestable && d.status === "free" && !c.past ? (
+                  return requestable && (d.status === "free" || d.partial) && !c.past ? (
                     <RequestDay
                       key={d.day}
                       day={d.day}
@@ -172,9 +209,16 @@ export async function AvailabilityCalendar({
                         cell,
                         "hover:bg-surface-sunken focus-visible:bg-surface-sunken cursor-pointer rounded-lg transition-colors",
                       )}
-                      label={t("requestOn", {
-                        date: format.dateTime(new Date(`${d.day}T12:00:00`), { day: "numeric", month: "long" }),
-                      })}
+                      label={
+                        d.partial
+                          ? t("requestOnPartly", {
+                              date: format.dateTime(new Date(`${d.day}T12:00:00`), { day: "numeric", month: "long" }),
+                              hours: `${hours(d)?.from ?? ""}${hours(d)?.to ?? ""}`,
+                            })
+                          : t("requestOn", {
+                              date: format.dateTime(new Date(`${d.day}T12:00:00`), { day: "numeric", month: "long" }),
+                            })
+                      }
                     >
                       {inner}
                     </RequestDay>
@@ -192,6 +236,10 @@ export async function AvailabilityCalendar({
             <li className="inline-flex items-center gap-2">
               <span className="border-border size-3 rounded-[4px] border" aria-hidden />
               {t("legend.free")}
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <span className="border-muted/60 h-2.5 w-3.5 rounded-[3px] border border-dashed" aria-hidden />
+              {t("legend.partly")}
             </li>
             {(["mine", "booked", "maintenance"] as const).map((s) => (
               <li key={s} className="inline-flex items-center gap-2">

@@ -6,7 +6,14 @@ import { aircraft, auditLog, flights, ownerMembers, syncRuns, user } from "@/lib
 import { FakeSchedulingAdapter } from "@/lib/integrations/scheduling/fake";
 import { addShare, createAircraft, endShare } from "@/lib/services/aircraft";
 import { addBlock, getAvailability, listOwnerAircraft, removeBlock } from "@/lib/services/availability";
-import { cancelFlight, completeFlight, listOwnerFlights, scheduleFlight, updateFlight } from "@/lib/services/flights";
+import {
+  cancelFlight,
+  completeFlight,
+  findScheduleConflicts,
+  listOwnerFlights,
+  scheduleFlight,
+  updateFlight,
+} from "@/lib/services/flights";
 import { addHours, listHours } from "@/lib/services/ledger";
 import { deleteMaintenance, planMaintenance, setMaintenanceStatus } from "@/lib/services/maintenance";
 import { createOwner } from "@/lib/services/owners";
@@ -148,6 +155,91 @@ describe("flights and hours", () => {
     // Anne's flights (the past one finance scheduled, the 2030 one), never Bruno's.
     expect(mine.upcoming.map((f) => f.departsAt.toISOString())).toEqual(["2030-01-12T14:00:00.000Z"]);
     expect(mine.past.map((f) => f.shareId)).toEqual([ownerA.shareId]);
+  });
+});
+
+describe("schedule conflicts", () => {
+  const at = (local: string) => new Date(`${local}:00-05:00`);
+  async function pilotUser(name: string) {
+    const [u] = await db
+      .insert(user)
+      .values({ name, email: `${name}@jet.test`, emailVerified: true, staffRole: "pilot" })
+      .returning();
+    return u!.id;
+  }
+
+  it("finds an overlapping flight, maintenance, and a double-booked pilot; never the flight itself", async () => {
+    const marc = await pilotUser("marc");
+    const f = await scheduleFlight(db, dispatcher, {
+      ...flight(ownerA.shareId, "2026-12-16T07:45"),
+      arrivesAt: "2026-12-16T08:35",
+      pilotUserId: marc,
+    });
+    expect(f.pilotUserId).toBe(marc);
+    const other = await createAircraft(db, admin, { registration: "C-GJTC", model: "CJ4", status: "available" });
+
+    // Same plane, 30 minutes of turnaround either side.
+    const clash = await findScheduleConflicts(db, dispatcher, {
+      aircraftId: planeId,
+      departsAt: at("2026-12-16T08:50"),
+      arrivesAt: at("2026-12-16T09:30"),
+    });
+    expect(clash.map((c) => [c.kind, c.id])).toEqual([["flight", f.id]]);
+    expect(
+      await findScheduleConflicts(db, dispatcher, {
+        aircraftId: planeId,
+        departsAt: at("2026-12-16T09:10"),
+        arrivesAt: at("2026-12-16T10:00"),
+      }),
+    ).toEqual([]);
+    // Moving the flight itself is no clash with itself.
+    expect(
+      await findScheduleConflicts(db, dispatcher, {
+        aircraftId: planeId,
+        departsAt: at("2026-12-16T08:00"),
+        excludeFlightId: f.id,
+      }),
+    ).toEqual([]);
+
+    // Another plane, same pilot.
+    const pilotClash = await findScheduleConflicts(db, dispatcher, {
+      aircraftId: other.id,
+      departsAt: at("2026-12-16T08:00"),
+      pilotUserId: marc,
+    });
+    expect(pilotClash.map((c) => c.kind)).toEqual(["pilot"]);
+    expect(pilotClash[0]).toMatchObject({ registration: "C-GJTA", pilotName: "marc" });
+
+    // Maintenance starting soon after the planned landing.
+    await planMaintenance(db, dispatcher, {
+      aircraftId: other.id,
+      type: "inspection",
+      title: "Inspection annuelle",
+      startsAt: "2026-12-17T08:00",
+      endsAt: "2026-12-18T17:00",
+    });
+    const job = await findScheduleConflicts(db, dispatcher, {
+      aircraftId: other.id,
+      departsAt: at("2026-12-17T06:00"),
+      arrivesAt: at("2026-12-17T07:00"),
+    });
+    expect(job.map((c) => [c.kind, c.label])).toEqual([["maintenance", "Inspection annuelle"]]);
+    // Owners never ask.
+    await expect(
+      findScheduleConflicts(db, ownerA.actor, { aircraftId: planeId, departsAt: at("2026-12-16T08:00") }),
+    ).rejects.toThrow(ForbiddenError);
+  });
+
+  it("only pilots fly: assigning anyone else is refused", async () => {
+    await expect(
+      scheduleFlight(db, dispatcher, { ...flight(ownerA.shareId), pilotUserId: finance.id }),
+    ).rejects.toThrow("not_a_pilot");
+  });
+
+  it("keeps the cancellation's reason on the flight", async () => {
+    const f = await scheduleFlight(db, dispatcher, flight(ownerA.shareId, "2026-12-20T08:00"));
+    const row = await cancelFlight(db, dispatcher, f.id, "  Météo  ");
+    expect(row.cancelReason).toBe("Météo");
   });
 });
 

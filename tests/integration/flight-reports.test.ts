@@ -273,3 +273,43 @@ describe("flight reports", () => {
     await expect(fileDownloadUrl(db, owner, receipt)).rejects.toBeInstanceOf(ForbiddenError);
   });
 });
+
+describe("the pilot's own flights", () => {
+  const assign = (id: string, who: Actor | null) =>
+    db
+      .update(flights)
+      .set({ pilotUserId: who?.id ?? null })
+      .where(eq(flights.id, id));
+
+  it("lists their upcoming flights, and their own landed ones before the fleet's unassigned ones", async () => {
+    const mineLanded = await flight(5);
+    const unassigned = await flight(8);
+    const theirs = await flight(6);
+    const mineAhead = await flight(-48);
+    const theirsAhead = await flight(-24);
+    await assign(mineLanded.id, pilot);
+    await assign(theirs.id, otherPilot);
+    await assign(mineAhead.id, pilot);
+    await assign(theirsAhead.id, otherPilot);
+
+    const list = await listPilotFlights(db, pilot);
+    expect(list.upcoming.map((f) => f.id)).toEqual([mineAhead.id]);
+    // Someone else's flight is theirs to report; unassigned ones come after the pilot's own.
+    expect(list.toReport.map((f) => [f.id, f.mine])).toEqual([
+      [mineLanded.id, true],
+      [unassigned.id, false],
+    ]);
+    expect((await listPilotFlights(db, otherPilot)).upcoming.map((f) => f.id)).toEqual([theirsAhead.id]);
+  });
+
+  it("refuses a report on another pilot's flight", async () => {
+    const f = await flight(5);
+    await assign(f.id, otherPilot);
+    await expect(submitReport(db, pilot, { flightId: f.id, flightTime: "1:00", expenses: [] })).rejects.toThrow(
+      new ConflictError("not_your_flight"),
+    );
+    await submitReport(db, otherPilot, { flightId: f.id, flightTime: "1:00", expenses: [] });
+    const [closed] = await db.select().from(flights).where(eq(flights.id, f.id));
+    expect(closed!.status).toBe("completed");
+  });
+});

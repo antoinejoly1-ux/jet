@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { checkFlightConflictsAction, type ConflictView } from "@/app/(admin)/admin/flights/actions";
 import { Button } from "@/components/ui/button";
 import { AirportField } from "@/components/flights/airport-field";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
 import { idle, submitted, type FormState } from "@/lib/forms";
+import { FlightConflicts } from "./flight-conflicts";
 import { FieldRow, FormActions, FormSection } from "./page-parts";
 
 export type AircraftOption = { id: string; label: string };
 export type FlightShareOption = { id: string; aircraftId: string; label: string };
+export type PilotOption = { id: string; label: string };
 export type FlightDefaults = {
   aircraftId: string;
   shareId: string;
@@ -20,20 +23,43 @@ export type FlightDefaults = {
   toAirport: string;
   departsAt: string;
   arrivesAt: string;
+  pilotUserId?: string;
+  passengers?: string;
+  fboName?: string;
+  fboAddress?: string;
+};
+
+/** The fields a clash depends on, read off the form as it is now. */
+const conflictKey = (form: HTMLFormElement | null) => {
+  if (!form) return "";
+  const d = new FormData(form);
+  const v = (k: string) => String(d.get(k) ?? "");
+  if (!v("aircraftId") || !v("departsAt")) return "";
+  return JSON.stringify({
+    aircraftId: v("aircraftId"),
+    departsAt: v("departsAt"),
+    arrivesAt: v("arrivesAt"),
+    pilotUserId: v("pilotUserId"),
+  });
 };
 
 export function FlightForm({
   action,
   aircraft,
   shares,
+  pilots,
   defaults,
+  flightId,
   requestId,
   allowReturn = false,
 }: {
   action: (s: FormState, d: FormData) => Promise<FormState>;
   aircraft: AircraftOption[];
   shares: FlightShareOption[];
+  pilots: PilotOption[];
   defaults?: FlightDefaults;
+  /** Editing: the flight itself is no clash. */
+  flightId?: string;
   /** Planning an owner's request: saving closes it and tells the owner. */
   requestId?: string;
   /** New flights offer "Enregistrer et planifier le retour". */
@@ -49,6 +75,29 @@ export function FlightForm({
   const err = (f: string) =>
     state.status === "error" && state.fields?.[f] && !fixed.includes(f) ? tf(`fields.${f}`) : undefined;
   const planeShares = shares.filter((s) => s.aircraftId === aircraftId);
+
+  // Clashes are looked up as the dispatcher types, a beat after the last change.
+  const form = useRef<HTMLFormElement>(null);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ for: string; conflicts: ConflictView[] }>({ for: "", conflicts: [] });
+  const refresh = useCallback(() => setQuery(conflictKey(form.current)), []);
+  useEffect(refresh, [refresh, state]);
+  useEffect(() => {
+    if (!query) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      const conflicts = await checkFlightConflictsAction({ ...JSON.parse(query), excludeFlightId: flightId }).catch(
+        () => [],
+      );
+      if (live) setFound({ for: query, conflicts });
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [query, flightId]);
+  const conflicts = query && found.for === query ? found.conflicts : [];
+  const registration = aircraft.find((a) => a.id === aircraftId)?.label.split(" · ")[0];
   // Who pays: the saved choice for this aircraft, the only share, convoyage when the aircraft has no
   // shares, else nothing until someone picks (« Choisir qui paie les heures »).
   const shareDefault =
@@ -62,10 +111,12 @@ export function FlightForm({
 
   return (
     <form
+      ref={form}
       action={formAction}
       className="flex flex-col gap-5 sm:gap-6"
       noValidate
       onChange={(e) => {
+        refresh();
         const target = e.target as unknown as HTMLInputElement;
         // Airport pickers type into an unnamed box: their wrapper says which field it is.
         const name = target.name || target.closest<HTMLElement>("[data-field]")?.dataset.field;
@@ -74,6 +125,8 @@ export function FlightForm({
     >
       <FormAlert state={state} />
       {requestId ? <input type="hidden" name="requestId" value={requestId} /> : null}
+      {/* The clashes shown are the ones the dispatcher saw: saving keeps the flight as planned. */}
+      {conflicts.length ? <input type="hidden" name="conflictsSeen" value="1" /> : null}
       <FormSection title={t("formSections.aircraft")} description={t("formSections.aircraftBody")}>
         <FieldRow>
           <SelectField
@@ -157,6 +210,54 @@ export function FlightForm({
             label={t("arrivesAt")}
             defaultValue={submitted(state, "arrivesAt", defaults?.arrivesAt)}
             error={err("arrivesAt")}
+          />
+        </FieldRow>
+        <FieldRow>
+          <SelectField
+            id="pilotUserId"
+            name="pilotUserId"
+            label={t("pilot")}
+            defaultValue={submitted(state, "pilotUserId", defaults?.pilotUserId)}
+            error={err("pilotUserId")}
+          >
+            <option value="">{t("noPilot")}</option>
+            {pilots.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </SelectField>
+          <Field
+            id="passengers"
+            name="passengers"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={30}
+            label={t("passengers")}
+            defaultValue={submitted(state, "passengers", defaults?.passengers)}
+            error={err("passengers")}
+          />
+        </FieldRow>
+        <FlightConflicts conflicts={conflicts} registration={registration} />
+      </FormSection>
+      <FormSection title={t("formSections.trip")} description={t("formSections.tripBody")}>
+        <FieldRow>
+          <Field
+            id="fboName"
+            name="fboName"
+            label={t("fboName")}
+            placeholder={t("fboNamePlaceholder")}
+            defaultValue={submitted(state, "fboName", defaults?.fboName)}
+            error={err("fboName")}
+          />
+          <Field
+            id="fboAddress"
+            name="fboAddress"
+            label={t("fboAddress")}
+            placeholder={t("fboAddressPlaceholder")}
+            defaultValue={submitted(state, "fboAddress", defaults?.fboAddress)}
+            error={err("fboAddress")}
           />
         </FieldRow>
       </FormSection>

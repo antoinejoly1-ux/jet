@@ -31,8 +31,11 @@ const ROW_H = 38;
 const ROW_GAP = 8;
 /** Room above the first row and below the last. */
 const TRACK_PAD = 10;
-/** Room for the photo and the words: a short flight's label runs past its bar. */
-const TAG_W = 150;
+/** A bar this wide holds the photo and the words; a shorter one keeps the photo and sets the words beside it. */
+const INSIDE_W = 156;
+/** Room the words take beside a short bar (registration, then route and duration). */
+const OUTSIDE_W = 128;
+const OUTSIDE_GAP = 6;
 const RULER_H = 40;
 const MIN_ROWS = 2;
 
@@ -49,15 +52,32 @@ const BAR: Record<FlightDisplayStatus, string> = {
 };
 
 /**
- * Flights packed into as few rows as they need: a new row only when two would
- * overlap on screen (the flight itself, or its tag when the flight is short).
+ * How a flight's bar is drawn: its width on screen, and where its words go —
+ * inside a long bar, else beside it: to the right, or to the left when the
+ * right would run past the end of the day on screen.
  */
-function pack(flights: TimelineFlight[], x: (ms: number) => number) {
+function shape(f: TimelineFlight, x: (ms: number) => number, dayW: number) {
+  const left = x(f.departs);
+  const width = Math.max(ROW_H, x(f.lands) - left);
+  if (width >= INSIDE_W) return { left, width, words: "inside" as const, from: left, to: left + width };
+  const dayAt = dayW > 0 ? Math.floor(left / dayW) * dayW : 0;
+  const fitsRight = dayW <= 0 || left + width + OUTSIDE_GAP + OUTSIDE_W <= dayAt + dayW;
+  const fitsLeft = left - OUTSIDE_GAP - OUTSIDE_W >= dayAt;
+  return !fitsRight && fitsLeft
+    ? { left, width, words: "left" as const, from: left - OUTSIDE_GAP - OUTSIDE_W, to: left + width }
+    : { left, width, words: "right" as const, from: left, to: left + width + OUTSIDE_GAP + OUTSIDE_W };
+}
+
+/**
+ * Flights packed into as few rows as they need: a new row only when two would
+ * overlap on screen (the bar itself, or the words beside a short one).
+ */
+function pack(flights: TimelineFlight[], x: (ms: number) => number, dayW: number) {
   const ends: number[] = [];
   const rows = new Map<string, number>();
-  for (const f of [...flights].sort((a, b) => a.departs - b.departs)) {
-    const start = x(f.departs);
-    const end = Math.max(x(f.lands), start + TAG_W) + 10;
+  const spans = flights.map((f) => ({ f, ...shape(f, x, dayW) })).sort((a, b) => a.from - b.from);
+  for (const { f, from: start, to } of spans) {
+    const end = to + 10;
     let row = ends.findIndex((e) => e <= start);
     if (row === -1) row = ends.push(0) - 1;
     ends[row] = end;
@@ -181,7 +201,7 @@ export function FlightTimeline({
     }
     return days * dayW;
   };
-  const { rows, count } = pack(flights, x);
+  const { rows, count } = pack(flights, x, dayW);
 
   /** How long it flies: « 55 min » under an hour, else hours and minutes as everywhere else. */
   const duration = (ms: number) => {
@@ -294,10 +314,11 @@ export function FlightTimeline({
               />
             ))}
             {/* The flights, stacked only where they overlap. */}
-            <ol className="relative" style={{ height: trackH }}>
+            {/* Above the now-needle: bars and their words are opaque, so the needle never runs through text. */}
+            <ol className="relative z-20" style={{ height: trackH }}>
               {flights.map((f) => {
-                const left = x(f.departs);
-                const w = Math.max(4, x(f.lands) - left);
+                const { left, width, words: place } = shape(f, x, dayW);
+                const inside = place === "inside";
                 const label = t("flightLabel", {
                   from: f.from,
                   to: f.to,
@@ -306,6 +327,20 @@ export function FlightTimeline({
                   lands: time(f.lands),
                   status: tf(f.shown),
                 });
+                const words = (
+                  <span className="min-w-0 leading-tight">
+                    <span className="flex items-center gap-1.5 text-[12px] font-semibold">
+                      {f.shown === "in_flight" ? <LiveDot className="size-1.5 shrink-0" /> : null}
+                      <span className={cn("truncate", f.shown === "cancelled" && "line-through")}>
+                        {f.registration}
+                      </span>
+                    </span>
+                    <span className="text-text/85 tabular block truncate text-[11px]">
+                      {f.from} → <span className="text-text font-semibold">{f.to}</span> ·{" "}
+                      {duration(f.lands - f.departs)}
+                    </span>
+                  </span>
+                );
                 return (
                   <li
                     key={f.id}
@@ -319,17 +354,24 @@ export function FlightTimeline({
                       draggable={false}
                       className="group relative flex h-full items-center"
                     >
-                      {/* The flight itself, take-off to landing, to scale. */}
+                      {/* The flight itself, take-off to landing, to scale; never narrower than its photo. */}
                       <span
                         aria-hidden
-                        className={cn(
-                          "absolute inset-y-0 left-0 rounded-full border transition-[filter] group-hover:brightness-150",
-                          BAR[f.shown],
-                        )}
-                        style={{ width: Math.max(w, ROW_H) }}
-                      />
-                      {/* The aircraft at the start, then where it's going and for how long. */}
-                      <span className="relative flex items-center gap-2 py-[3px] pl-[3px] whitespace-nowrap">
+                        className="bg-surface absolute inset-y-0 left-0 overflow-hidden rounded-full"
+                        style={{ width }}
+                      >
+                        <span
+                          className={cn(
+                            "absolute inset-0 rounded-full border transition-[filter] group-hover:brightness-150",
+                            BAR[f.shown],
+                          )}
+                        />
+                      </span>
+                      {/* The aircraft at the start; the words inside a long bar (clipped to it), beside a short one. */}
+                      <span
+                        className="relative flex h-full items-center gap-2 py-[3px] pl-[3px] whitespace-nowrap"
+                        style={inside ? { width, paddingRight: 14 } : undefined}
+                      >
                         <span className="bg-surface-muted ring-background relative size-8 shrink-0 overflow-hidden rounded-full ring-2">
                           <Image
                             src={f.photo}
@@ -341,17 +383,20 @@ export function FlightTimeline({
                             draggable={false}
                           />
                         </span>
-                        <span className="leading-tight">
-                          <span className="flex items-center gap-1.5 text-[12px] font-semibold">
-                            {f.shown === "in_flight" ? <LiveDot className="size-1.5" /> : null}
-                            <span className={cn(f.shown === "cancelled" && "line-through")}>{f.registration}</span>
-                          </span>
-                          <span className="text-text/85 tabular block text-[11px]">
-                            {f.from} → <span className="text-text font-semibold">{f.to}</span> ·{" "}
-                            {duration(f.lands - f.departs)}
-                          </span>
-                        </span>
+                        {inside ? words : null}
                       </span>
+                      {inside ? null : (
+                        <span
+                          className="bg-surface absolute top-1/2 flex -translate-y-1/2 rounded-md py-0.5 pr-1.5 pl-1"
+                          style={
+                            place === "left"
+                              ? { right: `calc(100% + ${OUTSIDE_GAP}px)`, maxWidth: OUTSIDE_W }
+                              : { left: width + OUTSIDE_GAP, maxWidth: OUTSIDE_W }
+                          }
+                        >
+                          {words}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

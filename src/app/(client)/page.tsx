@@ -296,11 +296,12 @@ async function FortnightCard({
   const t = await getTranslations("home");
   const format = await getFormatter();
   const freeDays = ahead.filter((d) => d.status === "free").length;
+  const partly = ahead.filter((d) => d.partial).length;
   return (
     <Card className={className}>
       <CardHeader
         title={t("availability")}
-        description={t("freeDays", { count: freeDays, days: AHEAD })}
+        description={t("freeDays", { count: freeDays, partly, days: AHEAD })}
         actions={<CardLink href={`/availability?aircraft=${s.aircraft.id}` as Route}>{t("seeCalendar")}</CardLink>}
       />
       <ol className="grid grid-cols-14 gap-1 sm:gap-1.5" aria-hidden>
@@ -310,7 +311,14 @@ async function FortnightCard({
           return (
             <li key={d.day} className="flex min-w-0 flex-col items-center gap-1.5">
               <span className="text-muted text-[11px] leading-4">{format.dateTime(date, { weekday: "narrow" })}</span>
-              <span className={cn("h-9 w-full rounded-md sm:h-10", DAY_FILL[d.status])} title={d.day} />
+              {d.partial ? (
+                // Partly booked: free (green) with the booked part as a band along the bottom.
+                <span className={cn("relative h-9 w-full overflow-hidden rounded-md sm:h-10", DAY_FILL.free)}>
+                  <span className={cn("absolute inset-x-0 bottom-0 h-2/5", DAY_FILL[d.status])} />
+                </span>
+              ) : (
+                <span className={cn("h-9 w-full rounded-md sm:h-10", DAY_FILL[d.status])} title={d.day} />
+              )}
               <span
                 className={cn(
                   "tabular flex size-6 items-center justify-center rounded-full text-xs",
@@ -325,6 +333,14 @@ async function FortnightCard({
       </ol>
       <div className="text-muted mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
         <Legend className={DAY_DOT.free} label={t("legendFree")} />
+        {partly ? (
+          <span className="inline-flex items-center gap-2">
+            <span className={cn("relative h-2 w-3.5 overflow-hidden rounded-full", DAY_DOT.free)} aria-hidden>
+              <span className={cn("absolute inset-y-0 right-0 w-1/2", DAY_DOT.booked)} />
+            </span>
+            {t("legendPartly")}
+          </span>
+        ) : null}
         <Legend className={DAY_DOT.mine} label={t("legendMine")} />
         <Legend className={DAY_DOT.booked} label={t("legendBooked")} />
         <Legend className={DAY_DOT.maintenance} label={t("legendMaintenance")} />
@@ -650,6 +666,9 @@ const NOTICE_ICON: Record<string, AnimatedIconName> = {
   "maintenance.planned": "wrench",
   "message.from_dispatch": "chat",
   "flight.confirmed": "planeTakeoff",
+  "flight.scheduled": "planeTakeoff",
+  "flight.changed": "calendar",
+  "flight.cancelled": "calendar",
 };
 
 /** "Activité": what happened lately, as quiet rows in a card (Mercury's recent transactions). */
@@ -657,6 +676,7 @@ async function ActivityFeed({ items }: { items: ActivityItem[] }) {
   const t = await getTranslations("home");
   const tn = await getTranslations("notifications");
   const format = await getFormatter();
+  const locale = await getLocale();
   return (
     <Card aria-labelledby="activity">
       <CardHeader
@@ -685,7 +705,7 @@ async function ActivityFeed({ items }: { items: ActivityItem[] }) {
                 </>
               ) : (
                 <span className={cn("line-clamp-2", item.unread ? "text-text font-medium" : "text-text")}>
-                  {tn(`types.${item.type}`, notificationValues(item.data))}
+                  {tn(`types.${item.type}`, notificationValues(item.data, locale))}
                 </span>
               );
             return (

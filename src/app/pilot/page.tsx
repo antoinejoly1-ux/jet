@@ -1,4 +1,4 @@
-import { ChevronRight, CircleAlert, Plane, PlaneLanding } from "lucide-react";
+import { Building2, ChevronRight, CircleAlert, Plane, PlaneLanding, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
@@ -18,13 +18,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
 
-/** Reports sent back to fix first, then landed flights to report (latest first), then the reports already sent. */
+/**
+ * Reports sent back to fix first, then the pilot's own next flights, then their landed flights to
+ * report (latest first), the fleet's unassigned ones tucked below, then the reports already sent.
+ */
 export default async function PilotHome() {
   const viewer = await requirePilot();
   const t = await getTranslations("pilot");
   const format = await getFormatter();
   const locale = await getLocale();
-  const { toFix, toReport, mine } = await listPilotFlights(db, viewer);
+  const { toFix, toReport, mine, upcoming } = await listPilotFlights(db, viewer);
+  const myLanded = toReport.filter((f) => f.mine);
+  const unassigned = toReport.filter((f) => !f.mine);
 
   const day = (d: Date) =>
     format.dateTime(d, { weekday: "short", day: "numeric", month: "short", timeZone: OPERATOR_TIME_ZONE });
@@ -117,13 +122,68 @@ export default async function PilotHome() {
         </section>
       ) : null}
 
+      <section aria-labelledby="upcoming" className="mb-10 flex flex-col gap-3">
+        {heading("upcoming", t("upcomingTitle"), upcoming.length)}
+        {upcoming.length === 0 ? (
+          <p className="bg-surface border-border text-muted rounded-xl border px-4 py-3.5 text-sm sm:px-5">
+            {t("upcomingEmpty")}
+          </p>
+        ) : (
+          <ul className="bg-surface border-border shadow-card divide-border divide-y overflow-hidden rounded-xl border">
+            {upcoming.map((f) => (
+              <li key={f.id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
+                <div className="flex w-14 shrink-0 flex-col">
+                  <span className="text-muted text-[12px] first-letter:uppercase">
+                    {format.dateTime(f.departsAt, { weekday: "short", timeZone: OPERATOR_TIME_ZONE })}
+                  </span>
+                  <span className="tabular text-[15px] leading-5 font-medium">
+                    {format.dateTime(f.departsAt, { day: "numeric", month: "short", timeZone: OPERATOR_TIME_ZONE })}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    {f.fromAirport} → {f.toAirport}
+                    <span className="text-muted tabular font-normal"> · {time(f.departsAt)}</span>
+                  </p>
+                  <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
+                    <span>{f.registration}</span>
+                    {f.passengers ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="size-3.5" aria-hidden />
+                        {t("passengers", { count: f.passengers })}
+                      </span>
+                    ) : null}
+                    {f.fboName ? (
+                      <span className="inline-flex min-w-0 items-center gap-1">
+                        <Building2 className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{f.fboName}</span>
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="to-report" className="flex flex-col gap-3">
-        {heading("to-report", t("toReport"), toReport.length)}
-        {toReport.length === 0 ? (
+        {heading("to-report", t("toReport"), myLanded.length)}
+        {myLanded.length === 0 ? (
           <EmptyState icon={PlaneLanding} title={t("nothingToReport")} body={t("nothingToReportBody")} />
         ) : (
-          <ul className="flex flex-col gap-3">{toReport.map((f) => itinerary(f, t("report")))}</ul>
+          <ul className="flex flex-col gap-3">{myLanded.map((f) => itinerary(f, t("report")))}</ul>
         )}
+        {unassigned.length ? (
+          <details className="group mt-2" open={myLanded.length === 0}>
+            <summary className="text-muted hover:text-text inline-flex h-9 cursor-pointer list-none items-center gap-1 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+              <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+              {t("fleetUnassigned", { count: unassigned.length })}
+            </summary>
+            <p className="text-muted mt-1 mb-3 text-[13px]">{t("fleetUnassignedBody")}</p>
+            <ul className="flex flex-col gap-3">{unassigned.map((f) => itinerary(f, t("report")))}</ul>
+          </details>
+        ) : null}
       </section>
 
       {mine.length ? (

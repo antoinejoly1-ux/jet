@@ -11,7 +11,6 @@ import {
   invitations,
   invoices,
   maintenanceEvents,
-  messages,
   owners,
   shares,
   transactions,
@@ -21,6 +20,8 @@ import { authorize, can, financeOwnerIds, type Actor } from "@/lib/auth/policy";
 import { listNotifications } from "./notification-center";
 import { countReportsWaiting } from "./flight-reports";
 import { listToInvoice } from "./billing";
+import { countPendingFlightRequests } from "./flight-requests";
+import { countOverdueInvoices } from "./invoices";
 
 export type ShareSummary = {
   shareId: string;
@@ -318,19 +319,15 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
   // A flight counts as flown once it has landed, or two hours after departure without an arrival time.
   const landed = sql`coalesce(${flights.arrivesAt}, ${flights.departsAt} + interval '2 hours') < ${now}`;
 
-  const [[toClose], [requests], [awaiting], [soon], [overdue], [low], [neverInvited]] = await Promise.all([
+  const [[toClose], [requests], [awaiting], [soon], [overdue], low, [neverInvited]] = await Promise.all([
     ops
       ? db
           .select({ n: count() })
           .from(flights)
           .where(and(eq(flights.status, "scheduled"), landed))
       : zero,
-    ops
-      ? db
-          .select({ n: count() })
-          .from(messages)
-          .where(and(sql`${messages.meta}->>'kind' = 'flight_request'`, sql`${messages.meta}->>'status' = 'requested'`))
-      : zero,
+    // The same count as the sidebar's badge on « Vols ».
+    countPendingFlightRequests(db, actor).then((n) => [{ n }]),
     replies
       ? // Open threads whose latest message is the owner's: someone is waiting for us.
         db
@@ -363,18 +360,20 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
           .from(maintenanceEvents)
           .where(and(inArray(maintenanceEvents.status, ["in_progress", "review"]), lt(maintenanceEvents.endsAt, now)))
       : zero,
-    // Active shares at or under 10% of their yearly hours.
-    db
-      .select({ n: count() })
-      .from(shares)
-      .where(
-        and(
-          or(isNull(shares.endsOn), sql`${shares.endsOn} > current_date`),
-          sql`${shares.annualHoursMinutes} > 0`,
-          sql`coalesce((select sum(h.minutes) from hour_ledger h where h.share_id = ${shares.id}), 0)
+    // Active shares at or under 10% of their yearly hours: finance follows up with the owner.
+    can(actor, "finance:read")
+      ? db
+          .select({ id: shares.id })
+          .from(shares)
+          .where(
+            and(
+              or(isNull(shares.endsOn), sql`${shares.endsOn} > current_date`),
+              sql`${shares.annualHoursMinutes} > 0`,
+              sql`coalesce((select sum(h.minutes) from hour_ledger h where h.share_id = ${shares.id}), 0)
               <= ${shares.annualHoursMinutes} * 0.1`,
-        ),
-      ),
+            ),
+          )
+      : Promise.resolve([]),
     invites
       ? db
           .select({ n: count() })
@@ -392,24 +391,25 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
   const [reports, toInvoice, [overdueInvoices]] = await Promise.all([
     countReportsWaiting(db, actor),
     money ? listToInvoice(db, actor).then((r) => r.length) : 0,
-    // Issued, unpaid and past their due date: someone should follow up.
-    money
-      ? db
-          .select({ n: count() })
-          .from(invoices)
-          .where(and(eq(invoices.status, "issued"), sql`${invoices.dueOn} < current_date`))
-      : zero,
+    // Issued, unpaid and past their due date (in Québec's today): the same count as the sidebar's badge.
+    money ? countOverdueInvoices(db, actor, "admin").then((n) => [{ n }]) : zero,
   ]);
+  // Each item opens the list already narrowed to what it counts.
   const rows: { key: QueueKey; count: number; href: string }[] = [
     { key: "flightReports", count: reports, href: "/admin/flight-reports" },
     { key: "toInvoice", count: toInvoice, href: "/admin/flight-reports#to-invoice" },
-    { key: "overdueInvoices", count: overdueInvoices!.n, href: "/admin/invoices?status=issued" },
+    { key: "overdueInvoices", count: overdueInvoices!.n, href: "/admin/invoices?status=overdue" },
     { key: "flightsToClose", count: toClose!.n, href: "/admin/flights#to-close" },
     { key: "flightRequests", count: requests!.n, href: "/admin/messages" },
-    { key: "awaitingReply", count: awaiting!.n, href: "/admin/messages" },
+    { key: "awaitingReply", count: awaiting!.n, href: "/admin/messages?filter=waiting" },
     { key: "maintenanceOverdue", count: overdue!.n, href: "/admin/maintenance" },
     { key: "maintenanceSoon", count: soon!.n, href: "/admin/maintenance" },
-    { key: "lowHours", count: low!.n, href: "/admin/budgets" },
+    // One share: its hours straight away; several: the budgets, where each share's hours are a click away.
+    {
+      key: "lowHours",
+      count: low.length,
+      href: low.length === 1 ? `/admin/budgets?share=${low[0]!.id}` : "/admin/budgets",
+    },
     { key: "ownersNeverInvited", count: neverInvited!.n, href: "/admin/invitations" },
   ];
   return rows.filter((r) => r.count > 0);

@@ -18,9 +18,27 @@ async function schedule(page: Page, to: string, departsAt: string) {
   await page.getByLabel("Départ", { exact: true }).fill("cyul");
   await page.getByLabel("Arrivée", { exact: true }).fill(to);
   await page.getByLabel("Heure de départ").fill(departsAt);
-  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page.getByText("Vol enregistré.")).toBeVisible();
+  const save = page.getByRole("button", { name: "Enregistrer", exact: true });
+  await save.click();
+  // Both projects plan the same slot: a clash with the other run's flight is shown once, then saving again keeps it.
+  const saved = page.getByText("Vol enregistré.");
+  const clash = page.getByText(/Ce vol chevauche quelque chose/);
+  await expect(saved.or(clash)).toBeVisible();
+  if (await clash.isVisible()) await save.click();
+  await expect(saved).toBeVisible();
 }
+
+test("planning over another flight warns, and the dispatcher can still save", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One run is enough to check the warning.");
+  await signIn(page, "dispatch@jet.test");
+  await page.goto("/admin/flights/new");
+  await page.getByLabel("Appareil").selectOption({ label: "C-GJTA · Pilatus PC-12 NGX" });
+  // The seeded trip to Québec leaves at 7:45, four days from now.
+  await page.getByLabel("Heure de départ").fill(local(4, "08:00"));
+  const warning = page.getByRole("status").filter({ hasText: "C-GJTA a déjà quelque chose de prévu" });
+  await expect(warning).toContainText("CYHU → CYQB");
+  await expect(warning).toContainText("Vous pouvez quand même enregistrer");
+});
 
 test("dispatch completes a flight with its flight time and the owner sees it", async ({ page, browser }, testInfo) => {
   const to = testInfo.project.name === "phone" ? "KSUN" : "KASE";

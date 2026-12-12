@@ -11,6 +11,25 @@ const period = (kind: Period["kind"], startsAt: string, endsAt: string, mine = f
 });
 
 describe("availability calendar", () => {
+  it("calls a day with a short booking partly booked, and a long one fully", () => {
+    const days = monthDays("2026-12", [
+      // Two hours: still mostly free.
+      period("booked", "2026-12-18T13:30:00Z", "2026-12-18T15:30:00Z"),
+      // Ten hours: the day is taken.
+      period("booked", "2026-12-20T13:00:00Z", "2026-12-20T23:00:00Z"),
+      // Two short flights that together cover nine hours.
+      period("flight", "2026-12-22T12:00:00Z", "2026-12-22T17:00:00Z", true),
+      period("flight", "2026-12-22T18:00:00Z", "2026-12-22T22:00:00Z", true),
+      // Maintenance is never "partly".
+      period("maintenance", "2026-12-24T13:00:00Z", "2026-12-24T14:00:00Z"),
+    ]);
+    expect(days[17]).toMatchObject({ status: "booked", partial: true });
+    expect(days[19]).toMatchObject({ status: "booked", partial: false });
+    expect(days[21]).toMatchObject({ status: "mine", partial: false });
+    expect(days[23]).toMatchObject({ status: "maintenance", partial: false });
+    expect(days[0]).toMatchObject({ status: "free", partial: false });
+  });
+
   it("covers the month in Montreal time", () => {
     const { from, to } = monthRange("2026-11");
     expect(from.toISOString()).toBe("2026-11-01T04:00:00.000Z");

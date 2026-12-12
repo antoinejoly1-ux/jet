@@ -147,7 +147,7 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
           {t("empty")}
         </p>
       ) : (
-        <ul className="stagger grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="stagger grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))]">
           {sorted.map(({ key, count, href }) => {
             const level = QUEUE_LEVEL[key];
             return (
@@ -164,10 +164,8 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
                   >
                     <AnimatedIcon name={QUEUE_ICON[key]} size={16} />
                   </span>
-                  <span
-                    className="min-w-0 flex-1 truncate text-[13px] leading-snug"
-                    title={`${count} ${t(key, { count })}`}
-                  >
+                  {/* Two lines if it needs them: the part that says what to do is never cut off. */}
+                  <span className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug">
                     <span className="tabular text-text font-semibold">{count}</span>{" "}
                     <span className="text-muted">{t(key, { count })}</span>
                     {level === "urgent" ? <span className="sr-only"> ({t("urgent")})</span> : null}

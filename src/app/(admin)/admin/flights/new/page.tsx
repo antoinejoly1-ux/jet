@@ -48,6 +48,9 @@ export default async function NewFlightPage({ searchParams }: PageProps<"/admin/
           toAirport: outbound.fromAirport,
           departsAt: "",
           arrivesAt: "",
+          // Usually the same crew brings them home.
+          pilotUserId: outbound.pilotUserId ?? "",
+          passengers: outbound.passengers ? String(outbound.passengers) : "",
         }
       : aircraftParam
         ? { aircraftId: aircraftParam, shareId: "", fromAirport: "", toAirport: "", departsAt: "", arrivesAt: "" }
