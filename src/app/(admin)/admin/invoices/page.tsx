@@ -4,7 +4,6 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InvoiceRowActions } from "@/components/admin/invoice-row-actions";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -19,12 +18,11 @@ import { formatMoney } from "@/lib/format";
 import { listInvoicesPage } from "@/lib/services/invoices";
 import { zonedDay } from "@/lib/time";
 import { markPaidAction, voidInvoiceAction } from "./actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
-
-const TONE = { issued: "accent", paid: "success", void: "neutral" } as const;
 
 export default async function AdminInvoicesPage({ searchParams }: PageProps<"/admin/invoices">) {
   const viewer = await requireStaff();
@@ -177,8 +175,7 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
                   ) : (
                     <span className="text-sm font-medium">{r.number}</span>
                   )}
-                  <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
-                  {r.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
+                  <StatusBadge kind="invoice" status={r.overdue ? "overdue" : r.status} />
                 </p>
                 <p className="text-muted mt-0.5 truncate text-[13px]">
                   {r.registration} · {r.ownerName} · {day(r.issuedOn)}

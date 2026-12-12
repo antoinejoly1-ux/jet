@@ -1,7 +1,8 @@
 /**
- * Staff two-factor authentication: required, the same on every sign-in
- * method, and smooth (auto-submit, trusted devices, backup codes, guided setup).
- * Runs with REQUIRE_STAFF_2FA=true against the seeded demo data.
+ * Staff two-factor authentication: recommended rather than required (client decision; the
+ * suite runs with the default REQUIRE_STAFF_2FA=false), and once set up the same on every
+ * sign-in method, and smooth (auto-submit, trusted devices, backup codes, guided setup).
+ * admin@ and dispatch@ have it set up in the seeded demo data.
  */
 import { expect, test } from "@playwright/test";
 import {
@@ -80,7 +81,10 @@ test("a backup code works once", async ({ page, browser }, testInfo) => {
   await expect(again.getByRole("alert").filter({ hasText: /secours|backup/i })).toBeVisible();
 });
 
-test("a newly invited staff member is guided through setup before reaching Admin", async ({ page, browser }) => {
+test("a newly invited staff member is offered setup at the end of the tour, then reaches Admin", async ({
+  page,
+  browser,
+}) => {
   const email = `staff-${unique()}@jet.test`;
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/invitations");
@@ -99,7 +103,7 @@ test("a newly invited staff member is guided through setup before reaching Admin
   await staff.goto(latestLink(email));
   await staff.getByRole("button", { name: /Accepter l'invitation|Accept the invitation/ }).click();
 
-  // The tour first, which ends on the security step, then the guided setup.
+  // The tour first, which ends by recommending a sign-in code (entering directly stays possible), then the setup.
   await expect(staff).toHaveURL("/welcome");
   await staff.getByRole("button", { name: /^(Commencer|Begin)/ }).click();
   await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
@@ -108,6 +112,7 @@ test("a newly invited staff member is guided through setup before reaching Admin
   while (await next.isVisible()) await next.click();
   await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
   await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  await expect(staff.getByRole("button", { name: /Ouvrir le tableau de bord|Open the dashboard/ })).toBeVisible();
   await staff.getByRole("button", { name: /Protéger mon compte|Protect my account/ }).click();
   await expect(staff).toHaveURL(/\/setup-2fa/);
   await staff.getByLabel(/Confirmez votre mot de passe|Confirm your password/).fill(PASSWORD);

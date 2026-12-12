@@ -129,7 +129,7 @@ export function EndShareForm({
         name="endsOn"
         autoFocus
         defaultValue={submitted(state, "endsOn", zonedDay(new Date()))}
-        className="border-border bg-surface h-9 rounded-md border px-2 text-sm"
+        className="border-input-border bg-surface h-9 rounded-md border px-2 text-sm"
       />
       <Button type="submit" variant="danger" size="sm" disabled={pending}>
         {tc("confirm")}

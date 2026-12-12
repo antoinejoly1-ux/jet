@@ -45,6 +45,7 @@ import { getAircraftLive, type AircraftLive } from "@/lib/services/tracking";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { notificationValues } from "@/lib/notification-types";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("home") };
@@ -463,14 +464,9 @@ async function StatusCard({
               </span>
             </p>
             {flying ? (
-              <Badge tone="success" className="shrink-0 gap-1.5">
-                <LiveDot className="size-2" />
-                {tl("states.in_flight")}
-              </Badge>
+              <StatusBadge kind="flight" status="in_flight" className="shrink-0" />
             ) : live.state === "maintenance" ? (
-              <Badge tone="warning" className="shrink-0">
-                {tl("states.maintenance")}
-              </Badge>
+              <StatusBadge kind="aircraft" status="maintenance" className="shrink-0" />
             ) : (
               <Badge tone="neutral" className="shrink-0">
                 {tl(`states.${live.state}`)}
@@ -570,9 +566,7 @@ async function UpcomingFlights({
                     {tr("pendingHint")} · <span className="whitespace-nowrap">{r.registration}</span>
                   </p>
                 </div>
-                <Badge tone="warning" className="hidden sm:inline-flex">
-                  {tr("pending")}
-                </Badge>
+                <StatusBadge kind="request" status="pending" className="hidden sm:inline-flex" />
               </li>
             );
           })}
@@ -601,9 +595,7 @@ async function UpcomingFlights({
                     </p>
                   </div>
                   {flying ? (
-                    <Badge tone="success" className="gap-1.5">
-                      <LiveDot className="size-2" /> {t("inTheAir")}
-                    </Badge>
+                    <StatusBadge kind="flight" status="in_flight" />
                   ) : (
                     <ChevronRight className="text-faint size-4 shrink-0" aria-hidden />
                   )}

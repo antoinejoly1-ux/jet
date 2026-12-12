@@ -238,8 +238,10 @@ export function FloatingAction({ fab, compact = false }: { fab: Fab; compact?: b
 }
 
 /**
- * The team's main action, top right: « Planifier un vol » in the accent, with
- * a menu beside it for the other thing dispatch plans, a maintenance.
+ * The team's standing shortcut, top right: « Planifier un vol », with a menu
+ * beside it for the other thing dispatch plans, a maintenance. It is a pebble
+ * with an accent icon, not the accent fill: the fill is kept for the one primary
+ * action of the page below, so a view never shows two (UI-05).
  */
 function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
   const t = useTranslations("nav");
@@ -268,28 +270,28 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
           aria-expanded={open}
           aria-label={t("planCompact")}
           onClick={() => setOpen((o) => !o)}
-          className="accent-fill press inline-flex size-9 items-center justify-center rounded-full hover:brightness-105"
+          className="pebble press hover:bg-surface-muted aria-expanded:bg-surface-muted inline-flex size-9 items-center justify-center rounded-full"
         >
-          <AnimatedIcon name="plus" size={18} />
+          <AnimatedIcon name="plus" size={18} className="text-accent" />
         </button>
       ) : (
-        // One lime pill: the action on the left, a hairline, then the chevron that opens the menu.
-        <div className="accent-fill press flex h-9 items-stretch rounded-full">
+        // One pill: the action on the left, a hairline, then the chevron that opens the menu.
+        <div className="pebble press flex h-9 items-stretch rounded-full">
           <a
             href={href}
-            className="ai-trigger hover:bg-on-accent/6 active:bg-on-accent/10 inline-flex items-center gap-2 rounded-l-full pr-3.5 pl-3.5 text-sm font-semibold transition-colors duration-150"
+            className="ai-trigger hover:bg-surface-muted inline-flex items-center gap-2 rounded-l-full pr-3.5 pl-3.5 text-sm font-medium transition-colors duration-150"
           >
-            <AnimatedIcon name="plus" size={18} />
+            <AnimatedIcon name="plus" size={18} className="text-accent" />
             {t("fabNewFlight")}
           </a>
-          <span aria-hidden className="bg-on-accent/15 my-2 w-px shrink-0" />
+          <span aria-hidden className="bg-border my-2 w-px shrink-0" />
           <button
             type="button"
             aria-haspopup="menu"
             aria-expanded={open}
             aria-label={t("planMore")}
             onClick={() => setOpen((o) => !o)}
-            className="hover:bg-on-accent/6 active:bg-on-accent/10 aria-expanded:bg-on-accent/8 inline-flex w-9 items-center justify-center rounded-r-full pr-0.5 transition-colors duration-150"
+            className="hover:bg-surface-muted aria-expanded:bg-surface-muted text-muted inline-flex w-9 items-center justify-center rounded-r-full pr-0.5 transition-colors duration-150"
           >
             <ChevronDown
               className={cn("size-4 transition-transform duration-200 ease-out", open && "rotate-180")}
@@ -323,13 +325,18 @@ function RequestOrCall({ fab, compact }: { fab: Fab; compact: boolean }) {
   const kind = fab.kind === "request" && !request ? (fab.callHref ? "call" : null) : fab.kind;
   if (!kind) return null;
   const label = kind === "request" ? t("fabRequest") : kind === "call" ? t("fabCall") : t("fabNewFlight");
-  // The top bar's main action: the lime pill.
+  // The top bar's standing shortcut: a pebble with an accent icon. The accent fill belongs to the
+  // page's own primary action (owner home already offers « Demander un vol » in it).
   const className = cn(
-    "ai-trigger accent-fill press inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-semibold hover:brightness-105",
+    "ai-trigger pebble press hover:bg-surface-muted inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-medium",
     compact ? "w-9" : "px-4",
   );
   const icon = (
-    <AnimatedIcon name={kind === "request" ? "planeTakeoff" : kind === "call" ? "phone" : "plus"} size={18} />
+    <AnimatedIcon
+      name={kind === "request" ? "planeTakeoff" : kind === "call" ? "phone" : "plus"}
+      size={18}
+      className="text-accent"
+    />
   );
   const content = (
     <>

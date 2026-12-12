@@ -10,6 +10,7 @@ import {
   deleteMaintenance,
   planMaintenance,
   setMaintenanceStatus,
+  undoMaintenanceStatus,
   updateMaintenance,
   type MaintenanceStatus,
 } from "@/lib/services/maintenance";
@@ -51,6 +52,7 @@ export async function updateMaintenanceAction(id: string, _prev: FormState, form
   redirect("/admin/maintenance");
 }
 
+/** A move on the board. The board says what happened itself (with « Undo »), so no flash here. */
 export async function setMaintenanceStatusAction(
   id: string,
   status: MaintenanceStatus,
@@ -62,7 +64,18 @@ export async function setMaintenanceStatusAction(
   } catch (err) {
     return formError(err);
   }
-  await flash("maintenanceStatus");
+  refresh();
+  return { status: "success" };
+}
+
+/** « Undo », a few seconds after a move on the board. */
+export async function undoMaintenanceStatusAction(id: string, _prev: FormState): Promise<FormState> {
+  const viewer = await requireStaff();
+  try {
+    await undoMaintenanceStatus(db, viewer, id);
+  } catch (err) {
+    return formError(err);
+  }
   refresh();
   return { status: "success" };
 }

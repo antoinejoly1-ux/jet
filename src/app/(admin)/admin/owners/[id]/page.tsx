@@ -47,7 +47,7 @@ export default async function OwnerDetailPage({ params }: PageProps<"/admin/owne
     members.length > 0
       ? { tone: "success" as const, label: t("accounts", { count: members.length }) }
       : pendingInvitations.length > 0
-        ? { tone: "accent" as const, label: t("invitationPending") }
+        ? { tone: "info" as const, label: t("invitationPending") }
         : { tone: "neutral" as const, label: t("notInvited") };
 
   return (
@@ -207,7 +207,7 @@ export default async function OwnerDetailPage({ params }: PageProps<"/admin/owne
                       <MailPlus className="size-4" strokeWidth={1.75} aria-hidden />
                     </span>
                     <p className="min-w-0 flex-1 truncate text-sm">{i.email}</p>
-                    <Badge tone="accent">{t("invitationPending")}</Badge>
+                    <Badge tone="info">{t("invitationPending")}</Badge>
                   </li>
                 ))}
               </ul>

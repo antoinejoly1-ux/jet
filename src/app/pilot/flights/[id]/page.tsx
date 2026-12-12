@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ReportForm } from "@/components/pilot/report-form";
-import { Badge } from "@/components/ui/badge";
 import { requirePilot } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formatHours, formatMoney } from "@/lib/format";
 import { getFlightForReport } from "@/lib/services/flight-reports";
 import { NotFoundError } from "@/lib/services/errors";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("pilot"))("reportTitle") };
@@ -41,8 +41,6 @@ export default async function PilotFlightPage({ params }: { params: Promise<{ id
     timeZone: OPERATOR_TIME_ZONE,
   });
 
-  const tone = report?.status === "approved" ? "success" : report?.status === "returned" ? "warning" : "accent";
-
   return (
     <>
       <Link
@@ -57,7 +55,7 @@ export default async function PilotFlightPage({ params }: { params: Promise<{ id
           <span className="text-text">{flight.registration}</span>
           <span aria-hidden>·</span>
           <span>{flight.model}</span>
-          {report ? <Badge tone={tone}>{t(`statuses.${report.status}`)}</Badge> : null}
+          {report ? <StatusBadge kind="report" status={report.status} /> : null}
         </p>
         <h1 className="mt-1.5 text-[28px] leading-9 font-normal tracking-[-0.015em]">
           {flight.fromAirport} → {flight.toAirport}

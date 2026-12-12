@@ -1,14 +1,12 @@
 import { Ban, Download, Plane } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 import { formatHours, formatMoney } from "@/lib/format";
 import type { getInvoiceDetail } from "@/lib/services/billing";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
-
-const TONE = { issued: "accent", paid: "success", void: "neutral" } as const;
+import { StatusBadge } from "@/components/ui/status-badge";
 
 /**
  * A generated invoice as the owner (or the team) reads it, after Mercury's
@@ -56,8 +54,7 @@ export async function InvoiceDetail({
       <aside aria-label={t("summary")} className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last">
         <section className="bg-surface border-border shadow-card rounded-xl border p-5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={TONE[invoice.status]}>{ti(`statuses.${invoice.status}`)}</Badge>
-            {overdue ? <Badge tone="danger">{ti("overdue")}</Badge> : null}
+            <StatusBadge kind="invoice" status={overdue ? "overdue" : invoice.status} />
           </div>
           <p className="text-muted mt-4 text-[13px] font-medium">{t("total")}</p>
           <p className={cn("mt-1 text-[32px] leading-10 tracking-[-0.02em]", voided && "text-muted line-through")}>

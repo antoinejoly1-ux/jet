@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { config } from "dotenv";
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { v7 as uuidv7 } from "uuid";
@@ -638,14 +638,6 @@ async function main() {
       departsAt: charter,
       status: "scheduled",
     });
-    await db.insert(s.maintenanceEvents).values({
-      aircraftId: plane.id,
-      type: i === 1 ? "unscheduled" : "inspection",
-      title: i === 1 ? "Remplacement de démarreur-générateur" : "Inspection de 600 heures",
-      startsAt: new Date(now + (i === 1 ? -1 : 18 + i * 5) * 86_400_000),
-      endsAt: new Date(now + (i === 1 ? 3 : 21 + i * 5) * 86_400_000),
-      status: i === 1 ? "in_progress" : "planned",
-    });
   }
 
   // In the air right now, so the live map has something to show: Jean's PC-12 to Palm Beach,
@@ -710,7 +702,9 @@ async function main() {
   }
 
   console.log("Rates and flight reports…");
-  // On a Vercel preview, testers sign in without an authenticator app (REQUIRE_STAFF_2FA=false there).
+  // Two-step verification is recommended, not required: admin and dispatch show it set up (the
+  // e2e suite tests it with them); the rest of the team signs in with a password, as most will.
+  // On a Vercel preview, testers sign in without an authenticator app at all.
   const staff2fa = !process.env.VERCEL;
   // On a Vercel preview the team, pilot and manager demo accounts meet the welcome tour on first sign-in;
   // local and CI seeds skip it so the e2e helpers land straight on their pages.
@@ -777,7 +771,7 @@ async function main() {
       },
     ]);
   }
-  const pilot = await createLogin("pilote@jet.test", "Marc-André Lévesque", "pilot", staff2fa, {
+  const pilot = await createLogin("pilote@jet.test", "Marc-André Lévesque", "pilot", false, {
     ...tour,
     photo: "marc-andre-levesque",
   });
@@ -869,7 +863,7 @@ async function main() {
     photo: "frederique-dube",
   });
   // The product owner's own way in: the full team view, with the role switcher to see every other account.
-  await createLogin("demo@jet.test", "Jordan Fortier", "admin", staff2fa);
+  await createLogin("demo@jet.test", "Jordan Fortier", "admin", false);
   const owner = await createLogin("owner@jet.test", "Jean Tremblay", null, false, { photo: "jean-tremblay" });
   await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: owner.id, role: "owner" });
   // A brand-new owner (Hélène Fortin, King Air), to show the welcome tour on first sign-in.
@@ -884,12 +878,12 @@ async function main() {
     .values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: assistant.id, role: "assistant" });
 
   // The rest of the team, so the team list and the inbox's assignees look like a real operation.
-  const olivier = await createLogin("olivier.cloutier@jet.test", "Olivier Cloutier", "dispatcher", staff2fa, {
+  const olivier = await createLogin("olivier.cloutier@jet.test", "Olivier Cloutier", "dispatcher", false, {
     ...tour,
     photo: "olivier-cloutier",
   });
-  await createLogin("melanie.caron@jet.test", "Mélanie Caron", "finance", staff2fa, tour);
-  await createLogin("samuel.fournier@jet.test", "Samuel Fournier", "pilot", staff2fa, {
+  await createLogin("melanie.caron@jet.test", "Mélanie Caron", "finance", false, tour);
+  await createLogin("samuel.fournier@jet.test", "Samuel Fournier", "pilot", false, {
     ...tour,
     photo: "samuel-fournier",
   });
@@ -928,6 +922,77 @@ async function main() {
     expiresAt: new Date(now + 5 * 86_400_000),
     invitedByUserId: admin.id,
   });
+
+  console.log("Maintenance…");
+  // One job at every stage of the board, in windows where the aircraft has no flight:
+  // C-GJTA's 600-hour inspection between its trips (before Jean's holidays), C-FJTB down for a
+  // starter-generator with last week's 100-hour inspection waiting for a second signature,
+  // brakes on C-GUVR signed off, and the next inspections further out.
+  const job = async (
+    a: number,
+    values: Omit<typeof s.maintenanceEvents.$inferInsert, "aircraftId" | "startsAt" | "endsAt">,
+    startsAt: Date,
+    endsAt: Date,
+  ) => {
+    const clash = await db
+      .select({ id: s.flights.id, departsAt: s.flights.departsAt })
+      .from(s.flights)
+      .where(
+        and(
+          eq(s.flights.aircraftId, fleet[a]!.id),
+          ne(s.flights.status, "cancelled"),
+          lt(s.flights.departsAt, endsAt),
+          gt(sql`coalesce(${s.flights.arrivesAt}, ${s.flights.departsAt} + interval '2 hours')`, startsAt),
+        ),
+      );
+    if (clash.length) console.warn(`  ${fleet[a]!.registration}: "${values.title}" overlaps ${clash.length} flight(s)`);
+    await db.insert(s.maintenanceEvents).values({ aircraftId: fleet[a]!.id, startsAt, endsAt, ...values });
+  };
+  await job(
+    0,
+    { type: "inspection", title: "Inspection de 600 heures", status: "planned" },
+    dayAt(13, "08:00"),
+    dayAt(16, "17:00"),
+  );
+  await job(
+    1,
+    { type: "unscheduled", title: "Remplacement de démarreur-générateur", status: "in_progress" },
+    new Date(now - 86_400_000),
+    new Date(now + 3 * 86_400_000),
+  );
+  await job(
+    1,
+    {
+      type: "inspection",
+      title: "Inspection de 100 heures",
+      status: "review",
+      reviewRequestedBy: olivier.id,
+      reviewRequestedAt: dayAt(-2, "16:20"),
+    },
+    dayAt(-4, "08:00"),
+    dayAt(-2, "16:00"),
+  );
+  await job(
+    3,
+    {
+      type: "unscheduled",
+      title: "Remplacement des plaquettes de frein",
+      status: "done",
+      reviewRequestedBy: dispatch.id,
+      reviewRequestedAt: dayAt(-11, "15:40"),
+      approvedBy: admin.id,
+      approvedAt: dayAt(-11, "17:05"),
+    },
+    dayAt(-12, "08:00"),
+    dayAt(-11, "15:30"),
+  );
+  for (const a of [2, 3, 4])
+    await job(
+      a,
+      { type: "inspection", title: "Inspection de 600 heures", status: "planned" },
+      dayAt(18 + a * 5, "08:00"),
+      dayAt(21 + a * 5, "17:00"),
+    );
 
   console.log("Jean's next trips, messages and notifications…");
   // Jean's own next trips on C-GJTA: a day in Québec City he asked for from the portal, and the
@@ -1213,7 +1278,7 @@ async function main() {
     .where(eq(s.invoices.shareId, jeanShare.id))
     .orderBy(desc(s.invoices.issuedOn))
     .limit(1);
-  const inspection = zonedLocalToUtc(`${zonedDay(new Date(now + 18 * 86_400_000))}T08:00`)!;
+  const inspection = dayAt(13, "08:00");
   const flightConfirmed = {
     type: "flight.confirmed",
     data: {
@@ -1291,7 +1356,7 @@ async function main() {
   console.log("  demo@jet.test      admin + role switcher (every account below, one click away)");
   console.log("  admin@jet.test     admin       2FA on");
   console.log("  dispatch@jet.test  dispatcher  2FA on");
-  console.log("  finance@jet.test   finance     2FA not set up yet: shows the setup flow");
+  console.log("  finance@jet.test   finance     2FA not set up (recommended under Settings → Security)");
   console.log("  owner@jet.test     owner of 25% of C-GJTA (in the air now)");
   console.log("  assistant@jet.test the owner's assistant: schedule, no finances");
   console.log("  nouveau@jet.test   a new owner: goes through the welcome tour");

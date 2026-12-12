@@ -1,13 +1,15 @@
 /**
  * Maintenance events. Planned → in progress → in review (the work is checked
- * and signed off) → done, or cancelled. A job may skip ahead (Planned → Done
- * for work that's already finished); its start and end are still recorded.
+ * and signed off) → done, or cancelled. Done comes only from review, approved
+ * by someone other than whoever sent the work there (four eyes); work that is
+ * already finished goes Planned → In review, and its start is still recorded.
  * Starting work puts the aircraft in maintenance, and it stays there through
  * the review; finishing, cancelling or deleting the last open job makes it
  * available again. Planned windows block availability.
  */
 import "server-only";
 import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db, Tx } from "@/lib/db";
 import { aircraft, auditLog, maintenanceEvents, shares, user } from "@/lib/db/schema";
 import { authorize, type Actor } from "@/lib/auth/policy";
@@ -23,8 +25,8 @@ export type MaintenanceStatus = (typeof maintenanceEvents.$inferSelect)["status"
 
 /** Which status each status may move to. */
 export const NEXT_STATUS: Record<MaintenanceStatus, readonly MaintenanceStatus[]> = {
-  planned: ["in_progress", "review", "done", "cancelled"],
-  in_progress: ["review", "done", "cancelled"],
+  planned: ["in_progress", "review", "cancelled"],
+  in_progress: ["review", "cancelled"],
   review: ["done", "in_progress", "cancelled"],
   done: [],
   cancelled: [],
@@ -44,6 +46,10 @@ const columns = {
   status: maintenanceEvents.status,
   notes: maintenanceEvents.notes,
   source: maintenanceEvents.source,
+  reviewRequestedBy: maintenanceEvents.reviewRequestedBy,
+  reviewRequestedAt: maintenanceEvents.reviewRequestedAt,
+  approvedBy: maintenanceEvents.approvedBy,
+  approvedAt: maintenanceEvents.approvedAt,
 };
 
 const soonestFirst = sql`coalesce(${maintenanceEvents.startsAt}, ${maintenanceEvents.dueOn}::timestamptz) asc nulls last`;
@@ -163,17 +169,100 @@ export async function setMaintenanceStatus(db: Db, actor: Actor, id: string, sta
   authorize(actor, "operations:write");
   return db.transaction(async (tx) => {
     const before = await lock(tx, id);
-    if (before.status === "review" && status === "done") await assertSecondPair(tx, actor, id);
-    const row = await applyMaintenanceStatus(tx, before, status);
+    if (status === "done") await assertSecondPair(tx, actor, before);
+    const row = await applyMaintenanceStatus(tx, before, status, actor.id);
     await recordAudit(tx, {
       actorUserId: actor.id,
       action: "maintenance.status",
       entityType: "maintenance",
       entityId: id,
-      before: { status: before.status, startsAt: before.startsAt, endsAt: before.endsAt },
-      after: { status, startsAt: row.startsAt, endsAt: row.endsAt },
+      before: trail(before),
+      after: trail(row),
     });
     return row;
+  });
+}
+
+/** What a status change records, so it can be undone exactly. */
+const trail = (r: typeof maintenanceEvents.$inferSelect) => ({
+  status: r.status,
+  startsAt: r.startsAt,
+  endsAt: r.endsAt,
+  reviewRequestedBy: r.reviewRequestedBy,
+  reviewRequestedAt: r.reviewRequestedAt,
+});
+
+/** How long the board offers « Undo » after a move. The service allows a little more, for slow networks. */
+export const UNDO_WINDOW_MS = 60_000;
+
+/**
+ * Undoes a move just made on the board (start, send to review, send back), by the same person,
+ * within a minute: the job returns to where it was, with the dates it had. An approval is never
+ * undone here: Done is confirmed before it happens.
+ */
+export async function undoMaintenanceStatus(db: Db, actor: Actor, id: string) {
+  authorize(actor, "operations:write");
+  return db.transaction(async (tx) => {
+    const current = await lock(tx, id);
+    const [last] = await tx
+      .select({
+        action: auditLog.action,
+        by: auditLog.actorUserId,
+        at: auditLog.createdAt,
+        before: auditLog.before,
+        after: auditLog.after,
+      })
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.entityType, "maintenance"),
+          eq(auditLog.entityId, id),
+          inArray(auditLog.action, ["maintenance.status", "maintenance.status_undo"]),
+        ),
+      )
+      .orderBy(desc(auditLog.createdAt))
+      .limit(1);
+    type Trail = { status: MaintenanceStatus; startsAt: string | null; endsAt: string | null } & {
+      reviewRequestedBy?: string | null;
+      reviewRequestedAt?: string | null;
+    };
+    const was = last?.before as Trail | undefined;
+    const now = (last?.after as Trail | undefined)?.status;
+    const undoable =
+      last &&
+      was &&
+      // An undo is final: undoing it again would be a redo nobody asked for.
+      last.action === "maintenance.status" &&
+      last.by === actor.id &&
+      now === current.status &&
+      Date.now() - last.at.getTime() < UNDO_WINDOW_MS * 2 &&
+      current.status !== "done" &&
+      current.status !== "cancelled" &&
+      was.status !== "done" &&
+      was.status !== "cancelled";
+    if (!undoable) throw new ConflictError("maintenance_undo_expired");
+    const date = (v: string | null | undefined) => (v ? new Date(v) : null);
+    const [row] = await tx
+      .update(maintenanceEvents)
+      .set({
+        status: was.status,
+        startsAt: date(was.startsAt),
+        endsAt: date(was.endsAt),
+        reviewRequestedBy: was.reviewRequestedBy ?? null,
+        reviewRequestedAt: date(was.reviewRequestedAt),
+      })
+      .where(eq(maintenanceEvents.id, id))
+      .returning();
+    await syncAircraftStatus(tx, current.aircraftId);
+    await recordAudit(tx, {
+      actorUserId: actor.id,
+      action: "maintenance.status_undo",
+      entityType: "maintenance",
+      entityId: id,
+      before: trail(current),
+      after: trail(row!),
+    });
+    return row!;
   });
 }
 
@@ -201,59 +290,71 @@ export async function deleteMaintenance(db: Db, actor: Actor, id: string) {
   });
 }
 
-/**
- * Four eyes: whoever sent the work to review doesn't approve it too, unless
- * nobody else on the team could (no other admin, finance or dispatch login).
- */
-async function assertSecondPair(tx: Tx, actor: Actor, id: string) {
-  const [sent] = await tx
-    .select({ by: auditLog.actorUserId })
-    .from(auditLog)
-    .where(
-      and(
-        eq(auditLog.entityType, "maintenance"),
-        eq(auditLog.entityId, id),
-        eq(auditLog.action, "maintenance.status"),
-        sql`${auditLog.after}->>'status' = 'review'`,
-      ),
-    )
-    .orderBy(desc(auditLog.createdAt))
-    .limit(1);
-  if (sent?.by !== actor.id) return;
-  const [other] = await tx
-    .select({ id: user.id })
-    .from(user)
-    .where(and(inArray(user.staffRole, ["admin", "finance", "dispatcher"]), ne(user.id, actor.id)))
-    .limit(1);
-  if (other) throw new ConflictError("maintenance_self_review");
-}
-
-/**
- * The jobs in review that this person sent there themselves, and so can't
- * approve (someone else on the team can): the board shows them as waiting.
- */
-export async function sentToReviewByMe(db: Db, actor: Actor, ids: string[]) {
-  authorize(actor, "fleet:read");
-  if (!ids.length) return new Set<string>();
+/** Anyone else on the team who could sign the work off (admin, finance or dispatch). */
+async function anotherApprover(db: Db | Tx, userId: string | null) {
   const [other] = await db
     .select({ id: user.id })
     .from(user)
-    .where(and(inArray(user.staffRole, ["admin", "finance", "dispatcher"]), ne(user.id, actor.id)))
+    .where(and(inArray(user.staffRole, ["admin", "finance", "dispatcher"]), userId ? ne(user.id, userId) : undefined))
     .limit(1);
-  if (!other) return new Set<string>();
+  return Boolean(other);
+}
+
+/**
+ * Four eyes: Done only from review, and whoever sent the work to review doesn't approve it
+ * too, unless nobody else on the team could (no other admin, finance or dispatch login).
+ */
+async function assertSecondPair(tx: Tx, actor: Actor, job: typeof maintenanceEvents.$inferSelect) {
+  if (job.status !== "review") throw new ConflictError("maintenance_needs_review");
+  if (job.reviewRequestedBy !== actor.id) return;
+  if (await anotherApprover(tx, actor.id)) throw new ConflictError("maintenance_self_review");
+}
+
+export type SignOff = {
+  /** Who sent the work to review, and when. */
+  sentBy: string | null;
+  sentAt: Date | null;
+  /** This person sent it, so someone else approves it. */
+  mine: boolean;
+  /** This person may approve it: they didn't send it, or nobody else on the team could. */
+  canApprove: boolean;
+  /** Who signed it off, once done. */
+  approvedBy: string | null;
+  approvedAt: Date | null;
+};
+
+/** Who sent each job to review and who approved it, by name, as the board shows on its cards. */
+export async function reviewSignOff(db: Db, actor: Actor, ids: string[]) {
+  authorize(actor, "fleet:read");
+  const out = new Map<string, SignOff>();
+  if (!ids.length) return out;
+  const approver = alias(user, "approver");
   const rows = await db
-    .selectDistinctOn([auditLog.entityId], { id: auditLog.entityId, by: auditLog.actorUserId })
-    .from(auditLog)
-    .where(
-      and(
-        eq(auditLog.entityType, "maintenance"),
-        inArray(auditLog.entityId, ids),
-        eq(auditLog.action, "maintenance.status"),
-        sql`${auditLog.after}->>'status' = 'review'`,
-      ),
-    )
-    .orderBy(auditLog.entityId, desc(auditLog.createdAt));
-  return new Set(rows.filter((r) => r.by === actor.id).map((r) => r.id));
+    .select({
+      id: maintenanceEvents.id,
+      by: maintenanceEvents.reviewRequestedBy,
+      at: maintenanceEvents.reviewRequestedAt,
+      name: user.name,
+      approvedBy: approver.name,
+      approvedAt: maintenanceEvents.approvedAt,
+    })
+    .from(maintenanceEvents)
+    .leftJoin(user, eq(user.id, maintenanceEvents.reviewRequestedBy))
+    .leftJoin(approver, eq(approver.id, maintenanceEvents.approvedBy))
+    .where(inArray(maintenanceEvents.id, ids));
+  const someoneElse = await anotherApprover(db, actor.id);
+  for (const r of rows) {
+    const mine = r.by === actor.id;
+    out.set(r.id, {
+      sentBy: r.name,
+      sentAt: r.at,
+      mine,
+      canApprove: !mine || !someoneElse,
+      approvedBy: r.approvedBy,
+      approvedAt: r.approvedAt,
+    });
+  }
+  return out;
 }
 
 async function lock(tx: Tx, id: string) {
@@ -270,13 +371,14 @@ export async function applyMaintenanceStatus(
   tx: Tx,
   event: typeof maintenanceEvents.$inferSelect,
   status: MaintenanceStatus,
+  byUserId: string | null = null,
 ) {
   if (!NEXT_STATUS[event.status].includes(status)) throw new ConflictError("invalid_transition");
   const now = new Date();
   const started = status === "in_progress" || status === "review" || status === "done";
-  // Skipping « In progress » (Planned → Review or Done): the work happened, so it
+  // Skipping « In progress » (Planned → Review): the work happened, so it
   // started by now at the latest, even if the planned window was later.
-  const skipped = event.status === "planned" && (status === "review" || status === "done");
+  const skipped = event.status === "planned" && status === "review";
   const [row] = await tx
     .update(maintenanceEvents)
     .set({
@@ -284,6 +386,13 @@ export async function applyMaintenanceStatus(
       // Record when work actually started and ended, unless the planner already said.
       startsAt: started && (!event.startsAt || (skipped && event.startsAt > now)) ? now : event.startsAt,
       endsAt: status === "done" && (!event.endsAt || event.endsAt > now) ? now : event.endsAt,
+      // Who sent it to review stays on the job until it's approved or sent back.
+      ...(status === "review"
+        ? { reviewRequestedBy: byUserId, reviewRequestedAt: now }
+        : status === "in_progress"
+          ? { reviewRequestedBy: null, reviewRequestedAt: null }
+          : {}),
+      ...(status === "done" ? { approvedBy: byUserId, approvedAt: now } : {}),
     })
     .where(eq(maintenanceEvents.id, event.id))
     .returning();

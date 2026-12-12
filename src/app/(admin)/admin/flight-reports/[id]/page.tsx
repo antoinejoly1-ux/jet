@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ReviewForms } from "@/components/billing/review-forms";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Money } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
@@ -24,12 +23,11 @@ import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "@/components/ui/person";
 import { canIssueInvoicesFor } from "@/lib/auth/policy";
 import { previewInvoice } from "@/lib/services/billing";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("flightReports"))("detailTitle") };
 }
-
-const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
 
 /** One flight report: what the pilot declared, the receipts, and what it comes to at the aircraft's rate. */
 export default async function FlightReportPage({ params }: PageProps<"/admin/flight-reports/[id]">) {
@@ -88,7 +86,7 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
         eyebrow={
           <>
             <span className="text-text">{report.registration}</span>
-            <Badge tone={TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
+            <StatusBadge kind="report" status={report.status} />
           </>
         }
         title={`${report.fromAirport} → ${report.toAirport}`}
@@ -389,7 +387,7 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
               <div className="flex justify-between gap-4 pt-2.5">
                 <dt className="text-muted">{t("cols.status")}</dt>
                 <dd>
-                  <Badge tone={TONE[report.status]}>{t(`statuses.${report.status}`)}</Badge>
+                  <StatusBadge kind="report" status={report.status} />
                 </dd>
               </div>
             </dl>

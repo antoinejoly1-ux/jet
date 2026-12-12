@@ -8,7 +8,12 @@ import { addShare, createAircraft, endShare } from "@/lib/services/aircraft";
 import { addBlock, getAvailability, listOwnerAircraft, removeBlock } from "@/lib/services/availability";
 import { cancelFlight, completeFlight, listOwnerFlights, scheduleFlight, updateFlight } from "@/lib/services/flights";
 import { addHours, listHours } from "@/lib/services/ledger";
-import { deleteMaintenance, planMaintenance, setMaintenanceStatus } from "@/lib/services/maintenance";
+import {
+  deleteMaintenance,
+  planMaintenance,
+  setMaintenanceStatus,
+  undoMaintenanceStatus,
+} from "@/lib/services/maintenance";
 import { createOwner } from "@/lib/services/owners";
 import { getIntegrationStatus, linkShare, syncScheduling } from "@/lib/services/scheduling-sync";
 import { createTestDb } from "../support/db";
@@ -168,7 +173,12 @@ describe("maintenance", () => {
     await expect(setMaintenanceStatus(db, dispatcher, job.id, "planned")).rejects.toMatchObject({
       code: "invalid_transition",
     });
-    await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    // Done only from review, and only with a second person's approval.
+    await expect(setMaintenanceStatus(db, dispatcher, job.id, "done")).rejects.toMatchObject({
+      code: "maintenance_needs_review",
+    });
+    await setMaintenanceStatus(db, dispatcher, job.id, "review");
+    await setMaintenanceStatus(db, admin, job.id, "done");
     expect(await status()).toBe("available");
     await expect(setMaintenanceStatus(db, dispatcher, job.id, "cancelled")).rejects.toMatchObject({
       code: "invalid_transition",
@@ -177,7 +187,7 @@ describe("maintenance", () => {
 });
 
 describe("maintenance shortcuts", () => {
-  it("goes from planned straight to done, recording the start and end, and audits it", async () => {
+  it("sends finished work from planned straight to review, recording its start, and audits it", async () => {
     const later = new Date(Date.now() + 5 * 86_400_000);
     const job = await planMaintenance(db, dispatcher, {
       aircraftId: planeId,
@@ -186,11 +196,18 @@ describe("maintenance shortcuts", () => {
       startsAt: later.toISOString().slice(0, 16),
       endsAt: new Date(later.getTime() + 86_400_000).toISOString().slice(0, 16),
     });
+    // Never straight to Done: the four-eyes review can't be skipped (UXS-02, SEC-9).
+    await expect(setMaintenanceStatus(db, dispatcher, job.id, "done")).rejects.toMatchObject({
+      code: "maintenance_needs_review",
+    });
     const before = Date.now();
-    const done = await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    const review = await setMaintenanceStatus(db, dispatcher, job.id, "review");
+    // The work happened by now: its start is pulled back to now, not left in the future.
+    expect(review.startsAt!.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(review.reviewRequestedBy).toBe(dispatcher.id);
+    const done = await setMaintenanceStatus(db, admin, job.id, "done");
     expect(done.status).toBe("done");
-    // The work happened by now: its window is pulled back to now, not left in the future.
-    expect(done.startsAt!.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(done.approvedBy).toBe(admin.id);
     expect(done.endsAt!.getTime()).toBeGreaterThanOrEqual(done.startsAt!.getTime());
     expect(done.endsAt!.getTime()).toBeLessThanOrEqual(Date.now());
     expect((await db.select().from(aircraft).where(eq(aircraft.id, planeId)))[0]!.status).toBe("available");
@@ -200,7 +217,40 @@ describe("maintenance shortcuts", () => {
       .where(eq(auditLog.entityId, job.id))
       .orderBy(desc(auditLog.createdAt))
       .limit(1);
-    expect(audit).toMatchObject({ action: "maintenance.status", before: { status: "planned" } });
+    expect(audit).toMatchObject({
+      action: "maintenance.status",
+      before: { status: "review" },
+      after: { status: "done" },
+    });
+  });
+
+  it("undoes the last move by the same person, restoring the dates, but never an approval", async () => {
+    const job = await planMaintenance(db, dispatcher, {
+      aircraftId: planeId,
+      type: "inspection",
+      title: "Annulable",
+      dueOn: "2026-12-30",
+    });
+    const status = async () => (await db.select().from(aircraft).where(eq(aircraft.id, planeId)))[0]!.status;
+    await setMaintenanceStatus(db, dispatcher, job.id, "in_progress");
+    expect(await status()).toBe("maintenance");
+    // Someone else can't undo it.
+    await expect(undoMaintenanceStatus(db, admin, job.id)).rejects.toMatchObject({ code: "maintenance_undo_expired" });
+    const back = await undoMaintenanceStatus(db, dispatcher, job.id);
+    expect(back).toMatchObject({ status: "planned", startsAt: null });
+    expect(await status()).toBe("available");
+    // An undo is itself not undone again.
+    await expect(undoMaintenanceStatus(db, dispatcher, job.id)).rejects.toMatchObject({
+      code: "maintenance_undo_expired",
+    });
+
+    await setMaintenanceStatus(db, dispatcher, job.id, "review");
+    const sent = await undoMaintenanceStatus(db, dispatcher, job.id);
+    expect(sent).toMatchObject({ status: "planned", reviewRequestedBy: null });
+
+    await setMaintenanceStatus(db, dispatcher, job.id, "review");
+    await setMaintenanceStatus(db, admin, job.id, "done");
+    await expect(undoMaintenanceStatus(db, admin, job.id)).rejects.toMatchObject({ code: "maintenance_undo_expired" });
   });
 
   it("deletes an open job, returns the aircraft to service and keeps the row in the audit", async () => {
@@ -225,7 +275,8 @@ describe("maintenance shortcuts", () => {
 
   it("keeps finished work", async () => {
     const job = await planMaintenance(db, dispatcher, { aircraftId: planeId, type: "other", title: "Lavage" });
-    await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    await setMaintenanceStatus(db, dispatcher, job.id, "review");
+    await setMaintenanceStatus(db, admin, job.id, "done");
     await expect(deleteMaintenance(db, dispatcher, job.id)).rejects.toMatchObject({ code: "maintenance_closed" });
   });
 });
@@ -250,7 +301,14 @@ describe("maintenance review", () => {
     await expect(setMaintenanceStatus(db, dispatcher, job.id, "done")).rejects.toMatchObject({
       code: "maintenance_self_review",
     });
-    await setMaintenanceStatus(db, admin, job.id, "done");
+    // Sent back to work and to review again by someone else: then the first person may approve.
+    await setMaintenanceStatus(db, admin, job.id, "in_progress");
+    await setMaintenanceStatus(db, admin, job.id, "review");
+    await expect(setMaintenanceStatus(db, admin, job.id, "done")).rejects.toMatchObject({
+      code: "maintenance_self_review",
+    });
+    const done = await setMaintenanceStatus(db, dispatcher, job.id, "done");
+    expect(done).toMatchObject({ reviewRequestedBy: admin.id, approvedBy: dispatcher.id });
     expect(await status()).toBe("available");
   });
 

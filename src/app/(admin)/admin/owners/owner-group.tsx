@@ -100,7 +100,7 @@ async function MemberRow({
     m.members > 0 ? (
       <Badge tone="success">{t("accounts", { count: m.members })}</Badge>
     ) : m.invited ? (
-      <Badge tone="accent">{t("invitationPending")}</Badge>
+      <Badge tone="info">{t("invitationPending")}</Badge>
     ) : canInvite ? (
       <Button asChild size="sm" variant="secondary">
         <Link href={`/admin/invitations?owner=${m.id}`}>

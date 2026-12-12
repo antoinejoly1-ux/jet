@@ -1,10 +1,12 @@
 "use client";
 
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, ShieldCheck, Undo2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
+  createContext,
   startTransition,
   useCallback,
+  useContext,
   useEffect,
   useOptimistic,
   useRef,
@@ -13,15 +15,18 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/forms";
 import { idle } from "@/lib/forms";
-import { BOARD_COLUMNS, dragRefusal, type BoardColumn } from "@/lib/maintenance-board";
+import { BOARD_COLUMNS, dragRefusal, undoable, type BoardColumn } from "@/lib/maintenance-board";
 import { cn } from "@/lib/utils";
 
 export type BoardItem = {
   id: string;
   status: BoardColumn;
   title: string;
+  /** The aircraft, for the approval question (« C-GJTA goes back into service »). */
+  registration: string;
   /** In review, sent there by this person: someone else approves it. */
   awaitingOther: boolean;
   /** The card's content, rendered on the server. */
@@ -29,8 +34,25 @@ export type BoardItem = {
 };
 
 type MoveAction = (id: string, status: BoardColumn, prev: FormState) => Promise<FormState>;
+type UndoAction = (id: string, prev: FormState) => Promise<FormState>;
 
-const DOT = { planned: "bg-accent", in_progress: "bg-warning", review: "bg-muted", done: "bg-success" } as const;
+/** Each column's dot, in the maintenance status tones (src/lib/status.ts), never the accent. */
+const DOT = { planned: "bg-faint", in_progress: "bg-info", review: "bg-warning", done: "bg-success" } as const;
+
+/**
+ * What the cards' buttons call, so a click and a drag go through the same path: the same
+ * confirmation before Done, the same « Undo » after any other move.
+ */
+const BoardContext = createContext<{ request: (id: string, to: BoardColumn) => void } | null>(null);
+export const useMaintenanceBoard = () => useContext(BoardContext);
+
+/** How long « Undo » stays on screen after a move. */
+const UNDO_MS = 6000;
+
+type Notice =
+  | { key: number; kind: "error"; text: string }
+  | { key: number; kind: "done"; text: string }
+  | { key: number; kind: "undo"; text: string; id: string; title: string; from: BoardColumn };
 /** A touch has to rest this long on a card before it lifts, so a swipe still scrolls the board. */
 const LONG_PRESS_MS = 250;
 /** How far a mouse moves before a press becomes a drag (a shorter move is a click). */
@@ -62,19 +84,23 @@ type Drag = {
 };
 
 /**
- * The maintenance board's columns, with cards that can be dragged to a later
+ * The maintenance board's columns, with cards that can be dragged to the next
  * column (mouse, pen or a long press on touch). A drop moves the card at once
  * and asks the server; if the service refuses, the card goes back and the
- * reason shows. The buttons on each card stay for keyboards and screen readers.
+ * reason shows. Done asks first (it closes the job and puts the aircraft back
+ * in service); every other move can be undone for a few seconds. The buttons
+ * on each card take the same path, for keyboards and screen readers.
  */
 export function MaintenanceBoard({
   items,
   canWrite,
   moveAction,
+  undoAction,
 }: {
   items: BoardItem[];
   canWrite: boolean;
   moveAction: MoveAction;
+  undoAction: UndoAction;
 }) {
   const t = useTranslations("maintenance");
   const te = useTranslations("formErrors");
@@ -84,7 +110,9 @@ export function MaintenanceBoard({
   );
   const [drag, setDrag] = useState<Drag | null>(null);
   const [over, setOver] = useState<BoardColumn | null>(null);
-  const [notice, setNotice] = useState<{ key: number; text: string } | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [approving, setApproving] = useState<BoardItem | null>(null);
+  const confirmDialog = useRef<HTMLDialogElement>(null);
   const [announcement, setAnnouncement] = useState("");
 
   const press = useRef<Press | null>(null);
@@ -94,27 +122,92 @@ export function MaintenanceBoard({
   const scroller = useRef<HTMLDivElement>(null);
   const detach = useRef<() => void>(() => {});
 
-  const column = useCallback((c: BoardColumn) => t(`columns.${c}`), [t]);
+  const ts = useTranslations("status");
+  // The columns read exactly as the status badges do elsewhere.
+  const column = useCallback((c: BoardColumn) => ts(`maintenance.${c}`), [ts]);
   const refusalText = useCallback(
     (from: BoardColumn, to: BoardColumn, awaitingOther: boolean) => {
       const r = dragRefusal(from, to, awaitingOther);
       if (!r) return null;
       if (r.reason === "noWayBack") return t("board.noWayBack", { column: column(to) });
+      if (r.reason === "needsReview") return t("board.needsReview");
       return te(r.reason);
     },
     [t, te, column],
   );
 
   const tell = useCallback((text: string) => {
-    setNotice({ key: Date.now(), text });
+    setNotice({ key: Date.now(), kind: "error", text });
     setAnnouncement(text);
   }, []);
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 6000);
+    const timer = setTimeout(() => setNotice(null), notice.kind === "done" ? 4000 : UNDO_MS);
     return () => clearTimeout(timer);
   }, [notice]);
+
+  /** Moves a card for real: at once on screen, then on the server; back with the reason if refused. */
+  const perform = useCallback(
+    (item: BoardItem, to: BoardColumn) => {
+      const from = item.status;
+      setAnnouncement(t("board.moved", { title: item.title, column: column(to) }));
+      startTransition(async () => {
+        move({ id: item.id, status: to });
+        const result = await moveAction(item.id, to, idle);
+        if (result.status === "error") {
+          const reason = result.code && te.has(result.code) ? te(result.code) : te("generic");
+          tell(t("board.reverted", { title: item.title, column: column(from), reason }));
+          return;
+        }
+        if (to === "done") {
+          const text = t("board.approved", { registration: item.registration });
+          setNotice({ key: Date.now(), kind: "done", text });
+          setAnnouncement(text);
+        } else if (undoable(from, to)) {
+          const text = t("board.movedShort", { column: column(to) });
+          setNotice({ key: Date.now(), kind: "undo", text, id: item.id, title: item.title, from });
+        }
+      });
+    },
+    [t, te, column, tell, move, moveAction],
+  );
+
+  const undo = useCallback(
+    (n: Extract<Notice, { kind: "undo" }>) => {
+      setNotice(null);
+      startTransition(async () => {
+        move({ id: n.id, status: n.from });
+        const result = await undoAction(n.id, idle);
+        if (result.status === "error") {
+          const reason = result.code && te.has(result.code) ? te(result.code) : te("generic");
+          tell(reason);
+          return;
+        }
+        setAnnouncement(t("board.undone", { title: n.title, column: column(n.from) }));
+      });
+    },
+    [t, te, column, tell, move, undoAction],
+  );
+
+  /** A move asked for by a drop or a button: refused with its reason, confirmed first if it closes the job. */
+  const request = useCallback(
+    (id: string, to: BoardColumn) => {
+      const item = board.find((i) => i.id === id);
+      if (!item || item.status === to) return;
+      const refused = refusalText(item.status, to, item.awaitingOther);
+      if (refused) return tell(refused);
+      if (to === "done") {
+        setApproving(item);
+        requestAnimationFrame(() => confirmDialog.current?.showModal());
+        return;
+      }
+      perform(item, to);
+    },
+    [board, refusalText, tell, perform],
+  );
+
+  const closeConfirm = () => confirmDialog.current?.close();
 
   const hitColumn = useCallback((x: number, y: number) => {
     const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-column]");
@@ -158,22 +251,9 @@ export function MaintenanceBoard({
         setAnnouncement(t("board.dropped", { title: item?.title ?? "" }));
         return;
       }
-      const refused = refusalText(p.from, target, item.awaitingOther);
-      if (refused) {
-        tell(refused);
-        return;
-      }
-      setAnnouncement(t("board.moved", { title: item.title, column: column(target) }));
-      startTransition(async () => {
-        move({ id: item.id, status: target });
-        const result = await moveAction(item.id, target, idle);
-        if (result.status === "error") {
-          const reason = result.code && te.has(result.code) ? te(result.code) : te("generic");
-          tell(t("board.reverted", { title: item.title, column: column(p.from), reason }));
-        }
-      });
+      request(item.id, target);
     },
-    [items, t, te, column, refusalText, tell, move, moveAction],
+    [items, t, request],
   );
 
   const lift = useCallback(() => {
@@ -280,37 +360,57 @@ export function MaintenanceBoard({
   const dragged = drag ? board.find((i) => i.id === drag.id) : undefined;
 
   return (
-    <>
+    <BoardContext.Provider value={{ request }}>
       <div ref={scroller} className="-mx-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">
         <div className={cn("grid min-w-[1040px] grid-cols-4 gap-3 lg:min-w-0", drag && "select-none")}>
           {BOARD_COLUMNS.map((c) => {
             const rows = board.filter((r) => r.status === c).slice(0, c === "done" ? 30 : 100);
-            const allowed =
-              drag && dragged ? c === drag.from || !dragRefusal(drag.from, c, dragged.awaitingOther) : true;
+            const refusal =
+              drag && dragged && c !== drag.from ? dragRefusal(drag.from, c, dragged.awaitingOther) : null;
+            const allowed = !refusal;
             const target = drag && over === c && c !== drag.from && allowed;
+            // Dragging finished work towards Done: the column says where approval happens instead.
+            const explain = refusal?.reason === "needsReview";
             return (
               <section
                 key={c}
                 data-column={c}
                 aria-labelledby={`col-${c}`}
                 className={cn(
-                  "bg-surface-sunken border-border/60 flex min-h-48 flex-col gap-2 rounded-xl border p-2 transition-[opacity,box-shadow,background-color] duration-150",
-                  drag && !allowed && "opacity-40",
+                  "bg-surface-sunken border-border/60 relative flex min-h-48 flex-col gap-2 rounded-xl border p-2 transition-[opacity,box-shadow,background-color] duration-150",
+                  drag && !allowed && !explain && "opacity-40",
                   // Inset, so the scroller (overflow on both axes) can't crop the outline's top.
                   target && "bg-accent-soft ring-accent/60 ring-2 ring-inset",
                 )}
               >
-                <h2 id={`col-${c}`} className="flex h-9 items-center gap-2 px-2 text-[13px] font-medium">
-                  <span className={cn("size-2 rounded-full", DOT[c])} aria-hidden />
-                  {column(c)}
-                  <span className="text-muted tabular text-[13px] font-normal">{rows.length}</span>
-                </h2>
+                <div className="px-2 pt-1.5 pb-1">
+                  <h2 id={`col-${c}`} className="flex items-center gap-2 text-[13px] leading-5 font-medium">
+                    <span className={cn("size-2 rounded-full", DOT[c])} aria-hidden />
+                    {column(c)}
+                    <span className="text-muted tabular text-[13px] font-normal">{rows.length}</span>
+                  </h2>
+                  <p className="text-muted mt-0.5 min-h-8 pl-4 text-xs leading-4 text-pretty">
+                    {t(`columnHints.${c}`)}
+                  </p>
+                </div>
+                {explain ? (
+                  <div
+                    role="note"
+                    className="animate-rise bg-surface border-warning/40 absolute inset-x-2 top-16 z-[80] flex flex-col gap-1.5 rounded-lg border border-dashed p-3 text-xs leading-relaxed"
+                  >
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium">
+                      <ShieldCheck className="text-warning size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+                      {t("board.needsReviewTitle")}
+                    </span>
+                    <span className="text-muted">{t("board.needsReview")}</span>
+                  </div>
+                ) : null}
                 {rows.length === 0 ? (
-                  <p className="border-border text-faint mx-0.5 rounded-lg border border-dashed px-2 py-6 text-center text-xs">
+                  <p className="border-border text-muted mx-0.5 rounded-lg border border-dashed px-2 py-6 text-center text-xs">
                     {t("columnEmpty")}
                   </p>
                 ) : (
-                  <ul className="flex flex-col gap-2">
+                  <ul className={cn("flex flex-col gap-2 transition-opacity", explain && "opacity-30")}>
                     {rows.map((r) => {
                       const draggable = canWrite && r.status !== "done";
                       return (
@@ -342,7 +442,11 @@ export function MaintenanceBoard({
               ref={overlay}
               aria-hidden
               inert
-              className="pointer-events-none fixed z-[70] cursor-grabbing"
+              className={cn(
+                "pointer-events-none fixed z-[70] cursor-grabbing transition-opacity",
+                // Over a column that refuses the card, the ghost fades so the column's explanation reads.
+                over && over !== drag.from && dragRefusal(drag.from, over, dragged.awaitingOther) && "opacity-40",
+              )}
               style={{ left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width }}
             >
               <div className="bg-surface border-border shadow-float scale-[1.02] rotate-1 rounded-lg border p-3">
@@ -358,11 +462,21 @@ export function MaintenanceBoard({
       {notice ? (
         <div
           key={notice.key}
-          role="alert"
-          className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-xl border py-2 pr-2 pl-4 text-sm lg:bottom-8"
+          role={notice.kind === "error" ? "alert" : "status"}
+          className="animate-rise border-border bg-surface shadow-float fixed inset-x-4 bottom-24 z-[60] mx-auto flex max-w-md items-center gap-3 overflow-hidden rounded-xl border py-2 pr-2 pl-4 text-sm lg:bottom-8"
         >
-          <AlertCircle className="text-danger size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+          {notice.kind === "error" ? (
+            <AlertCircle className="text-danger size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+          ) : (
+            <CheckCircle2 className="text-success size-5 shrink-0" strokeWidth={1.5} aria-hidden />
+          )}
           <span className="flex-1">{notice.text}</span>
+          {notice.kind === "undo" ? (
+            <Button type="button" size="sm" variant="secondary" onClick={() => undo(notice)}>
+              <Undo2 aria-hidden />
+              {t("board.undo")}
+            </Button>
+          ) : null}
           <button
             type="button"
             onClick={() => setNotice(null)}
@@ -371,8 +485,58 @@ export function MaintenanceBoard({
           >
             <X className="size-4" aria-hidden />
           </button>
+          {notice.kind === "undo" ? (
+            // How long « Undo » stays: a hairline that drains along the bottom edge.
+            <span
+              aria-hidden
+              className="bg-accent/50 animate-drain absolute bottom-0 left-0 h-0.5"
+              style={{ animationDuration: `${UNDO_MS}ms` }}
+            />
+          ) : null}
         </div>
       ) : null}
-    </>
+      <dialog
+        ref={confirmDialog}
+        aria-labelledby="approve-title"
+        aria-describedby="approve-body"
+        onClose={() => setApproving(null)}
+        onClick={(e) => {
+          if (e.target === confirmDialog.current) closeConfirm();
+        }}
+        className="bg-surface text-text border-border shadow-float m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      >
+        {approving ? (
+          <div className="flex flex-col gap-5 p-6">
+            <span className="bg-success/12 text-success flex size-11 items-center justify-center rounded-full">
+              <ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div>
+              <h2 id="approve-title" className="text-lg leading-6 font-normal tracking-[-0.01em] text-balance">
+                {t("approve.title", { title: approving.title })}
+              </h2>
+              <p id="approve-body" className="text-muted mt-2 text-sm leading-relaxed">
+                {t("approve.body", { registration: approving.registration })}
+              </p>
+            </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="ghost" onClick={closeConfirm}>
+                {t("approve.cancel")}
+              </Button>
+              <Button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  const item = approving;
+                  closeConfirm();
+                  perform(item, "done");
+                }}
+              >
+                {t("approve.confirm")}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </dialog>
+    </BoardContext.Provider>
   );
 }

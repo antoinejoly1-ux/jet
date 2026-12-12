@@ -5,7 +5,6 @@ import Link from "next/link";
 import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterPills } from "@/components/ui/filter-pills";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
@@ -20,12 +19,12 @@ import { formatHours, formatMoney } from "@/lib/format";
 import { listToInvoice } from "@/lib/services/billing";
 import { listReportsForReview } from "@/lib/services/flight-reports";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("flightReports") };
 }
 
-const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
 const VIEWS = ["all", "waiting", "toInvoice", "decided"] as const;
 type View = (typeof VIEWS)[number];
 
@@ -124,11 +123,11 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
                 <span className="text-faint">{t("noExpenses")}</span>
               )}
               <span className="mt-1 block sm:hidden">
-                <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
+                <StatusBadge kind="report" status={r.status} />
               </span>
             </TD>
             <TD className="hidden sm:table-cell">
-              <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
+              <StatusBadge kind="report" status={r.status} />
             </TD>
             <TD className="hidden sm:table-cell">
               <ChevronRight className="text-faint size-4" aria-hidden />

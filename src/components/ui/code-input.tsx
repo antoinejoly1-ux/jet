@@ -67,7 +67,7 @@ export function CodeInput({
               key={i}
               className={cn(
                 "bg-surface tabular flex h-14 w-full max-w-12 items-center justify-center rounded-md border text-2xl font-semibold transition-colors",
-                active ? "border-ring ring-ring/30 ring-2" : "border-border",
+                active ? "border-ring ring-ring/30 ring-2" : "border-input-border",
                 invalid && "border-danger",
               )}
             >

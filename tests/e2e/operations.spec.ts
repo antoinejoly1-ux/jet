@@ -134,8 +134,17 @@ test("starting and finishing maintenance takes the aircraft out of service and b
   await page.context().clearCookies({ name: /session_token|session_data/ });
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/maintenance");
+  // The card says who sent it; approving asks once, since it closes the job for good.
+  await expect(card()).toContainText("Envoyée en vérification par Danielle Morin");
   await card().getByRole("button", { name: "Approuver" }).click();
-  await expect(page.getByRole("region", { name: /^Terminé/ })).toContainText(title);
+  await page.getByRole("dialog").getByRole("button", { name: "Approuver et fermer" }).click();
+  await expect(page.getByRole("region", { name: /^Terminée/ })).toContainText(title);
+  await expect(
+    page
+      .getByRole("region", { name: /^Terminée/ })
+      .getByRole("listitem")
+      .filter({ hasText: title }),
+  ).toContainText("Approuvée par Alexandre Bouchard");
   await page.goto("/admin/aircraft");
   await expect(page.getByRole("listitem").filter({ hasText: "C-GJTC" })).toContainText("Disponible");
 });
@@ -158,7 +167,7 @@ async function dragTo(page: Page, from: Locator, to: Locator) {
   await page.mouse.up();
 }
 
-test("dragging a card from Planifié to En cours starts the job", async ({ page }, testInfo) => {
+test("dragging a card from Prévue to En cours starts the job", async ({ page }, testInfo) => {
   const title = `Glisser e2e ${testInfo.project.name} ${Date.now()}`;
   await signIn(page, "dispatch@jet.test");
   await page.goto("/admin/maintenance/new");
@@ -169,7 +178,7 @@ test("dragging a card from Planifié to En cours starts the job", async ({ page 
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("Maintenance enregistrée.")).toBeVisible();
 
-  const planned = page.getByRole("region", { name: /^Planifié/ });
+  const planned = page.getByRole("region", { name: /^Prévue/ });
   const inProgress = page.getByRole("region", { name: /^En cours/ });
   const card = planned.getByRole("listitem").filter({ hasText: title });
   await expect(card).toBeVisible();
@@ -179,7 +188,7 @@ test("dragging a card from Planifié to En cours starts the job", async ({ page 
   await expect(planned).not.toContainText(title);
 
   if (testInfo.project.name === "desktop") {
-    // Started work can't go back to Planifié: refused, with the reason, and the card stays put.
+    // Started work can't go back to Prévue: refused, with the reason, and the card stays put.
     await dragTo(page, inProgress.getByRole("listitem").filter({ hasText: title }).getByText(title), planned);
     await expect(page.getByRole("alert").filter({ hasText: "ne peuvent pas revenir" })).toBeVisible();
     await expect(inProgress).toContainText(title);
@@ -201,7 +210,7 @@ test("dragging a card from Planifié to En cours starts the job", async ({ page 
   await expect(page.getByRole("region", { name: /^En cours/ })).not.toContainText(title);
 });
 
-test("planning from the board's sheet, then dragging the card straight from Planifié to Terminé", async ({
+test("planning from the board's sheet; finished work goes to review, never straight to Done, and Undo puts it back", async ({
   page,
 }, testInfo) => {
   const title = `Déjà fait e2e ${testInfo.project.name} ${Date.now()}`;
@@ -220,29 +229,32 @@ test("planning from the board's sheet, then dragging the card straight from Plan
   await expect(sheet).toBeHidden();
   await expect(page.getByText("Maintenance enregistrée.")).toBeVisible();
 
-  const planned = page.getByRole("region", { name: /^Planifié/ });
-  const done = page.getByRole("region", { name: /^Terminé/ });
+  const planned = page.getByRole("region", { name: /^Prévue/ });
+  const review = page.getByRole("region", { name: /^En vérification/ });
+  const done = page.getByRole("region", { name: /^Terminée/ });
+  const card = () => planned.getByRole("listitem").filter({ hasText: title });
   await expect(planned).toContainText(title);
-  if (testInfo.project.name !== "desktop") {
-    // On a phone, Terminé is three columns away, off screen: the drag itself is checked on desktop.
-    const card = planned.getByRole("listitem").filter({ hasText: title });
-    await card.getByRole("button", { name: "Autres actions" }).click();
-    await card.getByRole("button", { name: "Annuler les travaux" }).click();
-    await page.getByRole("button", { name: "Annuler les travaux" }).last().click();
-    await expect(planned).not.toContainText(title);
-    return;
+  if (testInfo.project.name === "desktop") {
+    // On a phone, Terminée is three columns away, off screen: the drags themselves are checked on desktop.
+    // Done needs a second person: dropped there, the card stays put and the board says where approval happens.
+    await dragTo(page, card().getByText(title), done);
+    await expect(page.getByRole("alert").filter({ hasText: "Envoyez d’abord le travail" })).toBeVisible();
+    await expect(planned).toContainText(title);
+    await expect(done).not.toContainText(title);
+
+    // Work already finished goes straight to review instead, and « Annuler » takes it back for a few seconds.
+    await dragTo(page, card().getByText(title), review);
+    await expect(review).toContainText(title);
+    await page.getByRole("button", { name: "Annuler", exact: true }).click();
+    await expect(planned).toContainText(title);
+    await page.reload();
+    await expect(page.getByRole("region", { name: /^Prévue/ })).toContainText(title);
   }
-  await dragTo(page, planned.getByRole("listitem").filter({ hasText: title }).getByText(title), done);
-  await expect(done).toContainText(title);
-  // It sticks, with its completion recorded, and the aircraft never left service.
-  await page.reload();
-  const card = page
-    .getByRole("region", { name: /^Terminé/ })
-    .getByRole("listitem")
-    .filter({ hasText: title });
-  await expect(card).toContainText("Terminé le");
-  await page.goto("/admin/aircraft");
-  await expect(page.getByRole("listitem").filter({ hasText: "C-GUVR" })).toContainText("Disponible");
+  // Leave the aircraft as it was for the other tests.
+  await card().getByRole("button", { name: "Autres actions" }).click();
+  await card().getByRole("button", { name: "Annuler les travaux" }).click();
+  await page.getByRole("button", { name: "Annuler les travaux" }).last().click();
+  await expect(planned).not.toContainText(title);
 });
 
 test("deleting a job from its « ⋯ » menu", async ({ page }, testInfo) => {

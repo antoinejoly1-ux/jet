@@ -7,10 +7,8 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { RouteLabel, routeText } from "@/components/flights/route-label";
 import { RouteMap } from "@/components/tracking/route-map";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { LiveDot } from "@/components/ui/live-dot";
 import { Person } from "@/components/ui/person";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { airport } from "@/lib/airports";
@@ -20,12 +18,11 @@ import { formatHours } from "@/lib/format";
 import { NotFoundError } from "@/lib/services/errors";
 import { getOwnerFlightDetail } from "@/lib/services/flight-detail";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("flights") };
 }
-
-const STATUS_TONE = { scheduled: "accent", completed: "success", cancelled: "neutral" } as const;
 
 /**
  * One of the owner's flights, as a trip page (TravelPerk): the route as the
@@ -36,7 +33,6 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
   const viewer = await requireAccess();
   const { id } = await params;
   const t = await getTranslations("ownerFlightDetail");
-  const tf = await getTranslations("flights");
   const format = await getFormatter();
   const locale = await getLocale();
   const { flight, photoUrl, route, inAir, pilotName, pilotImage, reportedMinutes, invoiceId } =
@@ -62,14 +58,7 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
   const to = airport(flight.toAirport);
   const cancelled = flight.status === "cancelled";
 
-  const status = inAir ? (
-    <Badge tone="success" className="gap-1.5">
-      <LiveDot className="size-2" />
-      {t("inAir")}
-    </Badge>
-  ) : (
-    <Badge tone={STATUS_TONE[flight.status]}>{tf(`statuses.${flight.status}`)}</Badge>
-  );
+  const status = <StatusBadge kind="flight" status={inAir ? "in_flight" : flight.status} />;
 
   return (
     <>

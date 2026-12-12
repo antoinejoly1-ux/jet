@@ -31,7 +31,9 @@ export function SignUpForm({
   const [pending, setPending] = useState(false);
   const invited = Boolean(defaultEmail);
   /** Providers first; email opens into an address field, then asks for a name and a password. */
-  const [step, setStep] = useState<"choose" | "email" | "details">(invited ? "details" : "choose");
+  const [step, setStep] = useState<"choose" | "email" | "details">(
+    invited ? "details" : social.length ? "choose" : "email",
+  );
   const emailInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -118,6 +120,7 @@ export function SignUpForm({
             onChange={(email) => setTyped((was) => ({ ...was, email }))}
             inputRef={emailInput}
             arrow={step === "email"}
+            hint={!social.length && step === "email" ? t("emailOnlyHintSignUp") : undefined}
           />
           {step === "details" ? (
             <div className="animate-rise flex flex-col gap-5">

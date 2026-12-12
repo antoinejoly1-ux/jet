@@ -2,7 +2,6 @@ import { Download, Eye, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DownloadLink } from "@/components/ui/download-link";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,12 +15,11 @@ import { formatMoney } from "@/lib/format";
 import { listOwnerInvoices } from "@/lib/services/invoices";
 import { zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
-
-const TONE = { issued: "accent", overdue: "danger", paid: "success", void: "neutral" } as const;
 
 /** The columns, shared by the header row and every invoice row (desktop). */
 const COLUMNS =
@@ -133,7 +131,7 @@ export default async function OwnerInvoicesPage() {
                       {formatMoney(r.totalCents, r.currency, locale)}
                     </span>
                     <span className="col-start-2 row-start-2 justify-self-end md:col-auto md:row-auto md:justify-self-start">
-                      <Badge tone={TONE[status]}>{t(`statuses.${status}`)}</Badge>
+                      <StatusBadge kind="invoice" status={status} />
                     </span>
                     {view && download ? (
                       <span className="col-span-2 -mb-1 -ml-2 flex gap-0.5 md:col-auto md:m-0 md:justify-end">

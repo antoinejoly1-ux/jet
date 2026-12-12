@@ -59,7 +59,11 @@ export async function finishWelcomeAction(formData?: FormData) {
   // Straight to the destination: redirecting an action to the /start route handler leaves /start in the address bar.
   const to = await landingPath(viewer);
   // "Faire une première demande de vol": Home opens the request sheet.
-  redirect(formData?.get("then") === "request" && to === "/" ? "/?request=1" : to);
+  const then = formData?.get("then");
+  // « Protéger mon compte », offered to staff when the code isn't required: the guided setup, then on.
+  if (then === "secure" && viewer.staffRole && !viewer.twoFactorEnabled)
+    redirect(`/setup-2fa?next=${encodeURIComponent(to)}` as never);
+  redirect(then === "request" && to === "/" ? "/?request=1" : to);
 }
 
 /** « Revoir la visite » in Settings: the tour again, from the start. */

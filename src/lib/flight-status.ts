@@ -5,6 +5,7 @@
  * waits for its flight time (« À clôturer »). One rule, used everywhere a
  * flight shows its status, so the map, the lists and the detail page agree.
  */
+import { STATUS_TONES } from "./status";
 
 export type FlightStatus = "scheduled" | "completed" | "cancelled";
 export type FlightDisplayStatus = FlightStatus | "in_flight" | "to_close";
@@ -21,10 +22,5 @@ export function flightDisplayStatus(
   return lands > now ? "in_flight" : "to_close";
 }
 
-export const FLIGHT_STATUS_TONE = {
-  scheduled: "accent",
-  in_flight: "accent",
-  to_close: "warning",
-  completed: "success",
-  cancelled: "neutral",
-} as const satisfies Record<FlightDisplayStatus, string>;
+/** The tone of each flight status: prefer <StatusBadge kind="flight">, which also carries the live dot. */
+export const FLIGHT_STATUS_TONE = STATUS_TONES.flight;
