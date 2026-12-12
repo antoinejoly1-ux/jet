@@ -16,6 +16,7 @@ import { listOpenFlightRequests } from "@/lib/services/flight-requests";
 import { listOwnerFlights } from "@/lib/services/flights";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { flightDisplayStatus } from "@/lib/flight-status";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,7 +68,9 @@ export default async function OwnerFlightsPage() {
   );
 
   const flightRow = (f: Row) => {
-    const flying = f.status === "scheduled" && f.departsAt <= now;
+    // Landed but not yet closed by the team: for the owner, the flight is done.
+    const shown = flightDisplayStatus(f, now);
+    const flying = shown === "in_flight";
     const cancelled = f.status === "cancelled";
     const duration = f.flightMinutes && f.status === "completed" ? formatHours(f.flightMinutes, locale) : null;
     return (
@@ -97,7 +100,7 @@ export default async function OwnerFlightsPage() {
           <div className="flex items-center justify-end gap-2">
             <StatusBadge
               kind="flight"
-              status={flying ? "in_flight" : f.status}
+              status={shown === "to_close" ? "completed" : shown}
               className={cn(!flying && duration && "hidden md:inline-flex")}
             />
             {/* Phones: a flown leg shows its time on the right, like an amount in a statement. */}

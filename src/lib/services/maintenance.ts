@@ -14,7 +14,7 @@ import type { Db, Tx } from "@/lib/db";
 import { aircraft, auditLog, maintenanceEvents, shares, user } from "@/lib/db/schema";
 import { authorize, type Actor } from "@/lib/auth/policy";
 import { maintenanceInput, type MaintenanceInput } from "@/lib/validation/operations";
-import { OPERATOR_TIME_ZONE } from "@/lib/time";
+import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { recordAudit } from "./audit";
 import { emit } from "./outbox";
 import { notifyOwnerMembers, sendPendingEmails, type PendingEmail } from "./owner-notifications";
@@ -131,8 +131,13 @@ export async function planMaintenance(db: Db, actor: Actor, raw: MaintenanceInpu
             tx,
             h.ownerId,
             "maintenance.planned",
-            (locale) => ({ aircraft: plane.registration, when: when(locale) }),
-            { template: "maintenancePlanned", path: "/aircraft" },
+            // The day, raw: each reader's language writes it out (see notificationValues).
+            { aircraft: plane.registration, when: zonedDay(startsAt) },
+            {
+              template: "maintenancePlanned",
+              path: "/aircraft",
+              vars: (locale) => ({ aircraft: plane.registration, when: when(locale) }),
+            },
           )),
         );
     }

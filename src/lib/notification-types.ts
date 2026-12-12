@@ -1,3 +1,4 @@
+import { formatMoney } from "./format";
 import { localeTag } from "./locale";
 import { OPERATOR_TIME_ZONE } from "./time";
 
@@ -68,6 +69,7 @@ export const OPTIONAL_EMAIL_TYPES = (Object.keys(NOTIFICATION_TYPES) as Notifica
 
 export const isNotificationType = (t: string): t is NotificationType => t in NOTIFICATION_TYPES;
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/;
 
 /**
@@ -89,16 +91,26 @@ export function formatNotificationTime(at: Date, locale: string, zone: string = 
 /**
  * Stored values are raw: whole numbers go back to numbers so messages can pluralize on them, and
  * instants (ISO, UTC) are written out in the reader's language at render time, in the zone stored
- * beside them (`whenTz` for `when`). Text stored already formatted by older versions shows as is.
+ * beside them (`whenTz` for `when`). A calendar day ("2026-12-25") is written out as a long date,
+ * and an amount in cents with its currency beside it (`amountCurrency` for `amount`) as money.
+ * Text stored already formatted by older versions shows as is.
  */
 export const notificationValues = (data: Record<string, string>, locale = "en") =>
   Object.fromEntries(
-    Object.entries(data).map(([k, v]) => [
-      k,
-      /^\d+$/.test(v)
-        ? Number(v)
-        : ISO_INSTANT.test(v)
-          ? formatNotificationTime(new Date(v), locale, data[`${k}Tz`] || OPERATOR_TIME_ZONE)
-          : v,
-    ]),
+    Object.entries(data).map(([k, v]) => {
+      const currency = data[`${k}Currency`];
+      if ((currency === "CAD" || currency === "USD") && /^-?\d+$/.test(v))
+        return [k, formatMoney(Number(v), currency, locale)];
+      if (/^\d+$/.test(v)) return [k, Number(v)];
+      if (ISO_DAY.test(v))
+        return [
+          k,
+          new Intl.DateTimeFormat(localeTag(locale), { dateStyle: "long", timeZone: "UTC" }).format(
+            new Date(`${v}T12:00:00Z`),
+          ),
+        ];
+      if (ISO_INSTANT.test(v))
+        return [k, formatNotificationTime(new Date(v), locale, data[`${k}Tz`] || OPERATOR_TIME_ZONE)];
+      return [k, v];
+    }),
   );

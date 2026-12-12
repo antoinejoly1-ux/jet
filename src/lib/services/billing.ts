@@ -379,8 +379,17 @@ export async function issueInvoice(
       tx,
       draft.ownerId,
       "invoice.issued",
-      { number, amount: formatMoney(draft.totalCents, "CAD", "fr"), aircraft: draft.registration },
-      { template: "invoiceIssued", path: `/invoices/${invoice!.id}` },
+      // Raw cents: each reader's language writes the amount out (see notificationValues).
+      { number, amount: String(draft.totalCents), amountCurrency: "CAD", aircraft: draft.registration },
+      {
+        template: "invoiceIssued",
+        path: `/invoices/${invoice!.id}`,
+        vars: (locale) => ({
+          number,
+          amount: formatMoney(draft.totalCents, "CAD", locale),
+          aircraft: draft.registration,
+        }),
+      },
     );
     return { invoice: invoice!, emails };
   });

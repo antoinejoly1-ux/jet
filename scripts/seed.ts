@@ -1428,8 +1428,6 @@ async function main() {
   );
 
   // The bell. Jean's: what happened on his account lately, the newest still unread.
-  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Montreal", ...opts }).format(d);
   const [lastInvoice] = await db
     .select()
     .from(s.invoices)
@@ -1456,7 +1454,7 @@ async function main() {
   };
   const maintenancePlanned = {
     type: "maintenance.planned",
-    data: { aircraft: "C-GJTA", when: fmt(inspection, { dateStyle: "long" }) },
+    data: { aircraft: "C-GJTA", when: zonedDay(inspection) },
     createdAt: ago(6, "11:30"),
   };
   await db.insert(s.notifications).values([
@@ -1470,9 +1468,8 @@ async function main() {
             type: "invoice.issued",
             data: {
               number: lastInvoice.number,
-              amount: new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(
-                lastInvoice.totalCents / 100,
-              ),
+              amount: String(lastInvoice.totalCents),
+              amountCurrency: lastInvoice.currency,
               aircraft: "C-GJTA",
             },
             createdAt: zonedLocalToUtc(`${lastInvoice.issuedOn}T09:00`)!,

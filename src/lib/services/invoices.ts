@@ -248,10 +248,19 @@ export async function createInvoice(db: Db, actor: Actor, raw: InvoiceInput) {
       "invoice.issued",
       {
         number: invoice.number,
-        amount: formatMoney(invoice.totalCents, invoice.currency, "fr"),
+        amount: String(invoice.totalCents),
+        amountCurrency: invoice.currency,
         aircraft: share.registration,
       },
-      { template: "invoiceIssued", path: "/invoices" },
+      {
+        template: "invoiceIssued",
+        path: "/invoices",
+        vars: (locale) => ({
+          number: invoice.number,
+          amount: formatMoney(invoice.totalCents, invoice.currency, locale),
+          aircraft: share.registration,
+        }),
+      },
     );
     return { invoice, emails };
   });
