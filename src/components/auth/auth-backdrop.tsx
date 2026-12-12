@@ -39,8 +39,8 @@ function onMotionPreference(change: () => void) {
 }
 
 /**
- * The photographs beside the account screens: a tall rounded panel on the left on a
- * desktop, a banner across the top on a phone. Sign-in and sign-up play a short story
+ * The photographs beside the account screens: a tall rounded panel on the left, on a
+ * desktop only (phones go straight to the form). Sign-in and sign-up play a short story
  * with progress bars; a click moves to the next photograph. Decorative, so hidden from
  * screen readers: the form beside it says everything that matters.
  */
@@ -64,7 +64,7 @@ export function AuthPhoto() {
   }, [current, story, still, slides.length]);
 
   return (
-    <div className="relative h-[248px] sm:h-[300px] lg:sticky lg:top-0 lg:h-dvh lg:p-3" aria-hidden>
+    <div className="relative hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-3" aria-hidden>
       <div
         className={cn("theme-dark relative isolate h-full overflow-hidden lg:rounded-2xl", story && "cursor-pointer")}
         onClick={story ? () => setIndex((current + 1) % slides.length) : undefined}
@@ -77,7 +77,7 @@ export function AuthPhoto() {
             fill
             priority={i === 0}
             // A landscape photograph fills a panel taller than it is wide: it is cropped to the height.
-            sizes="(min-width: 1024px) 150vh, 100vw"
+            sizes="150vh"
             placeholder="blur"
             className={cn(
               "object-cover transition-opacity duration-1000",

@@ -11,8 +11,8 @@ import { formatPhone, telHref } from "@/lib/phone";
 
 /**
  * Sign-in, sign-up and every account screen. On a desktop, the photographs fill a rounded
- * panel on the left and the form sits on the right; on a phone, they become a banner across
- * the top. The team's faces and number sit in the bottom corner. Follows the chosen theme.
+ * panel on the left and the form sits on the right; a phone shows the form alone.
+ * The team's faces and number sit in the bottom corner. Follows the chosen theme.
  */
 export async function AuthFrame({ children, corner }: { children: ReactNode; corner?: ReactNode }) {
   const t = await getTranslations("authFrame");
@@ -20,7 +20,7 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
   return (
     <div className="bg-surface text-text min-h-dvh lg:grid lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]">
       <AuthPhoto />
-      <div className="flex min-h-[calc(100dvh-248px)] flex-col sm:min-h-[calc(100dvh-300px)] lg:min-h-dvh">
+      <div className="flex min-h-dvh flex-col">
         <header className="flex min-h-11 items-center justify-between gap-3 px-5 pt-6 sm:px-10 lg:pt-8">
           <Link href="/" className="text-text -m-1 inline-flex items-center p-1">
             <LogoHorizontal className="h-[17px] w-auto sm:h-[19px]" title="Univair Management" />
