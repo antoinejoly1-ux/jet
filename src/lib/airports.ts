@@ -5,6 +5,7 @@
  */
 import "server-only";
 import data from "./data/airports.json";
+import { airportTimeZoneOf } from "./airport-time-zone";
 import { distanceKm } from "./geo";
 
 export type Airport = { icao: string; name: string; city: string; lat: number; lon: number };
@@ -102,4 +103,10 @@ export function searchAirports(query: string, limit = 8): Airport[] {
     .sort((x, y) => x.score - y.score || x.a.icao.localeCompare(y.a.icao))
     .slice(0, limit)
     .map((s) => s.a);
+}
+
+/** The time zone kept at an airport ("America/Vancouver"), for showing its local times. */
+export function airportTimeZone(code: string | null | undefined): string {
+  const a = airport(code);
+  return airportTimeZoneOf(code ?? "", a?.lat, a?.lon);
 }

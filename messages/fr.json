@@ -239,7 +239,7 @@
     "latestInvoice": "Dernière facture",
     "latestInvoiceEmpty": "Votre première facture apparaîtra ici après votre premier vol.",
     "availability": "Calendrier",
-    "freeDays": "{count, plural, =0 {Aucun jour libre} one {# jour libre} other {# jours libres}} sur {days}",
+    "freeDays": "{count, plural, =0 {Aucun jour libre} one {# jour libre} other {# jours libres}}{partly, plural, =0 {} one {, # réservé en partie,} other {, # réservés en partie,}} sur {days}",
     "seeCalendar": "Voir le calendrier",
     "insights": {
       "label": "En bref",
@@ -310,7 +310,8 @@
       "title": "Aucune part à votre nom",
       "admin": "Côté Admin",
       "adminBody": "Les opérations, les propriétaires et la flotte en direct."
-    }
+    },
+    "legendPartly": "Réservé en partie"
   },
   "account": {
     "title": "Mon compte",
@@ -379,6 +380,14 @@
         "declined": {
           "label": "Demandes refusées",
           "hint": "Quand l'équipe ne peut pas planifier un vol que vous avez demandé."
+        },
+        "scheduled": {
+          "label": "Vols réservés par l'équipe",
+          "hint": "Quand l'équipe réserve un vol sur votre part, au téléphone par exemple."
+        },
+        "changed": {
+          "label": "Changements de vol",
+          "hint": "Quand l'heure, le trajet ou l'avion d'un de vos vols change."
         }
       }
     },
@@ -456,7 +465,7 @@
       "flightsToClose": "{count, plural, one {vol à clôturer} other {vols à clôturer}} (temps de vol à inscrire)",
       "flightRequests": "{count, plural, one {demande de vol à planifier} other {demandes de vol à planifier}}",
       "awaitingReply": "{count, plural, one {conversation attend une réponse} other {conversations attendent une réponse}}",
-      "maintenanceOverdue": "{count, plural, one {maintenance a dépassé sa fin prévue} other {maintenances ont dépassé leur fin prévue}}",
+      "maintenanceOverdue": "{count, plural, one {maintenance en retard sur sa fin prévue} other {maintenances en retard sur leur fin prévue}}",
       "maintenanceSoon": "{count, plural, one {maintenance commence d'ici 48 h} other {maintenances commencent d'ici 48 h}}",
       "lowHours": "{count, plural, one {part sous 10 % de ses heures} other {parts sous 10 % de leurs heures}}",
       "ownersNeverInvited": "{count, plural, one {propriétaire jamais invité} other {propriétaires jamais invités}}",
@@ -782,7 +791,10 @@
     "request_share_mismatch": "Facturez ce vol au propriétaire qui l'a demandé.",
     "request_leg_not_ready": "Planifiez d'abord l'aller.",
     "payment_over_balance": "C'est plus que le solde restant de cette facture.",
-    "invoice_has_payments": "Des paiements sont inscrits sur cette facture : annulez-les d'abord, puis annulez la facture."
+    "invoice_has_payments": "Des paiements sont inscrits sur cette facture : annulez-les d'abord, puis annulez la facture.",
+    "not_a_pilot": "Choisissez un pilote parmi ceux de l'équipe.",
+    "schedule_conflict": "Ce vol chevauche quelque chose de déjà prévu (voir plus bas). Enregistrez de nouveau pour le garder quand même.",
+    "not_your_flight": "Ce vol est assigné à un autre pilote."
   },
   "aircraft": {
     "title": "Appareils",
@@ -1435,7 +1447,9 @@
       "aircraft": "Appareil et facturation",
       "aircraftBody": "Les heures du vol sont débitées de la part choisie.",
       "route": "Trajet",
-      "schedule": "Horaire"
+      "schedule": "Horaire",
+      "trip": "Le jour du vol",
+      "tripBody": "Où le propriétaire retrouve l'avion. Il le voit sur la page de son vol."
     },
     "columns": {
       "time": "Heure",
@@ -1476,6 +1490,25 @@
       },
       "legOutbound": "Aller",
       "legReturn": "Retour"
+    },
+    "pilot": "Pilote",
+    "noPilot": "Pas encore assigné",
+    "passengers": "Passagers (facultatif)",
+    "fboName": "FBO (facultatif)",
+    "fboNamePlaceholder": "p. ex. Skyservice FBO",
+    "fboAddress": "Adresse du FBO (facultatif)",
+    "fboAddressPlaceholder": "Rue, ville",
+    "conflicts": {
+      "title": "{registration} a déjà quelque chose de prévu vers cette heure",
+      "titleAircraft": "Cet avion a déjà quelque chose de prévu vers cette heure",
+      "titlePilot": "Le pilote vole déjà vers cette heure",
+      "flight": "Vol {route}",
+      "pilot": "{name} pilote {registration} {route}",
+      "maintenance": "Maintenance · {title}",
+      "block": "Réservé (période bloquée)",
+      "blockMaintenance": "Bloqué pour maintenance",
+      "from": "À partir du {when}, sans fin prévue",
+      "canSave": "Vous pouvez quand même enregistrer : vérifiez d'abord avec le propriétaire et le pilote."
     }
   },
   "maintenance": {
@@ -1575,7 +1608,8 @@
       "mine": "Votre vol",
       "booked": "Réservé",
       "maintenance": "Maintenance",
-      "flight": "Vol"
+      "flight": "Vol",
+      "partly": "Réservé en partie"
     },
     "takenTitle": "Périodes occupées",
     "allFree": "Libre tout le mois.",
@@ -1597,7 +1631,8 @@
     "remove": "Retirer",
     "requestOn": "Demander un vol le {date}",
     "upcomingTitle": "À venir",
-    "allFreeRest": "Rien de prévu d'ici la fin du mois."
+    "allFreeRest": "Rien de prévu d'ici la fin du mois.",
+    "requestOnPartly": "Demander un vol le {date} (réservé {hours})"
   },
   "ownerFlights": {
     "title": "Vos vols",
@@ -1746,6 +1781,9 @@
       },
       "flight": {
         "confirmed": "Vol confirmé : {route} sur {aircraft}, le {when}",
+        "scheduled": "Vol réservé : {route} sur {aircraft}, le {when}",
+        "changed": "{what, select, time {Vol {route} déplacé au {when} (avant : {beforeWhen})} route {Vol du {when} : maintenant {route} (avant : {beforeRoute})} aircraft {Vol {route} du {when} : maintenant sur {aircraft} (avant : {beforeAircraft})} other {Vol modifié : maintenant {route} sur {aircraft}, le {when}}}",
+        "cancelled": "{hasReason, select, yes {Vol annulé : {route} sur {aircraft}, le {when}. Raison : {reason}} other {Vol annulé : {route} sur {aircraft}, le {when}}}",
         "declined": "Demande de vol refusée : {route}, le {when}. {reason}"
       },
       "report": {
@@ -2367,8 +2405,28 @@
       },
       "flightConfirmed": {
         "subject": "Votre vol {route} est planifié",
-        "body": "Votre vol {route} du {when} sur {aircraft} est planifié. Vous le retrouverez dans vos prochains vols.",
-        "cta": "Voir mes vols"
+        "body": "Votre vol {route} sur {aircraft}, départ le {when} (heure locale), est planifié. Vous le retrouverez dans vos prochains vols.",
+        "cta": "Voir le vol"
+      },
+      "flightScheduled": {
+        "subject": "Vol réservé : {route} le {when}",
+        "body": "L'équipe a réservé votre vol {route} sur {aircraft}, départ le {when} (heure locale). Vous le retrouverez dans vos prochains vols.",
+        "cta": "Voir le vol"
+      },
+      "flightChanged": {
+        "subject": "Votre vol {route} a changé",
+        "body": "Votre vol a changé. C'est maintenant {route} sur {aircraft}, départ le {when} (heure locale). Avant : {before}.",
+        "cta": "Voir le vol"
+      },
+      "flightCancelled": {
+        "subject": "Vol annulé : {route} le {when}",
+        "body": "Votre vol {route} sur {aircraft}, prévu le {when} (heure locale), est annulé. Écrivez-nous ou appelez-nous pour en planifier un autre.",
+        "cta": "Voir le vol"
+      },
+      "flightCancelledReason": {
+        "subject": "Vol annulé : {route} le {when}",
+        "body": "Votre vol {route} sur {aircraft}, prévu le {when} (heure locale), est annulé. Raison : {reason}. Écrivez-nous ou appelez-nous pour en planifier un autre.",
+        "cta": "Voir le vol"
       },
       "flightDeclined": {
         "subject": "Nous ne pouvons pas planifier votre vol {route}",
@@ -2568,7 +2626,12 @@
     },
     "toFix": "À corriger ({count})",
     "toFixTitle": "À corriger",
-    "reportDue": "Temps de vol, carburant et reçus"
+    "reportDue": "Temps de vol, carburant et reçus",
+    "upcomingTitle": "Vos prochains vols",
+    "upcomingEmpty": "Aucun vol ne vous est assigné dans les 30 prochains jours.",
+    "passengers": "{count, plural, one {# passager} other {# passagers}}",
+    "fleetUnassigned": "{count, plural, one {# vol de la flotte sans pilote assigné} other {# vols de la flotte sans pilote assigné}}",
+    "fleetUnassignedBody": "Posés sans pilote au calendrier. N'en remplissez un que si vous l'avez piloté."
   },
   "rates": {
     "title": "Tarif horaire",
@@ -2956,7 +3019,8 @@
     "openInvoice": "Voir la facture",
     "noReport": "Le pilote n'a pas encore envoyé son rapport.",
     "noReportCancelled": "Vol annulé : aucun rapport.",
-    "filedBy": "Envoyé par {pilot} le {date}"
+    "filedBy": "Envoyé par {pilot} le {date}",
+    "cancelReason": "Raison de l'annulation"
   },
   "fleet": {
     "changePhoto": "Changer la photo",
@@ -3039,7 +3103,28 @@
     "aircraft": "Appareil",
     "status": "Statut",
     "map": "Trajet",
-    "direct": "Sans escale"
+    "direct": "Sans escale",
+    "homeTime": "{time} à Montréal",
+    "cancelledTitle": "Ce vol est annulé",
+    "cancelledReason": "Raison : {reason}",
+    "cancelledBody": "Aucune heure n'a été retirée de votre part. Écrivez-nous pour en planifier un autre.",
+    "actions": "Actions du vol",
+    "followLive": "Suivre en direct",
+    "callTeam": "Appeler l'équipe",
+    "message": "Écrire",
+    "addToCalendar": "Ajouter au calendrier",
+    "trip": "Votre voyage",
+    "captain": "Commandant {name}",
+    "pilotInCommand": "Commandant de bord",
+    "pilotTbc": "Pilote à confirmer",
+    "meetAt": "Rendez-vous à l'avion",
+    "fboTbc": "L'équipe confirmera le FBO",
+    "directions": "Itinéraire",
+    "passengers": "Passagers",
+    "passengerCount": "{count, plural, one {# passager} other {# passagers}}",
+    "calendarTitle": "Vol {route} · {registration}",
+    "calendarPilot": "Pilote : commandant {name}",
+    "calendarFbo": "Rendez-vous à l'avion : {place}"
   },
   "notFound": {
     "metaTitle": "Page introuvable",

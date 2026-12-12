@@ -101,10 +101,15 @@ export type ReportInput = z.input<typeof reportInput>;
 
 const pilot = alias(user, "pilot");
 
+/** How far ahead a pilot sees the flights they're assigned to. */
+export const UPCOMING_WINDOW_DAYS = 30;
+
 /**
- * What a pilot sees: their reports sent back to fix (first), the fleet's
- * flights that have landed and have no report yet (whatever their age),
- * and the reports they've filed. No owner names, no money.
+ * What a pilot sees: their reports sent back to fix (first, whatever their
+ * age), their own flights ahead, the landed flights still without a report
+ * (whatever their age; theirs first, `mine`, then those no pilot was assigned
+ * to; another pilot's flights never), and the reports they've filed. No owner
+ * names, no money.
  */
 export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
   authorize(actor, "reports:file");
@@ -118,8 +123,10 @@ export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
     status: flights.status,
     reportStatus: flightReports.status,
     reviewNote: flightReports.reviewNote,
+    mine: sql<boolean>`coalesce(${flights.pilotUserId} = ${actor.id}, false)`,
   };
-  const [toFix, toReport, mine] = await Promise.all([
+  const until = new Date(now.getTime() + UPCOMING_WINDOW_DAYS * 86_400_000);
+  const [toFix, toReport, mine, upcoming] = await Promise.all([
     db
       .select(columns)
       .from(flightReports)
@@ -132,8 +139,8 @@ export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
       .from(flights)
       .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
       .leftJoin(flightReports, eq(flightReports.flightId, flights.id))
-      .where(unreported(now))
-      .orderBy(desc(flights.departsAt)),
+      .where(and(unreported(now), or(eq(flights.pilotUserId, actor.id), isNull(flights.pilotUserId))))
+      .orderBy(sql`${flights.pilotUserId} is null`, desc(flights.departsAt)),
     db
       .select({
         id: flightReports.id,
@@ -152,8 +159,33 @@ export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
       .where(and(eq(flightReports.pilotUserId, actor.id), ne(flightReports.status, "returned")))
       .orderBy(desc(flightReports.submittedAt))
       .limit(30),
+    // Their next assignments: still to fly, or in the air now.
+    db
+      .select({
+        id: flights.id,
+        registration: aircraft.registration,
+        model: aircraft.model,
+        fromAirport: flights.fromAirport,
+        toAirport: flights.toAirport,
+        departsAt: flights.departsAt,
+        arrivesAt: flights.arrivesAt,
+        passengers: flights.passengers,
+        fboName: flights.fboName,
+      })
+      .from(flights)
+      .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
+      .where(
+        and(
+          eq(flights.pilotUserId, actor.id),
+          eq(flights.status, "scheduled"),
+          sql`coalesce(${flights.arrivesAt}, ${flights.departsAt}) > ${now}`,
+          lte(flights.departsAt, until),
+          isNull(aircraft.deletedAt),
+        ),
+      )
+      .orderBy(asc(flights.departsAt)),
   ]);
-  return { toFix, toReport, mine };
+  return { toFix, toReport, mine, upcoming };
 }
 
 /** One flight as the pilot reports it, with the report so far when it's being corrected. */
@@ -170,15 +202,22 @@ export async function getFlightForReport(db: Db, actor: Actor, flightId: string)
       arrivesAt: flights.arrivesAt,
       flightMinutes: flights.flightMinutes,
       status: flights.status,
+      pilotUserId: flights.pilotUserId,
     })
     .from(flights)
     .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
     .where(eq(flights.id, flightId));
   if (!flight) throw new NotFoundError("flight");
   const [report] = await db.select().from(flightReports).where(eq(flightReports.flightId, flightId));
+  // Another pilot's flight, or another pilot's report (with its expenses), isn't this pilot's to see.
+  if (!flownBy(actor, flight.pilotUserId, report?.pilotUserId)) throw new NotFoundError("flight");
   const expenses = report ? await expensesOf(db, report.id) : [];
   return { flight, report: report ?? null, expenses };
 }
+
+/** A flight is this pilot's when it's assigned to them, or to nobody and not reported by someone else. */
+const flownBy = (actor: Actor, assigned: string | null, reportedBy: string | null | undefined) =>
+  assigned ? assigned === actor.id : !reportedBy || reportedBy === actor.id;
 
 const expensesOf = (db: Db | Tx, reportId: string) =>
   db
@@ -213,8 +252,9 @@ export async function submitReport(db: Db, actor: Actor, raw: ReportInput, now =
     if (flight.departsAt > now) throw new ConflictError("flight_not_departed");
     const [existing] = await tx.select().from(flightReports).where(eq(flightReports.flightId, flight.id)).for("update");
     if (existing?.status === "approved") throw new ConflictError("report_approved");
-    if (existing?.status === "submitted" && existing.pilotUserId !== actor.id)
-      throw new ConflictError("report_already_filed");
+    // A flight assigned to another pilot, or a report someone else filed (even one sent back), stays theirs.
+    if (flight.pilotUserId && flight.pilotUserId !== actor.id) throw new ConflictError("not_your_flight");
+    if (existing?.pilotUserId && existing.pilotUserId !== actor.id) throw new ConflictError("report_already_filed");
 
     // Receipts must be ones this pilot just uploaded, or ones already on this report (a returned
     // report sent again as is), not any file they know the id of.

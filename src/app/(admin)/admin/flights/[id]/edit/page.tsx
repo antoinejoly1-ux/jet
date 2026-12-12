@@ -39,6 +39,7 @@ export default async function EditFlightPage({ params }: PageProps<"/admin/fligh
       <FlightForm
         action={updateFlightAction.bind(null, id)}
         {...options}
+        flightId={id}
         defaults={{
           aircraftId: flight.aircraftId,
           shareId: flight.shareId ?? "none",
@@ -46,6 +47,10 @@ export default async function EditFlightPage({ params }: PageProps<"/admin/fligh
           toAirport: flight.toAirport,
           departsAt: utcToZonedLocal(flight.departsAt),
           arrivesAt: flight.arrivesAt ? utcToZonedLocal(flight.arrivesAt) : "",
+          pilotUserId: flight.pilotUserId ?? "",
+          passengers: flight.passengers ? String(flight.passengers) : "",
+          fboName: flight.fboName ?? "",
+          fboAddress: flight.fboAddress ?? "",
         }}
       />
     </FormPage>

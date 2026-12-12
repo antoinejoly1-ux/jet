@@ -50,6 +50,16 @@ export const flightInput = z
     toAirport: airport,
     departsAt: localDateTime,
     arrivesAt: optionalLocalDateTime,
+    /** The pilot in command (a staff login with the pilot role); empty until assigned. */
+    pilotUserId: optionalUuid,
+    passengers: z
+      .literal("")
+      .transform(() => null)
+      .or(z.coerce.number().int().min(1).max(30))
+      .optional()
+      .transform((v) => v ?? null),
+    fboName: optionalText(120),
+    fboAddress: optionalText(200),
   })
   .refine((f) => !f.arrivesAt || f.arrivesAt > f.departsAt, { path: ["arrivesAt"], message: "before_departure" });
 export type FlightInput = z.input<typeof flightInput>;

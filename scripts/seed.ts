@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { config } from "dotenv";
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { v7 as uuidv7 } from "uuid";
@@ -380,6 +380,8 @@ async function main() {
         const departs = new Date(Date.UTC(year, month, 3 + Math.floor(rand() * 24), 12 + Math.floor(rand() * 8)));
         // Only flights that have landed (they last up to 3 h): none still in the air when seeded.
         if (departs.getTime() + 3 * 3_600_000 >= today.getTime()) continue;
+        // The last few days belong to the fixed schedule below: no aircraft in two places at once.
+        if (departs.getTime() >= today.getTime() - 4 * 86_400_000) continue;
         const from = pick(airports);
         let to = pick(airports);
         while (to === from) to = pick(airports);
@@ -648,6 +650,12 @@ async function main() {
 
   // Upcoming flights and maintenance per aircraft.
   const now = Date.now();
+  /** A Québec wall-clock time `offset` days from today. */
+  const dayAt = (offset: number, hm: string) => {
+    const [y, m, dd] = zonedDay(new Date(now)).split("-").map(Number) as [number, number, number];
+    const d = new Date(Date.UTC(y, m - 1, dd + offset));
+    return zonedLocalToUtc(`${d.toISOString().slice(0, 10)}T${hm}`)!;
+  };
   for (const [i, plane] of fleet.entries()) {
     const holders = shareRows.filter((sh) => sh.aircraftId === plane.id);
     for (let k = 1; k <= 3; k++) {
@@ -677,8 +685,10 @@ async function main() {
       aircraftId: plane.id,
       type: i === 1 ? "unscheduled" : "inspection",
       title: i === 1 ? "Remplacement de démarreur-générateur" : "Inspection de 600 heures",
-      startsAt: new Date(now + (i === 1 ? -1 : 18 + i * 5) * 86_400_000),
-      endsAt: new Date(now + (i === 1 ? 3 : 21 + i * 5) * 86_400_000),
+      // Planned inspections start the morning after the aircraft's last flight before them (never the
+      // same day: it must be back in the hangar) and end before its next one.
+      startsAt: i === 1 ? new Date(now - 86_400_000) : dayAt(19 + i * 5, "08:00"),
+      endsAt: i === 1 ? new Date(now + 3 * 86_400_000) : dayAt(21 + i * 5, "17:00"),
       status: i === 1 ? "in_progress" : "planned",
     });
   }
@@ -709,11 +719,6 @@ async function main() {
 
   // A working day spread from dawn to evening, and the next two, so the dashboard's timeline
   // looks like a real operation: Québec times, done if already landed, scheduled if not yet left.
-  const dayAt = (offset: number, hm: string) => {
-    const [y, m, dd] = zonedDay(new Date(now)).split("-").map(Number) as [number, number, number];
-    const d = new Date(Date.UTC(y, m - 1, dd + offset));
-    return zonedLocalToUtc(`${d.toISOString().slice(0, 10)}T${hm}`)!;
-  };
   const schedule: [number, number, string, string, string, number][] = [
     // [aircraft, day, departs, from, to, minutes]: a few a day across the five, never crowded.
     [2, 0, "06:10", "CYQB", "CYUL", 55],
@@ -937,7 +942,7 @@ async function main() {
     photo: "olivier-cloutier",
   });
   await createLogin("melanie.caron@jet.test", "Mélanie Caron", "finance", staff2fa, tour);
-  await createLogin("samuel.fournier@jet.test", "Samuel Fournier", "pilot", staff2fa, {
+  const samuel = await createLogin("samuel.fournier@jet.test", "Samuel Fournier", "pilot", staff2fa, {
     ...tour,
     photo: "samuel-fournier",
   });
@@ -980,7 +985,26 @@ async function main() {
   console.log("Jean's next trips, messages and notifications…");
   // Jean's own next trips on C-GJTA: a day in Québec City he asked for from the portal, and the
   // holidays in Saint-Martin once the 600-hour inspection is done.
-  const jeanFlight = async (day: number, hm: string, from: string, to: string, minutes: number) => {
+  // Where he meets the aircraft, as dispatch writes it on each flight.
+  const fbo = {
+    CYHU: {
+      fboName: "Hangar Univair · Aviation d'affaires",
+      fboAddress: "5555 Route de l'Aéroport, Longueuil (Québec)",
+    },
+    CYQB: { fboName: "Aérogare d'aviation d'affaires Jean-Lesage", fboAddress: "510 Rue Principale, Québec (Québec)" },
+    TNCM: {
+      fboName: "Princess Juliana General Aviation Terminal",
+      fboAddress: "Airport Road, Simpson Bay, Sint Maarten",
+    },
+  } as const;
+  const jeanFlight = async (
+    day: number,
+    hm: string,
+    from: keyof typeof fbo,
+    to: string,
+    minutes: number,
+    passengers: number,
+  ) => {
     const departsAt = dayAt(day, hm);
     const [f] = await db
       .insert(s.flights)
@@ -992,14 +1016,17 @@ async function main() {
         departsAt,
         arrivesAt: new Date(departsAt.getTime() + minutes * 60_000),
         status: "scheduled",
+        passengers,
+        ...fbo[from],
       })
       .returning();
     return f!;
   };
-  const quebec = await jeanFlight(4, "07:45", "CYHU", "CYQB", 50);
-  await jeanFlight(4, "17:30", "CYQB", "CYHU", 50);
-  await jeanFlight(22, "10:00", "CYHU", "TNCM", 300);
-  await jeanFlight(28, "13:00", "TNCM", "CYHU", 310);
+  // Times are Québec's here; the flight page shows Sint Maarten's own (an hour ahead in winter).
+  const quebec = await jeanFlight(4, "07:45", "CYHU", "CYQB", 50, 3);
+  await jeanFlight(4, "17:30", "CYQB", "CYHU", 50, 3);
+  await jeanFlight(22, "10:00", "CYHU", "TNCM", 300, 4);
+  await jeanFlight(28, "13:00", "TNCM", "CYHU", 310, 4);
   // A day Univair holds C-GJTA for a charter client: owners see it as booked.
   await db.insert(s.availabilityBlocks).values({
     aircraftId: fleet[0]!.id,
@@ -1007,6 +1034,35 @@ async function main() {
     endsAt: dayAt(8, "18:00"),
     kind: "booked",
   });
+
+  // Crew: each flight of the last few days and the weeks ahead gets its pilot, never two flights at
+  // once (with a turnaround). Marc-André flies C-GJTA and whatever he has reported; Samuel takes the
+  // rest. Charters stay « not assigned yet », as dispatch would leave them until the client confirms.
+  const reportedBy = new Map(
+    (await db.select().from(s.flightReports)).map((r) => [r.flightId, r.pilotUserId] as const),
+  );
+  const crewable = await db
+    .select()
+    .from(s.flights)
+    .where(and(ne(s.flights.status, "cancelled"), gte(s.flights.departsAt, new Date(now - 3 * 86_400_000))))
+    .orderBy(asc(s.flights.departsAt));
+  const busy = new Map<string, [number, number][]>([
+    [pilot.id, []],
+    [samuel.id, []],
+  ]);
+  const turnaround = 30 * 60_000;
+  for (const f of crewable) {
+    if (!f.shareId && !reportedBy.has(f.id)) continue;
+    const start = f.departsAt.getTime();
+    const end = (f.arrivesAt?.getTime() ?? start + (f.flightMinutes ?? 120) * 60_000) + turnaround;
+    const free = (id: string) => busy.get(id)!.every(([a, b]) => end <= a || start - turnaround >= b);
+    const preferred =
+      f.aircraftId === fleet[0]!.id || f.aircraftId === fleet[2]!.id ? [pilot.id, samuel.id] : [samuel.id, pilot.id];
+    const who = reportedBy.get(f.id) ?? preferred.find(free);
+    if (!who) continue;
+    busy.get(who)?.push([start, end]);
+    await db.update(s.flights).set({ pilotUserId: who }).where(eq(s.flights.id, f.id));
+  }
 
   // Conversations with the team, one running thread per owner. Times are Québec office hours on
   // past days, or minutes ago for today's, so nothing is dated in the future whenever this runs.
@@ -1317,13 +1373,16 @@ async function main() {
     .where(eq(s.invoices.shareId, jeanShare.id))
     .orderBy(desc(s.invoices.issuedOn))
     .limit(1);
-  const inspection = zonedLocalToUtc(`${zonedDay(new Date(now + 18 * 86_400_000))}T08:00`)!;
+  const inspection = dayAt(19, "08:00");
+  // Raw values: each reader's language writes the date out (see notificationValues).
   const flightConfirmed = {
     type: "flight.confirmed",
     data: {
+      flightId: quebec.id,
       route: "CYHU → CYQB",
       aircraft: "C-GJTA",
-      when: fmt(quebec.departsAt, { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }),
+      when: quebec.departsAt.toISOString(),
+      whenTz: "America/Montreal",
     },
     createdAt: ago(3, "08:26"),
   };

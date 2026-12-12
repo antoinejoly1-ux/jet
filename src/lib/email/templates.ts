@@ -17,6 +17,9 @@ const OPTIONAL: ReadonlySet<TemplateName> = new Set([
   "newMessage",
   "hoursLow",
   "maintenancePlanned",
+  "flightConfirmed",
+  "flightScheduled",
+  "flightChanged",
 ]);
 
 export type TemplateName = keyof typeof fr.emails.templates;

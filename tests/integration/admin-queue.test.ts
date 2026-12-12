@@ -67,8 +67,9 @@ beforeEach(async () => {
 
 describe("À traiter", () => {
   it("counts what needs the team, and only what each role can act on", async () => {
-    // A share with no hours yet is under 10% of its yearly hours.
-    expect(await counts(dispatcher)).toEqual({ lowHours: 1 });
+    // A share with no hours yet is under 10% of its yearly hours: for finance, who can open budgets; not dispatch.
+    expect(await counts(finance)).toEqual({ lowHours: 1 });
+    expect(await counts(dispatcher)).toEqual({});
 
     await scheduleFlight(db, dispatcher, {
       aircraftId: planeId,
@@ -102,7 +103,37 @@ describe("À traiter", () => {
     const paid = await invoice("INV-3", day(-10));
     await markInvoicePaid(db, finance, paid.id);
     expect(await counts(finance)).toMatchObject({ overdueInvoices: 1 });
+    // The card's count is the badge's count.
+    expect(await countOverdueInvoices(db, finance, "admin")).toBe(1);
     expect(await counts(dispatcher)).not.toHaveProperty("overdueInvoices");
+  });
+
+  it("links each card to the list it counts", async () => {
+    await scheduleFlight(db, dispatcher, {
+      aircraftId: planeId,
+      shareId,
+      fromAirport: "CYHU",
+      toAirport: "KTEB",
+      departsAt: local(-6),
+      arrivesAt: local(-4),
+    });
+    await sendOwnerMessage(db, anne, ownerId, { body: "Bonjour" });
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    await createInvoice(db, finance, {
+      shareId,
+      number: "INV-1",
+      issuedOn: day(-40),
+      dueOn: day(-10),
+      total: "100,00",
+      currency: "CAD",
+    });
+    const hrefs = Object.fromEntries((await getAdminQueue(db, finance)).map((r) => [r.key, r.href]));
+    expect(hrefs).toMatchObject({
+      overdueInvoices: "/admin/invoices?status=overdue",
+      awaitingReply: "/admin/messages?filter=waiting",
+      // One share low on hours: straight to it.
+      lowHours: `/admin/budgets?share=${shareId}`,
+    });
   });
 
   it("is for staff only", async () => {

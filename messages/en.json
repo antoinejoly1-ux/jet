@@ -239,7 +239,7 @@
     "latestInvoice": "Latest invoice",
     "latestInvoiceEmpty": "Your first invoice will appear here after your first flight.",
     "availability": "Calendar",
-    "freeDays": "{count, plural, =0 {No free days} one {# free day} other {# free days}} in the next {days}",
+    "freeDays": "{count, plural, =0 {No free days} one {# free day} other {# free days}}{partly, plural, =0 {} one {, # partly booked,} other {, # partly booked,}} in the next {days}",
     "seeCalendar": "See the calendar",
     "insights": {
       "label": "At a glance",
@@ -310,7 +310,8 @@
       "title": "No share in your name",
       "admin": "Admin side",
       "adminBody": "Operations, owners and the live fleet."
-    }
+    },
+    "legendPartly": "Partly booked"
   },
   "account": {
     "title": "My account",
@@ -379,6 +380,14 @@
         "declined": {
           "label": "Declined requests",
           "hint": "When the team can't schedule a flight you requested."
+        },
+        "scheduled": {
+          "label": "Flights booked by the team",
+          "hint": "When the team books a flight on your share, by phone for instance."
+        },
+        "changed": {
+          "label": "Flight changes",
+          "hint": "When one of your flights changes time, route or aircraft."
         }
       }
     },
@@ -782,7 +791,10 @@
     "request_share_mismatch": "Bill this flight to the owner who asked for it.",
     "request_leg_not_ready": "Plan the outbound flight first.",
     "payment_over_balance": "That's more than the balance left on this invoice.",
-    "invoice_has_payments": "Payments were recorded on this invoice: reverse them first, then void it."
+    "invoice_has_payments": "Payments were recorded on this invoice: reverse them first, then void it.",
+    "not_a_pilot": "Choose a pilot from the team's pilots.",
+    "schedule_conflict": "This flight clashes with something already planned (see below). Save again to keep it anyway.",
+    "not_your_flight": "This flight is assigned to another pilot."
   },
   "aircraft": {
     "title": "Aircraft",
@@ -1435,7 +1447,9 @@
       "aircraft": "Aircraft and billing",
       "aircraftBody": "The flight’s hours come off the chosen share.",
       "route": "Route",
-      "schedule": "Schedule"
+      "schedule": "Schedule",
+      "trip": "Day of travel",
+      "tripBody": "Where the owner meets the aircraft. They see it on their flight page."
     },
     "columns": {
       "time": "Time",
@@ -1476,6 +1490,25 @@
       },
       "legOutbound": "Outbound",
       "legReturn": "Return"
+    },
+    "pilot": "Pilot",
+    "noPilot": "Not assigned yet",
+    "passengers": "Passengers (optional)",
+    "fboName": "FBO (optional)",
+    "fboNamePlaceholder": "e.g. Skyservice FBO",
+    "fboAddress": "FBO address (optional)",
+    "fboAddressPlaceholder": "Street, city",
+    "conflicts": {
+      "title": "{registration} already has something planned around this time",
+      "titleAircraft": "This aircraft already has something planned around this time",
+      "titlePilot": "The pilot is already flying around this time",
+      "flight": "Flight {route}",
+      "pilot": "{name} flies {registration} {route}",
+      "maintenance": "Maintenance · {title}",
+      "block": "Booked (blocked period)",
+      "blockMaintenance": "Blocked for maintenance",
+      "from": "From {when}, no end set",
+      "canSave": "You can still save: check with the owner and the pilot first."
     }
   },
   "maintenance": {
@@ -1575,7 +1608,8 @@
       "mine": "Your flight",
       "booked": "Booked",
       "maintenance": "Maintenance",
-      "flight": "Flight"
+      "flight": "Flight",
+      "partly": "Partly booked"
     },
     "takenTitle": "Taken periods",
     "allFree": "Free all month.",
@@ -1597,7 +1631,8 @@
     "remove": "Remove",
     "requestOn": "Request a flight on {date}",
     "upcomingTitle": "Coming up",
-    "allFreeRest": "Nothing planned for the rest of the month."
+    "allFreeRest": "Nothing planned for the rest of the month.",
+    "requestOnPartly": "Request a flight on {date} (booked {hours})"
   },
   "ownerFlights": {
     "title": "Your flights",
@@ -1746,6 +1781,9 @@
       },
       "flight": {
         "confirmed": "Flight confirmed: {route} on {aircraft}, {when}",
+        "scheduled": "Flight booked: {route} on {aircraft}, {when}",
+        "changed": "{what, select, time {Flight {route} moved to {when} (was {beforeWhen})} route {Flight of {when} now {route} (was {beforeRoute})} aircraft {Flight {route} of {when} now on {aircraft} (was {beforeAircraft})} other {Flight changed: now {route} on {aircraft}, {when}}}",
+        "cancelled": "{hasReason, select, yes {Flight cancelled: {route} on {aircraft}, {when}. Reason: {reason}} other {Flight cancelled: {route} on {aircraft}, {when}}}",
         "declined": "Flight request declined: {route}, {when}. {reason}"
       },
       "report": {
@@ -2367,8 +2405,28 @@
       },
       "flightConfirmed": {
         "subject": "Your flight {route} is scheduled",
-        "body": "Your flight {route} on {when} aboard {aircraft} is scheduled. You'll find it in your upcoming flights.",
-        "cta": "View my flights"
+        "body": "Your flight {route} aboard {aircraft}, departing {when} (local time), is scheduled. You'll find it in your upcoming flights.",
+        "cta": "View the flight"
+      },
+      "flightScheduled": {
+        "subject": "Flight booked: {route} on {when}",
+        "body": "The team booked your flight {route} aboard {aircraft}, departing {when} (local time). You'll find it in your upcoming flights.",
+        "cta": "View the flight"
+      },
+      "flightChanged": {
+        "subject": "Your flight {route} has changed",
+        "body": "Your flight has changed. It is now {route} aboard {aircraft}, departing {when} (local time). Before: {before}.",
+        "cta": "View the flight"
+      },
+      "flightCancelled": {
+        "subject": "Flight cancelled: {route} on {when}",
+        "body": "Your flight {route} aboard {aircraft}, planned for {when} (local time), is cancelled. Reply or call us to plan another one.",
+        "cta": "View the flight"
+      },
+      "flightCancelledReason": {
+        "subject": "Flight cancelled: {route} on {when}",
+        "body": "Your flight {route} aboard {aircraft}, planned for {when} (local time), is cancelled. Reason: {reason}. Reply or call us to plan another one.",
+        "cta": "View the flight"
       },
       "flightDeclined": {
         "subject": "We can't schedule your flight {route}",
@@ -2568,7 +2626,12 @@
     },
     "toFix": "To fix ({count})",
     "toFixTitle": "To fix",
-    "reportDue": "Flight time, fuel and receipts"
+    "reportDue": "Flight time, fuel and receipts",
+    "upcomingTitle": "Your next flights",
+    "upcomingEmpty": "No flights assigned to you in the next 30 days.",
+    "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+    "fleetUnassigned": "{count, plural, one {# fleet flight with no pilot assigned} other {# fleet flights with no pilot assigned}}",
+    "fleetUnassignedBody": "Landed without a pilot on the schedule. File one only if you flew it."
   },
   "rates": {
     "title": "Hourly rate",
@@ -2956,7 +3019,8 @@
     "openInvoice": "View the invoice",
     "noReport": "The pilot hasn't sent their report yet.",
     "noReportCancelled": "Flight cancelled: no report.",
-    "filedBy": "Sent by {pilot} on {date}"
+    "filedBy": "Sent by {pilot} on {date}",
+    "cancelReason": "Reason for cancelling"
   },
   "fleet": {
     "changePhoto": "Change photo",
@@ -3039,7 +3103,28 @@
     "aircraft": "Aircraft",
     "status": "Status",
     "map": "Route",
-    "direct": "Nonstop"
+    "direct": "Nonstop",
+    "homeTime": "{time} in Montréal",
+    "cancelledTitle": "This flight is cancelled",
+    "cancelledReason": "Reason: {reason}",
+    "cancelledBody": "No hours were taken from your share. Write to us to plan another one.",
+    "actions": "Flight actions",
+    "followLive": "Follow live",
+    "callTeam": "Call the team",
+    "message": "Message",
+    "addToCalendar": "Add to calendar",
+    "trip": "Your trip",
+    "captain": "Captain {name}",
+    "pilotInCommand": "Pilot in command",
+    "pilotTbc": "Pilot to be confirmed",
+    "meetAt": "Meet the aircraft at",
+    "fboTbc": "The team will confirm the FBO",
+    "directions": "Directions",
+    "passengers": "Passengers",
+    "passengerCount": "{count, plural, one {# passenger} other {# passengers}}",
+    "calendarTitle": "Flight {route} · {registration}",
+    "calendarPilot": "Pilot: Captain {name}",
+    "calendarFbo": "Meet the aircraft at {place}"
   },
   "notFound": {
     "metaTitle": "Page not found",

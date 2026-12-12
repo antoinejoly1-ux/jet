@@ -15,6 +15,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { dataSource, deletedAt, id, timestamps } from "./_shared";
+import { user } from "./auth";
 import { holdingCompanies, owners } from "./owners";
 import { files } from "./platform";
 
@@ -116,6 +117,15 @@ export const flights = pgTable(
     arrivesAt: timestamp("arrives_at", { withTimezone: true }),
     flightMinutes: integer("flight_minutes"),
     status: flightStatus("status").notNull().default("scheduled"),
+    /** The pilot in command: a staff login with the pilot role. Optional until dispatch assigns one. */
+    pilotUserId: uuid("pilot_user_id").references(() => user.id, { onDelete: "set null" }),
+    /** People on board, when the owner has said. */
+    passengers: integer("passengers"),
+    /** Where the owner meets the aircraft: the FBO's name and street address at the departure airport. */
+    fboName: text("fbo_name"),
+    fboAddress: text("fbo_address"),
+    /** Why it was cancelled, as dispatch wrote it: the owner sees it on the flight. */
+    cancelReason: text("cancel_reason"),
     source: dataSource("source").notNull().default("manual"),
     externalId: text("external_id"),
     ...timestamps(),
@@ -123,6 +133,7 @@ export const flights = pgTable(
   (t) => [
     index("flights_aircraft_departs_idx").on(t.aircraftId, t.departsAt),
     index("flights_share_id_idx").on(t.shareId),
+    index("flights_pilot_departs_idx").on(t.pilotUserId, t.departsAt),
     // A record synced from an outside system exists once, however often the sync runs.
     uniqueIndex("flights_external_id_uq")
       .on(t.externalId)

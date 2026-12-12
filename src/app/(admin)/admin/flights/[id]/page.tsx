@@ -1,4 +1,14 @@
-import { ClipboardCheck, FileText, Fuel, PlaneLanding, PlaneTakeoff, Timer, UserRound } from "lucide-react";
+import {
+  Ban,
+  ClipboardCheck,
+  FileText,
+  Fuel,
+  IdCard,
+  PlaneLanding,
+  PlaneTakeoff,
+  Timer,
+  UserRound,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -151,6 +161,21 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
             <Fact icon={<UserRound className="size-4" />} label={t("billedTo")}>
               {flight.ownerName ?? tf("noShare")}
             </Fact>
+            <Fact icon={<IdCard className="size-4" />} label={tf("pilot")}>
+              {flight.pilotName ? (
+                <span className="inline-flex items-center gap-2">
+                  <PersonAvatar name={flight.pilotName} image={flight.pilotImage} />
+                  {flight.pilotName}
+                </span>
+              ) : (
+                <span className="text-muted">{tf("noPilot")}</span>
+              )}
+            </Fact>
+            {flight.status === "cancelled" && flight.cancelReason ? (
+              <Fact icon={<Ban className="size-4" />} label={t("cancelReason")}>
+                {flight.cancelReason}
+              </Fact>
+            ) : null}
           </dl>
         </Card>
       </div>

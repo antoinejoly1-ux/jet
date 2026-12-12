@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { listNotifications } from "@/lib/services/notification-center";
 import { notificationValues } from "@/lib/notification-types";
@@ -60,6 +60,7 @@ const kindOf = (type: string): Kind | null => {
 export async function NotificationList({ items, staff = false }: { items: Item[]; staff?: boolean }) {
   const t = await getTranslations("notifications");
   const format = await getFormatter();
+  const locale = await getLocale();
   // The team's bell isn't about invoices and budgets: it says what it does carry.
   if (items.length === 0)
     return <EmptyState icon={Bell} title={t("emptyTitle")} body={t(staff ? "emptyBodyStaff" : "emptyBody")} />;
@@ -99,7 +100,7 @@ export async function NotificationList({ items, staff = false }: { items: Item[]
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className={cn("block text-sm leading-snug", unread ? "font-medium" : "text-muted")}>
-                        {t(`types.${n.type}`, notificationValues(n.data))}
+                        {t(`types.${n.type}`, notificationValues(n.data, locale))}
                         {unread ? <span className="sr-only"> ({t("unread")})</span> : null}
                       </span>
                       <span className="text-muted text-xs">

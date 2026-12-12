@@ -8,7 +8,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { aircraft, files, flightReportExpenses, flightReports, flights, shares, user } from "@/lib/db/schema";
 import { authorize, can, financeOwnerIds, type Actor } from "@/lib/auth/policy";
-import { airport } from "@/lib/airports";
+import { airport, airportTimeZone } from "@/lib/airports";
 import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
 import { getFlight, getFlightUnchecked } from "./flights";
 import { NotFoundError } from "./errors";
@@ -147,14 +147,19 @@ export async function getOwnerFlightDetail(db: Db, actor: Actor, id: string, now
     .leftJoin(user, eq(user.id, flightReports.pilotUserId))
     .where(eq(flightReports.flightId, id));
   const money = financeOwnerIds(actor).includes(mine.ownerId);
+  // The pilot assigned by dispatch; for an older flight without one, whoever filed its report.
+  const assigned = flight.pilotUserId ? { name: flight.pilotName, image: flight.pilotImage } : null;
   return {
     flight: { ...flight, model: plane?.model ?? "" },
     photoUrl: aircraftPhotoUrl(flight.aircraftId, plane?.photoFileId ?? null),
     route,
     inAir,
-    pilotName: report?.pilotName ?? null,
-    pilotId: report?.pilotId ?? null,
-    pilotImage: report?.pilotImage ?? null,
+    /** Each airport's own time zone, for local times at either end. */
+    fromTimeZone: airportTimeZone(flight.fromAirport),
+    toTimeZone: airportTimeZone(flight.toAirport),
+    pilotName: assigned?.name ?? report?.pilotName ?? null,
+    pilotId: flight.pilotUserId ?? report?.pilotId ?? null,
+    pilotImage: assigned ? assigned.image : (report?.pilotImage ?? null),
     reportedMinutes: report?.status === "approved" ? report.flightMinutes : null,
     invoiceId: money && report?.status === "approved" ? report.invoiceId : null,
   };
