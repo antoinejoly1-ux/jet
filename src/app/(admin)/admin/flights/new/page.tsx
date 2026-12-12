@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { flightFormOptions } from "@/components/admin/flight-options";
 import { FlightForm } from "@/components/admin/flight-form";
+import { BackLink, FormPage } from "@/components/admin/page-parts";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -52,7 +53,10 @@ export default async function NewFlightPage({ searchParams }: PageProps<"/admin/
         ? { aircraftId: aircraftParam, shareId: "", fromAirport: "", toAirport: "", departsAt: "", arrivesAt: "" }
         : undefined;
   return (
-    <>
+    <FormPage>
+      <div className="mb-3">
+        <BackLink href={"/admin/flights"}>{t("title")}</BackLink>
+      </div>
       <PageHeader
         title={
           request
@@ -70,6 +74,6 @@ export default async function NewFlightPage({ searchParams }: PageProps<"/admin/
         requestId={request && request.status === "requested" ? requestId : undefined}
         allowReturn
       />
-    </>
+    </FormPage>
   );
 }

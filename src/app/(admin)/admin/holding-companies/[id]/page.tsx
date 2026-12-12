@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Building2, ChartColumn, ChevronRight, Pencil, Plane } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,8 +6,10 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ArchiveForm } from "@/components/admin/archive-form";
 import { History } from "@/components/admin/history";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
+import { DetailHeader, DetailList } from "@/components/admin/page-parts";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardHeader } from "@/components/ui/card";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -42,20 +44,40 @@ export default async function HoldingCompanyPage({ params }: PageProps<"/admin/h
   const tb = await getTranslations("billingProfile");
   const managers = await listManagers(db, viewer, company.id);
 
+  const pct = (bp: number) => format.number(bp / 10000, { style: "percent", maximumFractionDigits: 2 });
+
   return (
     <>
-      <PageHeader
+      <DetailHeader
+        back={{ href: "/admin/holding-companies", label: t("title") }}
+        media={
+          <span className="bg-surface-muted text-muted flex size-14 shrink-0 items-center justify-center rounded-full sm:size-16">
+            <Building2 className="size-6" strokeWidth={1.5} aria-hidden />
+          </span>
+        }
         title={company.legalName}
-        description={company.registrationNumber ? t("neq", { number: company.registrationNumber }) : undefined}
+        badges={<Badge>{t("aircraftCount", { count: aircraft.length })}</Badge>}
+        meta={
+          company.registrationNumber || company.email ? (
+            <>
+              {company.registrationNumber ? <span>{t("neq", { number: company.registrationNumber })}</span> : null}
+              {company.registrationNumber && company.email ? <span aria-hidden> · </span> : null}
+              {company.email ? <span>{company.email}</span> : null}
+            </>
+          ) : undefined
+        }
         actions={
           <>
             {can(viewer, "finance:read") ? (
-              <Button asChild size="sm" variant="secondary">
-                <Link href={`/admin/holding-companies/${company.id}/results`}>{tb("results")}</Link>
+              <Button asChild variant="secondary">
+                <Link href={`/admin/holding-companies/${company.id}/results`}>
+                  <ChartColumn aria-hidden />
+                  {tb("results")}
+                </Link>
               </Button>
             ) : null}
             {canWrite ? (
-              <Button asChild size="sm">
+              <Button asChild>
                 <Link href={`/admin/holding-companies/${company.id}/edit`}>
                   <Pencil aria-hidden />
                   {t("edit")}
@@ -66,131 +88,142 @@ export default async function HoldingCompanyPage({ params }: PageProps<"/admin/h
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardTitle className="mb-3">{t("aircraftTitle")}</CardTitle>
-          {aircraft.length === 0 ? (
-            <p className="text-muted text-sm">{t("noAircraftBody")}</p>
-          ) : (
-            <ul className="divide-border divide-y">
-              {aircraft.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
-                  <Link href={`/admin/aircraft/${a.id}`} className="font-semibold hover:underline">
-                    {a.registration}
-                  </Link>
-                  <span className="text-muted text-sm">{a.model}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-muted mt-4 text-xs">{t("aircraftHint")}</p>
-        </Card>
-
-        <Card>
-          <CardTitle className="mb-3">{t("contact")}</CardTitle>
-          <dl className="grid gap-2 text-sm">
-            <dt className="text-muted text-xs">{t("email")}</dt>
-            <dd className="break-all">{company.email ?? "—"}</dd>
-            <dt className="text-muted text-xs">{t("phone")}</dt>
-            <dd>{company.phone ?? "—"}</dd>
-            {company.notes ? (
-              <>
-                <dt className="text-muted text-xs">{t("notes")}</dt>
-                <dd className="whitespace-pre-line">{company.notes}</dd>
-              </>
-            ) : null}
-          </dl>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardTitle className="mb-3">{t("shareholders")}</CardTitle>
-          {shareholders.length === 0 ? (
-            <p className="text-muted text-sm">{t("noShareholders")}</p>
-          ) : (
-            <ul className="divide-border divide-y">
-              {shareholders.map((s) => (
-                <li key={s.shareId} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
-                  <Link href={`/admin/owners/${s.ownerId}`} className="font-semibold hover:underline">
-                    {s.ownerName}
-                  </Link>
-                  <span className="text-muted text-sm">{s.registration}</span>
-                  <span className="tabular ml-auto text-sm">
-                    {format.number(s.percentageBp / 10000, { style: "percent", maximumFractionDigits: 2 })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card className="lg:col-span-2" id="billing">
-          <CardTitle className="mb-1">{tb("title")}</CardTitle>
-          <p className="text-muted mb-5 text-sm">{tb("body")}</p>
-          {canBill ? (
-            <BillingProfileForm
-              action={saveBillingProfileAction.bind(null, company.id)}
-              profile={company}
-              suggestedPrefix={defaultPrefix(company.legalName)}
-            />
-          ) : (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-muted">{tb("gstNumber")}</dt>
-              <dd>{company.gstNumber ?? tb("notRegistered")}</dd>
-              <dt className="text-muted">{tb("qstNumber")}</dt>
-              <dd>{company.qstNumber ?? tb("notRegistered")}</dd>
-            </dl>
-          )}
-        </Card>
-
-        <Card>
-          <CardTitle className="mb-1">{tb("managersTitle")}</CardTitle>
-          <p className="text-muted mb-4 text-sm">{tb("managersBody")}</p>
-          {managers.length ? (
-            <ul className="divide-border mb-4 divide-y">
-              {managers.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{m.name}</p>
-                    <p className="text-muted truncate text-xs">{m.email}</p>
-                  </div>
-                  {canBill ? (
-                    <form action={removeManagerAction.bind(null, company.id, m.id)}>
-                      <Button
-                        type="submit"
-                        size="sm"
-                        variant="ghost"
-                        aria-label={tb("removeManager", { name: m.name })}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          <Card aria-labelledby="aircraft-title">
+            <CardHeader id="aircraft-title" title={t("aircraftTitle")} description={t("aircraftHint")} />
+            {aircraft.length === 0 ? (
+              <p className="text-muted text-sm">{t("noAircraftBody")}</p>
+            ) : (
+              <ul className="divide-border border-border divide-y border-t">
+                {aircraft.map((a) => (
+                  <li key={a.id} className="relative flex items-center gap-3 py-3 last:pb-0">
+                    <span className="bg-surface-muted text-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+                      <Plane className="size-4" strokeWidth={1.75} aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/admin/aircraft/${a.id}`}
+                        className="text-sm font-medium after:absolute after:inset-0 hover:underline"
                       >
-                        {tb("remove")}
-                      </Button>
-                    </form>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted mb-4 text-sm">{tb("noManagers")}</p>
-          )}
-          {canBill ? <AddManagerForm action={addManagerAction.bind(null, company.id)} /> : null}
-        </Card>
+                        {a.registration}
+                      </Link>
+                      <p className="text-muted truncate text-[13px]">{a.model}</p>
+                    </div>
+                    <ChevronRight className="text-faint size-4 shrink-0" aria-hidden />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
-        <Card>
-          <CardTitle className="mb-3">{t("history")}</CardTitle>
-          <History entries={history} />
-        </Card>
+          <Card aria-labelledby="shareholders-title">
+            <CardHeader id="shareholders-title" title={t("shareholders")} />
+            {shareholders.length === 0 ? (
+              <p className="text-muted text-sm">{t("noShareholders")}</p>
+            ) : (
+              <ul className="divide-border border-border divide-y border-t">
+                {shareholders.map((s) => (
+                  <li key={s.shareId} className="flex items-center gap-3 py-3 last:pb-0">
+                    <Avatar name={s.ownerName} image={null} className="size-9 text-xs" />
+                    <div className="min-w-0 flex-1">
+                      <Link href={`/admin/owners/${s.ownerId}`} className="text-sm font-medium hover:underline">
+                        {s.ownerName}
+                      </Link>
+                      <p className="text-muted truncate text-[13px]">{s.registration}</p>
+                    </div>
+                    <span className="tabular text-[15px]">{pct(s.percentageBp)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card id="billing" aria-labelledby="billing-title" className="scroll-mt-24">
+            <CardHeader id="billing-title" title={tb("title")} description={tb("body")} />
+            {canBill ? (
+              <BillingProfileForm
+                action={saveBillingProfileAction.bind(null, company.id)}
+                profile={company}
+                suggestedPrefix={defaultPrefix(company.legalName)}
+              />
+            ) : (
+              <DetailList
+                items={[
+                  { label: tb("gstNumber"), value: company.gstNumber ?? tb("notRegistered") },
+                  { label: tb("qstNumber"), value: company.qstNumber ?? tb("notRegistered") },
+                ]}
+              />
+            )}
+          </Card>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          <Card aria-labelledby="contact-title">
+            <CardHeader id="contact-title" title={t("contact")} />
+            <DetailList
+              items={[
+                { label: t("email"), value: <span className="break-all">{company.email ?? "—"}</span> },
+                { label: t("phone"), value: company.phone ?? "—" },
+              ]}
+            />
+            {company.notes ? (
+              <div className="border-border mt-4 border-t pt-4">
+                <p className="text-muted mb-1 text-[13px]">{t("notes")}</p>
+                <p className="text-sm whitespace-pre-line">{company.notes}</p>
+              </div>
+            ) : null}
+          </Card>
+
+          <Card aria-labelledby="managers-title">
+            <CardHeader id="managers-title" title={tb("managersTitle")} description={tb("managersBody")} />
+            {managers.length ? (
+              <ul className="divide-border border-border mb-4 divide-y border-y">
+                {managers.map((m) => (
+                  <li key={m.id} className="flex items-center gap-3 py-2.5">
+                    <Avatar name={m.name} image={null} className="size-8 text-[11px]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{m.name}</p>
+                      <p className="text-muted truncate text-[13px]">{m.email}</p>
+                    </div>
+                    {canBill ? (
+                      <form action={removeManagerAction.bind(null, company.id, m.id)}>
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="ghost"
+                          aria-label={tb("removeManager", { name: m.name })}
+                        >
+                          {tb("remove")}
+                        </Button>
+                      </form>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted mb-4 text-sm">{tb("noManagers")}</p>
+            )}
+            {canBill ? <AddManagerForm action={addManagerAction.bind(null, company.id)} /> : null}
+          </Card>
+
+          <Card aria-labelledby="history-title">
+            <CardHeader id="history-title" title={t("history")} />
+            <History entries={history} />
+          </Card>
+
+          {canWrite ? (
+            <Card aria-labelledby="archive-title">
+              <CardHeader id="archive-title" title={t("archiveTitle")} description={t("archiveBody")} />
+              <ArchiveForm
+                action={archiveHoldingCompanyAction.bind(null, company.id)}
+                label={t("archive")}
+                question={t("archiveConfirm")}
+              />
+            </Card>
+          ) : null}
+        </div>
       </div>
-
-      {canWrite ? (
-        <section className="border-border mt-10 border-t pt-6">
-          <h2 className="mb-1 text-sm font-semibold">{t("archiveTitle")}</h2>
-          <p className="text-muted mb-3 text-sm">{t("archiveBody")}</p>
-          <ArchiveForm
-            action={archiveHoldingCompanyAction.bind(null, company.id)}
-            label={t("archive")}
-            question={t("archiveConfirm")}
-          />
-        </section>
-      ) : null}
     </>
   );
 }

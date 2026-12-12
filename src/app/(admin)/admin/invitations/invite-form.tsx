@@ -6,7 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
-import { SelectField } from "@/components/ui/select";
+import { Select, SelectField } from "@/components/ui/select";
 import { createInvitationAction, type InviteState } from "./actions";
 
 export function InviteForm({
@@ -45,7 +45,7 @@ export function InviteForm({
       />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="target">{t("access")}</Label>
-        <select
+        <Select
           key={state.status === "error" ? state.values.target : (defaultTarget ?? "")}
           id="target"
           name="target"
@@ -53,7 +53,6 @@ export function InviteForm({
           defaultValue={(state.status === "error" ? state.values.target : defaultTarget) ?? ""}
           onChange={(e) => setTarget(e.target.value)}
           required
-          className="border-border bg-surface h-11 w-full min-w-0 rounded-md border px-3 text-base sm:text-sm"
         >
           <option value="" disabled>
             {canInviteStaff ? t("chooseTarget") : t("chooseOwner")}
@@ -74,7 +73,7 @@ export function InviteForm({
               ))}
             </optgroup>
           ) : null}
-        </select>
+        </Select>
       </div>
       {forOwner ? (
         <>
@@ -92,7 +91,7 @@ export function InviteForm({
               </option>
             ))}
           </SelectField>
-          <p id="memberRole-hint" className="text-muted -mt-2 text-xs">
+          <p id="memberRole-hint" className="text-muted -mt-2 text-[13px]">
             {t(`memberRoleHints.${role}`)}
           </p>
           {role === "owner" ? null : (
@@ -103,7 +102,7 @@ export function InviteForm({
           )}
         </>
       ) : null}
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" disabled={pending} className="w-full sm:w-auto sm:self-end">
         {pending ? t("sending") : t("send")}
       </Button>
     </form>

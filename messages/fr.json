@@ -461,7 +461,17 @@
       "flightReports": "À vérifier ({count})",
       "toInvoice": "À facturer ({count})",
       "overdueInvoices": "Factures en retard ({count})"
-    }
+    },
+    "actions": {
+      "label": "Actions rapides",
+      "newMaintenance": "Planifier une maintenance",
+      "inviteOwner": "Inviter un propriétaire",
+      "newOwner": "Nouveau propriétaire"
+    },
+    "allFlights": "Tous les vols",
+    "todayCount": "{count, plural, =0 {Aucun vol} one {# vol} other {# vols}}",
+    "arrives": "Arrivée {time}",
+    "atAGlance": "La flotte en chiffres"
   },
   "owners": {
     "title": "Propriétaires",
@@ -534,7 +544,14 @@
       "active": "Avec un compte"
     },
     "noResultsFilterBody": "Aucun propriétaire dans ce filtre.",
-    "noLoginsYet": "Personne n'a encore accès au portail."
+    "noLoginsYet": "Personne n'a encore accès au portail.",
+    "formSections": {
+      "identity": "Identité",
+      "contact": "Coordonnées",
+      "contactBody": "Pour les factures, les avis et la langue dans laquelle on lui écrit.",
+      "team": "Pour l’équipe",
+      "teamBody": "Visible seulement par l’équipe Univair."
+    }
   },
   "invitations": {
     "title": "Invitations",
@@ -583,7 +600,9 @@
     },
     "canSeeFinances": "Peut voir les finances",
     "chooseOwner": "Choisir le propriétaire",
-    "chooseTarget": "Choisir le propriétaire ou le rôle"
+    "chooseTarget": "Choisir le propriétaire ou le rôle",
+    "sentTitle": "Invitations envoyées",
+    "stateColumn": "Statut"
   },
   "common": {
     "confirm": "Confirmer",
@@ -802,7 +821,30 @@
     "noHoldingCompany": "Aucune société",
     "ownedBy": "Propriété de",
     "assignedWarning": "Parts attribuées : {percent} (pas 100 %)",
-    "owners": "Propriétaires"
+    "owners": "Propriétaires",
+    "columns": {
+      "aircraft": "Appareil",
+      "company": "Société",
+      "owners": "Propriétaires",
+      "status": "Statut"
+    },
+    "stats": {
+      "fleet": "Flotte",
+      "fleetCaption": "{count, plural, one {# appareil géré} other {# appareils gérés}}",
+      "available": "Disponibles",
+      "flying": "En vol",
+      "maintenance": "En maintenance",
+      "toComplete": "{count, plural, =0 {Toutes les parts à 100 %} one {# appareil à compléter} other {# appareils à compléter}}"
+    },
+    "listLabel": "La flotte",
+    "formSections": {
+      "identity": "Identification",
+      "identityBody": "Comment l’appareil est immatriculé et désigné partout dans le portail.",
+      "operations": "Exploitation",
+      "operationsBody": "Sa base, son statut et son transpondeur pour le suivi en vol.",
+      "ownership": "Propriété",
+      "ownershipBody": "La société qui détient l’appareil et facture ses propriétaires."
+    }
   },
   "team": {
     "settingsTitle": "Paramètres",
@@ -1153,7 +1195,15 @@
     "hoursHint": "Négatif pour retirer",
     "note": "Note",
     "addHours": "Ajouter",
-    "statementPdf": "Relevé PDF"
+    "statementPdf": "Relevé PDF",
+    "allBudgets": "Tous les budgets",
+    "counts": {
+      "published": "Publiés",
+      "draft": "Brouillons",
+      "none": "Sans budget {year}"
+    },
+    "listLabel": "Budgets {year}",
+    "statusColumn": "Statut"
   },
   "imports": {
     "title": "Importations",
@@ -1307,7 +1357,19 @@
     "chooseShare": "Choisir qui paie les heures",
     "close": "Fermer",
     "older": "Plus anciens",
-    "cancelledCount": "{count, plural, one {# vol annulé} other {# vols annulés}}"
+    "cancelledCount": "{count, plural, one {# vol annulé} other {# vols annulés}}",
+    "formSections": {
+      "aircraft": "Appareil et facturation",
+      "aircraftBody": "Les heures du vol sont débitées de la part choisie.",
+      "route": "Trajet",
+      "schedule": "Horaire"
+    },
+    "columns": {
+      "time": "Heure",
+      "route": "Trajet",
+      "aircraft": "Appareil",
+      "billedTo": "Facturé à"
+    }
   },
   "maintenance": {
     "title": "Maintenance",
@@ -1385,7 +1447,13 @@
     "doneOn": "Terminé le {date}",
     "startedOn": "Commencé le {date}",
     "seeHistory": "Voir dans l'historique de l'appareil",
-    "awaitingOther": "En attente d'une autre personne pour l'approbation."
+    "awaitingOther": "En attente d'une autre personne pour l'approbation.",
+    "formSections": {
+      "work": "Les travaux",
+      "when": "Quand",
+      "whenBody": "Une fenêtre bloque la disponibilité de l’appareil; une échéance seule ne la bloque pas.",
+      "notes": "Pour l’équipe"
+    }
   },
   "availability": {
     "title": "Calendrier",
@@ -1841,7 +1909,17 @@
     "archiveTitle": "Archiver la société",
     "archiveBody": "Possible seulement quand aucun appareil ne lui est rattaché.",
     "archive": "Archiver",
-    "archiveConfirm": "Archiver cette société?"
+    "archiveConfirm": "Archiver cette société?",
+    "formSections": {
+      "identity": "La société",
+      "contact": "Coordonnées",
+      "team": "Pour l’équipe",
+      "teamBody": "Visible seulement par l’équipe Univair."
+    },
+    "columns": {
+      "name": "Société"
+    },
+    "aircraftCount": "{count, plural, =0 {Aucun appareil} one {# appareil} other {# appareils}}"
   },
   "brand": {
     "footer": "Univair · Saint-Hubert, Québec",
@@ -2688,7 +2766,16 @@
     },
     "noJobs": "Aucun entretien prévu ou en cours.",
     "allMaintenance": "Tout l'entretien",
-    "back": "Appareils"
+    "back": "Appareils",
+    "stats": {
+      "owners": "Propriétaires",
+      "rate": "Tarif horaire",
+      "noRate": "Aucun tarif",
+      "upcoming": "Vols à venir",
+      "upcomingCaption": "60 prochains jours",
+      "jobs": "Entretien ouvert",
+      "jobsCaption": "Prévu ou en cours"
+    }
   },
   "teamInvite": {
     "title": "Inviter dans l'équipe",

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
+import { fieldClass } from "@/components/ui/input";
 import { formatHours } from "@/lib/format";
 import { idle, type FormState } from "@/lib/forms";
 import { parseDurationToMinutes } from "@/lib/validation/operations";
@@ -86,7 +87,7 @@ export function FlightRowActions({
           onChange={(e) => setEntered(e.target.value)}
           placeholder={t("flightTimePlaceholder")}
           aria-describedby={`block-${id}-read`}
-          className="border-border bg-surface-muted/40 h-10 w-24 rounded-[12px] border px-3 text-sm"
+          className={cn(fieldClass, "h-8 w-20 px-2.5 sm:text-sm")}
         />
         <span id={`block-${id}-read`} aria-live="polite" className="text-muted min-w-24 text-xs">
           {entered
@@ -119,7 +120,7 @@ export function FlightRowActions({
           name="reason"
           autoFocus
           placeholder={t("cancelReason")}
-          className="border-border bg-surface h-9 w-48 rounded-md border px-2 text-sm"
+          className={cn(fieldClass, "h-8 w-48 px-2.5 sm:text-sm")}
         />
         <Button type="submit" size="sm" variant="danger" disabled={cancelling}>
           {status === "completed" ? t("cancelCompleted") : t("cancelFlight")}
@@ -143,6 +144,7 @@ export function FlightRowActions({
         type="button"
         size="icon"
         variant="ghost"
+        className="text-muted hover:text-text size-8"
         aria-label={t("moreActions")}
         aria-expanded={Boolean(menu)}
         onClick={toggleMenu}
@@ -152,14 +154,14 @@ export function FlightRowActions({
       {menu ? (
         <div
           className={cn(
-            "border-border bg-surface shadow-float absolute right-0 z-20 flex w-52 flex-col rounded-[14px] border p-1",
+            "border-border bg-surface shadow-float absolute right-0 z-20 flex w-52 flex-col rounded-xl border p-1",
             menu === "up" ? "bottom-full mb-1" : "top-full mt-1",
           )}
         >
           {status === "scheduled" ? (
             <Link
               href={`/admin/flights/${id}/edit`}
-              className="hover:bg-surface-muted flex h-11 items-center rounded-[10px] px-3 text-sm"
+              className="hover:bg-surface-muted flex h-9 items-center rounded-lg px-3 text-sm"
             >
               {t("edit")}
             </Link>
@@ -170,7 +172,7 @@ export function FlightRowActions({
               setMenu(null);
               setMode("cancel");
             }}
-            className="text-danger hover:bg-surface-muted flex h-11 items-center rounded-[10px] px-3 text-left text-sm"
+            className="text-danger hover:bg-surface-muted flex h-9 items-center rounded-lg px-3 text-left text-sm"
           >
             {status === "completed" ? t("cancelCompleted") : t("cancelFlight")}
           </button>

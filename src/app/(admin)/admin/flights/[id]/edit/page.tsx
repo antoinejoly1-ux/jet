@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { flightFormOptions } from "@/components/admin/flight-options";
 import { FlightForm } from "@/components/admin/flight-form";
+import { BackLink, FormPage } from "@/components/admin/page-parts";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -27,7 +28,10 @@ export default async function EditFlightPage({ params }: PageProps<"/admin/fligh
   if (flight.status !== "scheduled") redirect("/admin/flights");
   const options = await flightFormOptions(viewer);
   return (
-    <>
+    <FormPage>
+      <div className="mb-3">
+        <BackLink href={`/admin/flights/${id}`}>{`${flight.fromAirport} → ${flight.toAirport}`}</BackLink>
+      </div>
       <PageHeader
         title={t("editTitle")}
         description={`${flight.registration} · ${flight.fromAirport} → ${flight.toAirport}`}
@@ -44,6 +48,6 @@ export default async function EditFlightPage({ params }: PageProps<"/admin/fligh
           arrivesAt: flight.arrivesAt ? utcToZonedLocal(flight.arrivesAt) : "",
         }}
       />
-    </>
+    </FormPage>
   );
 }

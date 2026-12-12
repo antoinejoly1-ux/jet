@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { OwnerForm } from "@/components/admin/owner-form";
+import { BackLink, FormPage } from "@/components/admin/page-parts";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -21,9 +22,12 @@ export default async function EditOwnerPage({ params }: PageProps<"/admin/owners
     e instanceof NotFoundError ? notFound() : Promise.reject(e),
   );
   return (
-    <>
+    <FormPage>
+      <div className="mb-3">
+        <BackLink href={`/admin/owners/${id}`}>{detail.owner.legalName}</BackLink>
+      </div>
       <PageHeader title={t("editTitle")} description={detail.owner.legalName} />
       <OwnerForm action={updateOwnerAction.bind(null, id)} defaults={detail.owner} cancelHref={`/admin/owners/${id}`} />
-    </>
+    </FormPage>
   );
 }

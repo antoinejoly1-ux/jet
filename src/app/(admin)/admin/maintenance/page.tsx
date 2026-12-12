@@ -1,4 +1,4 @@
-import { Plus, Wrench } from "lucide-react";
+import { CalendarDays, ChevronRight, Plus, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -81,10 +81,16 @@ export default async function AdminMaintenancePage() {
     const photo = aircraftPhotoUrl(r.aircraftId, r.photoFileId);
     return (
       <>
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="text-muted truncate text-xs">
+              {r.registration} · {t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type}
+            </p>
+            <p className="mt-0.5 text-sm leading-snug font-medium">{r.title}</p>
+          </div>
           <Link
             href={`/admin/aircraft/${r.aircraftId}#maintenance`}
-            className="relative size-10 shrink-0 overflow-hidden rounded-[10px]"
+            className="border-border relative size-8 shrink-0 overflow-hidden rounded-md border"
             aria-label={r.registration}
             draggable={false}
           >
@@ -93,27 +99,22 @@ export default async function AdminMaintenancePage() {
               unoptimized={Boolean(photo)}
               alt=""
               fill
-              sizes="40px"
+              sizes="32px"
               className="object-cover"
               draggable={false}
             />
           </Link>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm leading-snug font-medium">{r.title}</p>
-            <p className="text-muted mt-0.5 text-xs">
-              {r.registration} · {t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type}
-            </p>
-          </div>
         </div>
-        <p className="text-muted mt-3 text-xs">{when(r)}</p>
-        {r.source === "sync" ? (
-          <div className="mt-2">
-            <Badge>{t("syncedFromCamp")}</Badge>
-          </div>
-        ) : null}
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="border-border text-muted inline-flex min-h-6 items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs leading-4">
+            <CalendarDays className="size-3 shrink-0" aria-hidden />
+            <span className="first-letter:uppercase">{when(r)}</span>
+          </span>
+          {r.source === "sync" ? <Badge>{t("syncedFromCamp")}</Badge> : null}
+        </div>
         {c === "done" ? (
           // Finished work leads to the aircraft's history, where it's signed off.
-          <div className="border-border mt-3 border-t pt-3">
+          <div className="border-border mt-3 border-t pt-2.5">
             <Link
               href={`/admin/aircraft/${r.aircraftId}#history`}
               className="text-muted hover:text-text text-xs font-medium underline-offset-4 hover:underline"
@@ -123,7 +124,7 @@ export default async function AdminMaintenancePage() {
           </div>
         ) : null}
         {canWrite && c !== "done" ? (
-          <div className="border-border mt-3 border-t pt-3">
+          <div className="border-border mt-3 border-t pt-2.5">
             <MaintenanceRowActions
               id={r.id}
               status={r.status}
@@ -167,14 +168,18 @@ export default async function AdminMaintenancePage() {
         <MaintenanceBoard canWrite={canWrite} moveAction={setMaintenanceStatusAction} items={items} />
       )}
       {cancelled.length > 0 ? (
-        <details className="mt-8">
-          <summary className="text-muted cursor-pointer text-sm font-semibold">
+        <details className="group mt-6">
+          <summary className="text-muted hover:text-text inline-flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
             {t("cancelledCount", { count: cancelled.length })}
           </summary>
-          <ul className="bg-surface divide-border border-border mt-3 divide-y rounded-lg border">
+          <ul className="bg-surface border-border shadow-card divide-border mt-3 divide-y overflow-hidden rounded-xl border">
             {cancelled.map((r) => (
-              <li key={r.id} className="text-muted px-4 py-3 text-sm">
-                {r.title} · {r.registration} · {when(r)}
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-3 text-sm sm:px-5">
+                <span className="text-muted line-through">{r.title}</span>
+                <span className="text-muted text-[13px]">
+                  {r.registration} · {when(r)}
+                </span>
               </li>
             ))}
           </ul>

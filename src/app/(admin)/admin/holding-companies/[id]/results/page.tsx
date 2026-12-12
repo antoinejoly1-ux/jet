@@ -1,13 +1,12 @@
-import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BackLink } from "@/components/admin/page-parts";
 import { CompanyExpenseForm } from "@/components/billing/company-expense-form";
 import { PnlView } from "@/components/billing/pnl-view";
 import { YearPicker } from "@/components/billing/year-picker";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { DownloadLink } from "@/components/ui/download-link";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, ForbiddenError } from "@/lib/auth/policy";
@@ -44,15 +43,10 @@ export default async function CompanyResultsPage({
 
   return (
     <>
-      <Link
-        href={`/admin/holding-companies/${id}`}
-        className="text-muted hover:text-text mb-2 -ml-1 inline-flex h-11 items-center gap-1 text-sm"
-      >
-        <ChevronLeft className="size-4" aria-hidden />
-        {pnl.company.legalName}
-      </Link>
+      <div className="mb-3">
+        <BackLink href={`/admin/holding-companies/${id}`}>{pnl.company.legalName}</BackLink>
+      </div>
       <PageHeader
-        eyebrow={pnl.company.legalName}
         title={t("titleYear", { year })}
         description={t("subtitle")}
         actions={
@@ -66,16 +60,15 @@ export default async function CompanyResultsPage({
       />
       <PnlView pnl={pnl} locale={viewer.locale} />
 
-      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardTitle className="mb-1">{t("companyExpenses")}</CardTitle>
-          <p className="text-muted mb-4 text-sm">{t("companyExpensesBody")}</p>
+      <div className="mt-8 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5">
+        <Card aria-labelledby="expenses-title">
+          <CardHeader id="expenses-title" title={t("companyExpenses")} description={t("companyExpensesBody")} />
           {expenses.length === 0 ? (
             <p className="text-muted text-sm">{t("noCompanyExpenses")}</p>
           ) : (
-            <ul className="divide-border divide-y">
+            <ul className="divide-border border-border divide-y border-t">
               {expenses.map((e) => (
-                <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 last:pb-0">
                   <div className="min-w-0 flex-1">
                     <p
                       className={e.reversed || e.reversesId ? "text-muted text-sm line-through" : "text-sm font-medium"}
@@ -83,7 +76,7 @@ export default async function CompanyResultsPage({
                       {t(`expenseLines.${e.category}`)}
                       {e.description ? ` · ${e.description}` : ""}
                     </p>
-                    <p className="text-muted text-xs">
+                    <p className="text-muted text-[13px]">
                       {day(e.occurredOn)}
                       {e.reversesId ? ` · ${t("reversal")}` : ""}
                     </p>
@@ -102,8 +95,8 @@ export default async function CompanyResultsPage({
           )}
         </Card>
         {canWrite ? (
-          <Card>
-            <CardTitle className="mb-4">{t("addExpenseTitle")}</CardTitle>
+          <Card aria-labelledby="add-expense-title">
+            <CardHeader id="add-expense-title" title={t("addExpenseTitle")} />
             <CompanyExpenseForm action={addCompanyExpenseAction.bind(null, id)} today={zonedDay(new Date())} />
           </Card>
         ) : null}

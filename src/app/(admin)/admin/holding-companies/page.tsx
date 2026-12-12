@@ -2,6 +2,8 @@ import { Building2, ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { DataList, DataRow } from "@/components/admin/page-parts";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -38,25 +40,51 @@ export default async function HoldingCompaniesPage() {
       {rows.length === 0 ? (
         <EmptyState icon={Building2} title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
-        <ul className="bg-surface divide-border border-border divide-y rounded-lg border">
+        <DataList
+          label={t("title")}
+          columns="minmax(0,1.6fr) 9rem minmax(0,1fr) 1.5rem"
+          head={[
+            { label: t("columns.name") },
+            { label: t("registrationNumber") },
+            { label: t("aircraftTitle") },
+            { label: "" },
+          ]}
+        >
           {rows.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/admin/holding-companies/${c.id}`}
-                className="hover:bg-surface-muted flex items-center gap-3 px-4 py-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{c.legalName}</p>
-                  <p className="text-muted truncate text-sm">
-                    {[c.registrationNumber, c.email].filter(Boolean).join(" · ") || "—"}
-                  </p>
+            <DataRow key={c.id}>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="bg-surface-muted text-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+                  <Building2 className="size-4" strokeWidth={1.75} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <Link
+                    href={`/admin/holding-companies/${c.id}`}
+                    className="block truncate text-sm font-medium after:absolute after:inset-0"
+                  >
+                    {c.legalName}
+                  </Link>
+                  {c.registrationNumber || c.email ? (
+                    <p className="text-muted truncate text-[13px] md:hidden">
+                      {[c.registrationNumber ? t("neq", { number: c.registrationNumber }) : null, c.email]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  ) : null}
+                  {c.email ? <p className="text-muted hidden truncate text-[13px] md:block">{c.email}</p> : null}
                 </div>
-                <span className="text-sm">{c.aircraft.join(", ") || t("noAircraft")}</span>
-                <ChevronRight className="text-muted size-4 shrink-0" aria-hidden />
-              </Link>
-            </li>
+              </div>
+              <span className="tabular text-muted hidden text-sm md:block">{c.registrationNumber ?? "—"}</span>
+              <div className="order-last flex basis-full flex-wrap gap-1.5 pl-12 md:order-none md:basis-auto md:pl-0">
+                {c.aircraft.length ? (
+                  c.aircraft.map((r) => <Badge key={r}>{r}</Badge>)
+                ) : (
+                  <span className="text-muted text-sm">{t("noAircraft")}</span>
+                )}
+              </div>
+              <ChevronRight className="text-faint size-4 shrink-0" aria-hidden />
+            </DataRow>
           ))}
-        </ul>
+        </DataList>
       )}
     </>
   );
