@@ -58,9 +58,14 @@ const schema = z.object({
   FLIGHTAWARE_API_KEY: z.string().optional().default(""),
   OPENSKY_CLIENT_ID: z.string().optional().default(""),
   OPENSKY_CLIENT_SECRET: z.string().optional().default(""),
+  /**
+   * Staff two-step verification is offered and recommended (Account → Security), not forced:
+   * the client chose Google, Outlook and Apple as the main way in. "true" makes every staff
+   * member set it up before reaching Admin or the pilot pages.
+   */
   REQUIRE_STAFF_2FA: z
     .enum(["true", "false"])
-    .default("true")
+    .default("false")
     .transform((v) => v === "true"),
 });
 
@@ -81,9 +86,7 @@ export const socialConfigured: Record<SocialProvider, boolean> = {
 export const isLiveProduction = process.env.VERCEL_ENV === "production";
 
 /**
- * The buttons sign-in shows. In production, only providers with keys; elsewhere all of them,
- * so a preview shows the final screen, and one without keys says so when clicked.
+ * The buttons sign-in and sign-up show: only providers with their keys, so nobody meets a
+ * button that can't work. With none configured, email is the way in on its own.
  */
-export const socialButtons = SOCIAL_PROVIDERS.filter((p) => socialConfigured[p] || !isLiveProduction).map(
-  (provider) => ({ provider, ready: socialConfigured[provider] }),
-);
+export const socialButtons = SOCIAL_PROVIDERS.filter((p) => socialConfigured[p]).map((provider) => ({ provider }));

@@ -23,7 +23,8 @@ const TRUST_DEVICE_MAX_AGE = 30 * 24 * 60 * 60;
 const CHALLENGE_MAX_AGE = 10 * 60;
 
 /** Sign-in endpoints other than the password one that create a session. */
-const SESSION_CREATING_PATHS = new Set(["/magic-link/verify", "/callback/:id", "/verify-email"]);
+// "/sign-in/social" creates a session directly when given a provider ID token (no redirect).
+const SESSION_CREATING_PATHS = new Set(["/magic-link/verify", "/callback/:id", "/verify-email", "/sign-in/social"]);
 
 /** Where the endpoint was about to send the browser, so the user lands there after the code. */
 function intendedDestination(returned: unknown): string {

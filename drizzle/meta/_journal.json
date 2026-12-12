@@ -127,6 +127,13 @@
       "when": 1797113750931,
       "tag": "0017_flight_crew",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797114353851,
+      "tag": "0018_maintenance_sign_off",
+      "breakpoints": true
     }
   ]
 }

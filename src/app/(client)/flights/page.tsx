@@ -2,8 +2,6 @@ import { ChevronRight, PlaneLanding, PlaneTakeoff } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
-import { LiveDot } from "@/components/ui/live-dot";
 import { DateLeaf } from "@/components/flights/date-leaf";
 import { OwnerRequestRows } from "@/components/flights/owner-requests";
 import { RequestFlightButton } from "@/components/flights/request-flight";
@@ -18,12 +16,11 @@ import { listOpenFlightRequests } from "@/lib/services/flight-requests";
 import { listOwnerFlights } from "@/lib/services/flights";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("flights") };
 }
-
-const TONE = { scheduled: "accent", completed: "success", cancelled: "neutral" } as const;
 
 /** "2026-12" in the operator's zone, so a flight late on the 31st stays in its month. */
 const monthKey = (d: Date) =>
@@ -38,7 +35,6 @@ const monthKey = (d: Date) =>
 export default async function OwnerFlightsPage() {
   const viewer = await requireAccess();
   const t = await getTranslations("ownerFlights");
-  const tf = await getTranslations("flights");
   const format = await getFormatter();
   const locale = await getLocale();
   const tr = await getTranslations("requestFlight");
@@ -99,16 +95,11 @@ export default async function OwnerFlightsPage() {
             {duration ?? <span className="text-muted">—</span>}
           </p>
           <div className="flex items-center justify-end gap-2">
-            {flying ? (
-              <Badge tone="success" className="gap-1.5">
-                <LiveDot className="size-2" />
-                {t("inFlight")}
-              </Badge>
-            ) : (
-              <Badge tone={TONE[f.status]} className={cn(duration && "hidden md:inline-flex")}>
-                {tf(`statuses.${f.status}`)}
-              </Badge>
-            )}
+            <StatusBadge
+              kind="flight"
+              status={flying ? "in_flight" : f.status}
+              className={cn(!flying && duration && "hidden md:inline-flex")}
+            />
             {/* Phones: a flown leg shows its time on the right, like an amount in a statement. */}
             {duration ? <span className="tabular text-sm md:hidden">{duration}</span> : null}
             <ChevronRight className="text-faint hidden size-4 shrink-0 sm:block" aria-hidden />

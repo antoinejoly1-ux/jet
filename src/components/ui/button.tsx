@@ -20,7 +20,7 @@ const buttonVariants = cva(
         accent: "pebble text-accent hover:bg-accent-soft",
         glass: "border border-glass-line bg-white/10 text-white backdrop-blur-md hover:bg-white/20",
         ghost: "text-text hover:bg-surface-muted [&_svg]:text-muted [&:hover_svg]:text-text",
-        danger: "bg-danger text-white hover:brightness-110 active:brightness-95",
+        danger: "bg-danger text-danger-foreground hover:brightness-110 active:brightness-95",
         link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
       },
       size: {

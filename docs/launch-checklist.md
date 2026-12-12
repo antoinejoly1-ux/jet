@@ -25,7 +25,8 @@ Phase 4 is done when every owner is invited and every box below is ticked.
 
 ## Security
 
-- [ ] Every staff member has signed in and set up two-factor
+- [ ] Every staff member has signed in (two-factor recommended; required only if `REQUIRE_STAFF_2FA=true`)
+- [ ] Google, Outlook and Apple keys set, and each button tried once in production
 - [ ] Branch protection on `main`; secret scanning on
 - [ ] Open findings in the [security review](security-review.md) accepted or fixed
 

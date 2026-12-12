@@ -2,7 +2,6 @@ import { Ban, CircleCheck, Download, Info, MessageCircle, Plane } from "lucide-r
 import type { Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/ui/money";
 import { formatHours, formatMoney, paymentInstructionsIn } from "@/lib/format";
@@ -11,8 +10,8 @@ import { lang } from "@/lib/locale";
 import type { getInvoiceDetail } from "@/lib/services/billing";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/status-badge";
 
-const TONE = { issued: "accent", partial: "warning", paid: "success", void: "neutral" } as const;
 const RESERVES = new Set(["engine", "propeller", "airframe", "avionics"]);
 
 /**
@@ -73,8 +72,7 @@ export async function InvoiceDetail({
       <aside aria-label={t("summary")} className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last">
         <section className="bg-surface border-border shadow-card rounded-xl border p-5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={TONE[state]}>{ti(`statuses.${state}`)}</Badge>
-            {overdue ? <Badge tone="danger">{ti("overdue")}</Badge> : null}
+            <StatusBadge kind="invoice" status={overdue ? "overdue" : state} />
           </div>
           <p className="text-muted mt-4 text-[13px] font-medium">
             {invoice.status === "issued" ? t("amountDue") : t("total")}

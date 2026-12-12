@@ -1,7 +1,6 @@
 import { Mail, MailPlus } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { DataList, DataRow } from "@/components/admin/page-parts";
@@ -16,18 +15,11 @@ import { listInvitations, listOwnersWithoutAccess } from "@/lib/services/invitat
 import { listOwners } from "@/lib/services/owners";
 import { inviteAllAction, revokeInvitationAction } from "./actions";
 import { InviteForm } from "./invite-form";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invitations") };
 }
-
-const TONE = {
-  valid: "accent",
-  accepted: "success",
-  expired: "neutral",
-  revoked: "neutral",
-  not_found: "neutral",
-} as const;
 
 export default async function InvitationsPage({ searchParams }: PageProps<"/admin/invitations">) {
   const viewer = await requireStaff();
@@ -109,7 +101,7 @@ export default async function InvitationsPage({ searchParams }: PageProps<"/admi
                   </div>
                 </div>
                 <div>
-                  <Badge tone={TONE[r.state]}>{t(`states.${r.state}`)}</Badge>
+                  <StatusBadge kind="invitation" status={r.state} />
                 </div>
                 <div className="md:text-right">
                   {r.state === "valid" ? (

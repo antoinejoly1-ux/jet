@@ -4,7 +4,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { StatSummary } from "@/components/billing/stat-summary";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,12 +16,11 @@ import { formatHours, formatMoney } from "@/lib/format";
 import { listManagedInvoices, listToInvoice } from "@/lib/services/billing";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("billing") };
 }
-
-const TONE = { issued: "accent", paid: "success", void: "neutral" } as const;
 
 /**
  * For the people who run a holding company's books: flights approved by
@@ -32,7 +30,6 @@ export default async function BillingPage() {
   const viewer = await requireAccess();
   if (!viewer.managedCompanyIds?.length) redirect("/");
   const t = await getTranslations("billing");
-  const ti = await getTranslations("invoices");
   const format = await getFormatter();
   const locale = await getLocale();
   const [toInvoice, issued] = await Promise.all([listToInvoice(db, viewer), listManagedInvoices(db, viewer)]);
@@ -170,11 +167,7 @@ export default async function BillingPage() {
                         </TD>
                         <TD>
                           <span className="flex justify-end gap-1.5 sm:justify-start">
-                            {overdue ? (
-                              <Badge tone="danger">{ti("overdue")}</Badge>
-                            ) : (
-                              <Badge tone={TONE[i.status]}>{ti(`statuses.${i.status}`)}</Badge>
-                            )}
+                            <StatusBadge kind="invoice" status={overdue ? "overdue" : i.status} />
                           </span>
                         </TD>
                       </TR>

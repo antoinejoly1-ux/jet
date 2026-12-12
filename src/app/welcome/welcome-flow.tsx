@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { finishWelcomeAction, saveProfileAction } from "@/app/actions/profile";
 import { AvatarPicker } from "@/components/account/avatar-picker";
@@ -62,6 +62,7 @@ export function WelcomeFlow({
   image,
   audience,
   needsTwoFactor,
+  offerTwoFactor = false,
   seesFinances,
   aircraft,
   finalPhoto,
@@ -75,6 +76,8 @@ export function WelcomeFlow({
   audience: WelcomeAudience;
   /** Staff and pilots who still have to set up a sign-in code: the last step says so. */
   needsTwoFactor: boolean;
+  /** Staff without a sign-in code where it isn't required: the last step recommends one, as a choice. */
+  offerTwoFactor?: boolean;
   seesFinances: boolean;
   aircraft: { registration: string; model: string } | null;
   finalPhoto: StaticImageData;
@@ -358,12 +361,21 @@ export function WelcomeFlow({
                       ? t("ready.bodyAircraft", { registration: aircraft.registration })
                       : t(tk("ready.body") as "ready.body")}
                 </p>
+                {offerTwoFactor && !needsTwoFactor ? (
+                  <p className="text-muted mt-3 text-sm leading-relaxed">{t("ready.securityOptional")}</p>
+                ) : null}
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <EnterButton label={needsTwoFactor ? t("ready.secure") : t(tk("ready.enter") as "ready.enter")} />
                 {audience === "owner" && aircraft ? (
                   <Button type="submit" name="then" value="request" variant="outline" size="lg">
                     {t("ready.request")}
+                  </Button>
+                ) : null}
+                {offerTwoFactor && !needsTwoFactor ? (
+                  <Button type="submit" name="then" value="secure" variant="outline" size="lg">
+                    <ShieldCheck aria-hidden />
+                    {t("ready.secure")}
                   </Button>
                 ) : null}
               </div>
@@ -430,7 +442,9 @@ function EnterButton({ label }: { label: string }) {
  * it fills the band, top first.
  */
 function TourShot({ slide }: { slide: Slide }) {
-  const src = `/images/tour/${slide.shot}.jpg`;
+  // Captured in each language (scripts/capture-tour-shots.mjs), so the screen reads like the caption.
+  const locale = useLocale() === "fr" ? "fr" : "en";
+  const src = `/images/tour/${locale}/${slide.shot}.jpg`;
   return (
     <div key={slide.shot} className="animate-photo-in absolute inset-0 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-md" aria-hidden />

@@ -15,7 +15,6 @@ import { ReserveTargetForm, ReserveWorkForm } from "@/components/billing/reserve
 import { AircraftPhotoPicker } from "@/components/fleet/aircraft-photo-picker";
 import { AvailabilityCalendar } from "@/components/operations/availability-calendar";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
@@ -38,7 +37,7 @@ import { listMaintenance } from "@/lib/services/maintenance";
 import { listOwners } from "@/lib/services/owners";
 import { hourlyTotal, listRates, perHour, RATE_PARTS } from "@/lib/services/rates";
 import { getAircraftReserves } from "@/lib/services/reserves";
-import { FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
+import { flightDisplayStatus } from "@/lib/flight-status";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import {
@@ -51,6 +50,7 @@ import {
   setRateAction,
   setReserveTargetAction,
 } from "../actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata({ params }: PageProps<"/admin/aircraft/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -58,15 +58,6 @@ export async function generateMetadata({ params }: PageProps<"/admin/aircraft/[i
   const detail = await getAircraft(db, viewer, id).catch(() => null);
   return { title: detail?.aircraft.registration ?? "" };
 }
-
-const STATUS_TONE = { available: "success", flying: "accent", maintenance: "warning", inactive: "neutral" } as const;
-const JOB_TONE = {
-  planned: "accent",
-  in_progress: "warning",
-  review: "warning",
-  done: "success",
-  cancelled: "neutral",
-} as const;
 
 /**
  * Everything about one aircraft in one place: its owners (and inviting them),
@@ -175,7 +166,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
       <DetailHeader
         back={{ href: "/admin/aircraft", label: th("back") }}
         title={plane.registration}
-        badges={<Badge tone={STATUS_TONE[status]}>{t(`statuses.${status}`)}</Badge>}
+        badges={<StatusBadge kind="aircraft" status={status} />}
         meta={[plane.model, plane.homeBase, company?.company.legalName].filter(Boolean).join(" · ")}
         actions={
           canWrite ? (
@@ -426,7 +417,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                           .join(" · ")}
                       </span>
                     </span>
-                    <Badge tone={JOB_TONE[j.status]}>{tm(`statuses.${j.status}`)}</Badge>
+                    <StatusBadge kind="maintenance" status={j.status} />
                   </li>
                 ))}
               </ul>
@@ -538,9 +529,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                             {when(f.departsAt)} · {f.ownerName ?? tf("noShare")}
                           </span>
                         </span>
-                        <Badge tone={FLIGHT_STATUS_TONE[flightDisplayStatus(f, now)]}>
-                          {tf(`statuses.${flightDisplayStatus(f, now)}`)}
-                        </Badge>
+                        <StatusBadge kind="flight" status={flightDisplayStatus(f, now)} />
                       </Link>
                     </li>
                   ))}

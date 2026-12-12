@@ -2,7 +2,6 @@ import { Building2, ChevronRight, CircleAlert, Plane, PlaneLanding, Users } from
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePilot } from "@/lib/auth/session";
@@ -11,12 +10,11 @@ import { formatHours } from "@/lib/format";
 import { listPilotFlights } from "@/lib/services/flight-reports";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("pilot"))("title") };
 }
-
-const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
 
 /**
  * Reports sent back to fix first, then the pilot's own next flights, then their landed flights to
@@ -34,6 +32,9 @@ export default async function PilotHome() {
   const day = (d: Date) =>
     format.dateTime(d, { weekday: "short", day: "numeric", month: "short", timeZone: OPERATOR_TIME_ZONE });
   const time = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
+
+  // Only the first card's action is the page's accent primary (UI-05); the rest are pebbles.
+  const firstId = toFix[0]?.id ?? toReport[0]?.id;
 
   /** One flight as a travel itinerary: the two airports large with the path between, then the action. */
   const itinerary = (
@@ -81,7 +82,14 @@ export default async function PilotHome() {
         ) : null}
         <span className="border-border mt-4 flex items-center justify-between border-t pt-3">
           <span className="text-muted text-[13px]">{t("reportDue")}</span>
-          <span className="accent-fill inline-flex h-8 items-center gap-1 rounded-full pr-3 pl-4 text-[13px] font-semibold transition-[filter] group-hover:brightness-105">
+          <span
+            className={cn(
+              "inline-flex h-8 items-center gap-1 rounded-full pr-3 pl-4 text-[13px] transition-[filter,background-color]",
+              f.id === firstId
+                ? "accent-fill font-semibold group-hover:brightness-105"
+                : "pebble group-hover:bg-surface-muted font-medium",
+            )}
+          >
             {action}
             <ChevronRight className="size-4" aria-hidden />
           </span>
@@ -207,9 +215,7 @@ export default async function PilotHome() {
                   <span className="tabular text-muted shrink-0 text-[13px]">
                     {formatHours(r.flightMinutes, locale)}
                   </span>
-                  <Badge tone={TONE[r.status]} className="shrink-0">
-                    {t(`statuses.${r.status}`)}
-                  </Badge>
+                  <StatusBadge kind="report" status={r.status} className="shrink-0" />
                 </Link>
               </li>
             ))}

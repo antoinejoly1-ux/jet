@@ -10,8 +10,10 @@ const badgeVariants = cva(
       tone: {
         neutral: "bg-surface-muted text-muted",
         success: "bg-success/12 text-[color-mix(in_srgb,var(--success)_72%,var(--text))]",
+        info: "bg-info/12 text-[color-mix(in_srgb,var(--info)_72%,var(--text))]",
         warning: "bg-warning/12 text-[color-mix(in_srgb,var(--warning)_72%,var(--text))]",
         danger: "bg-danger/12 text-[color-mix(in_srgb,var(--danger)_72%,var(--text))]",
+        /** Brand emphasis (« You »), never a status: statuses use StatusBadge's fixed tones. */
         accent: "bg-accent-soft text-[color-mix(in_srgb,var(--accent)_72%,var(--text))]",
       },
     },

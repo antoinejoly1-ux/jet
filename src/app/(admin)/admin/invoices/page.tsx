@@ -4,7 +4,6 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { InvoiceActions } from "@/components/admin/invoice-actions";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
@@ -19,12 +18,11 @@ import { formatMoney } from "@/lib/format";
 import { listInvoicesPage } from "@/lib/services/invoices";
 import { zonedDay } from "@/lib/time";
 import { recordPaymentAction, reversePaymentAction, voidInvoiceAction } from "./actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
-
-const TONE = { issued: "accent", partial: "warning", paid: "success", void: "neutral" } as const;
 
 /** A link that covers its whole row, so the row is one click target (the "⋯" menu sits above it). */
 const rowLink = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
@@ -200,8 +198,7 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
                     ) : (
                       <span className="text-sm font-medium">{r.number}</span>
                     )}
-                    <Badge tone={TONE[r.state]}>{t(`statuses.${r.state}`)}</Badge>
-                    {r.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
+                    <StatusBadge kind="invoice" status={r.overdue ? "overdue" : r.state} />
                   </p>
                   <p className="text-muted mt-0.5 truncate text-[13px]">
                     {r.registration} · {r.ownerName}

@@ -14,8 +14,8 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { dataSource, deletedAt, id, timestamps } from "./_shared";
 import { user } from "./auth";
+import { dataSource, deletedAt, id, timestamps } from "./_shared";
 import { holdingCompanies, owners } from "./owners";
 import { files } from "./platform";
 
@@ -181,6 +181,11 @@ export const maintenanceEvents = pgTable(
     notes: text("notes"),
     source: dataSource("source").notNull().default("manual"),
     externalId: text("external_id"),
+    /** Four eyes: who sent the work to review, and who signed it off (someone else). */
+    reviewRequestedBy: uuid("review_requested_by").references(() => user.id, { onDelete: "set null" }),
+    reviewRequestedAt: timestamp("review_requested_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references(() => user.id, { onDelete: "set null" }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
     ...timestamps(),
   },
   (t) => [

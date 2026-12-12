@@ -30,6 +30,7 @@ const noSubscription = () => () => {};
 /**
  * Google, Outlook and Apple first; email is the quiet way in below them. It opens into an
  * address field, then asks for the password, with a one-click link by email as the other choice.
+ * A deployment without provider keys shows only the email field, open and ready.
  */
 export function SignInForm({
   next,
@@ -52,7 +53,9 @@ export function SignInForm({
   const [chosen, setStep] = useState<"choose" | "email" | "password" | null>(
     defaultEmail ? "password" : arrival ? "email" : null,
   );
-  const step = chosen ?? (last ? "email" : "choose");
+  // With no provider configured, email is the only way in: its field is open from the start.
+  const emailOnly = social.length === 0;
+  const step = chosen ?? (last || emailOnly ? "email" : "choose");
   const [typed, setEmail] = useState<string | null>(defaultEmail ?? null);
   const email = typed ?? last ?? "";
   const [error, setError] = useState<string | null>(
@@ -154,6 +157,7 @@ export function SignInForm({
             onChange={setEmail}
             inputRef={emailInput}
             arrow={step === "email"}
+            hint={emailOnly && step === "email" ? t("emailOnlyHint") : undefined}
           />
           {step === "password" ? (
             <div className="animate-rise flex flex-col gap-5">

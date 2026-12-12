@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,25 +15,16 @@ import { listOwnerAircraft } from "@/lib/services/availability";
 import { getAircraftLive } from "@/lib/services/tracking";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { airport } from "@/lib/airports";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("aircraft") };
 }
 
-const STATUS_TONE = { available: "success", flying: "success", maintenance: "warning", inactive: "neutral" } as const;
-const JOB_TONE = {
-  planned: "accent",
-  in_progress: "warning",
-  review: "warning",
-  done: "success",
-  cancelled: "neutral",
-} as const;
-
 export default async function OwnerAircraftPage() {
   const viewer = await requireAccess();
   const t = await getTranslations("ownerAircraft");
   const th = await getTranslations("home");
-  const tm = await getTranslations("maintenance");
   const format = await getFormatter();
   const locale = await getLocale();
   const fleet = await listOwnerAircraft(db, viewer);
@@ -83,7 +73,7 @@ export default async function OwnerAircraftPage() {
                       <h2 id={`plane-${a.shareId}`} className="text-xl leading-7 font-normal tracking-[-0.01em]">
                         {a.registration}
                       </h2>
-                      <Badge tone={STATUS_TONE[statusOf(a)]}>{th(`status.${statusOf(a)}`)}</Badge>
+                      <StatusBadge kind="aircraft" status={statusOf(a)} />
                     </div>
                     <p className="text-muted text-sm">{a.model}</p>
                   </div>
@@ -134,7 +124,7 @@ export default async function OwnerAircraftPage() {
                             ? t("window", { from: dt(m.startsAt), to: dt(m.endsAt) })
                             : t("windowOpen", { from: dt(m.startsAt) })}
                         </p>
-                        <Badge tone={JOB_TONE[m.status]}>{tm(`statuses.${m.status}`)}</Badge>
+                        <StatusBadge kind="maintenance" status={m.status} />
                       </li>
                     ))}
                   </ul>

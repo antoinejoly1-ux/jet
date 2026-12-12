@@ -17,11 +17,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { FlightRowActions } from "@/components/admin/flight-row-actions";
 import { RouteMap } from "@/components/tracking/route-map";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { DetailHeader } from "@/components/admin/page-parts";
-import { LiveDot } from "@/components/ui/live-dot";
 import { PersonAvatar } from "@/components/ui/person";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { can } from "@/lib/auth/policy";
@@ -30,15 +28,14 @@ import { db } from "@/lib/db";
 import { formatHours, formatMoney } from "@/lib/format";
 import { NotFoundError } from "@/lib/services/errors";
 import { getFlightDetail } from "@/lib/services/flight-detail";
-import { FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
+import { flightDisplayStatus } from "@/lib/flight-status";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cancelFlightAction, completeFlightAction } from "../actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("flightDetail"))("title") };
 }
-
-const REPORT_TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
 
 /** A flight opened from the list: the route on the map, the times, and what the pilot reported. */
 export default async function FlightDetailPage({ params }: PageProps<"/admin/flights/[id]">) {
@@ -79,15 +76,7 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
             {flight.fromAirport} <span className="text-muted">→</span> {flight.toAirport}
           </>
         }
-        badges={
-          inAir ? (
-            <Badge tone="accent" className="gap-1.5">
-              <LiveDot tone="live" /> {t("inAir")}
-            </Badge>
-          ) : (
-            <Badge tone={FLIGHT_STATUS_TONE[shown]}>{tf(`statuses.${shown}`)}</Badge>
-          )
-        }
+        badges={<StatusBadge kind="flight" status={inAir ? "in_flight" : shown} />}
         meta={
           <>
             <Link href={`/admin/aircraft/${flight.aircraftId}`} className="text-text hover:underline">
@@ -211,7 +200,7 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3">
-              <Badge tone={REPORT_TONE[report.status]}>{tr(`statuses.${report.status}`)}</Badge>
+              <StatusBadge kind="report" status={report.status} />
               <span className="text-muted inline-flex items-center gap-2 text-sm">
                 {report.pilotName ? <PersonAvatar name={report.pilotName} image={report.pilotImage} /> : null}
                 {t("filedBy", {

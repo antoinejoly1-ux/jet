@@ -37,6 +37,7 @@ export function EmailEntry({
   onChange,
   inputRef,
   arrow,
+  hint,
 }: {
   open: boolean;
   onOpen: () => void;
@@ -45,6 +46,8 @@ export function EmailEntry({
   inputRef?: Ref<HTMLInputElement>;
   /** Shown while the address is the only thing asked. */
   arrow: boolean;
+  /** What comes after the address, under the field: when email is the only way in, it says so plainly. */
+  hint?: string;
 }) {
   const t = useTranslations("auth");
   if (!open)
@@ -58,7 +61,7 @@ export function EmailEntry({
         {t("continueWithEmail")}
       </button>
     );
-  return (
+  const field = (
     <div className="border-accent bg-surface ring-accent/20 flex h-12 items-center gap-2.5 rounded-xl border pr-1.5 pl-3.5 ring-4 transition-shadow">
       <AnimatedIcon name="mail" size={18} className="text-muted shrink-0" />
       <label htmlFor="email" className="sr-only">
@@ -88,6 +91,13 @@ export function EmailEntry({
           </svg>
         </button>
       ) : null}
+    </div>
+  );
+  if (!hint) return field;
+  return (
+    <div className="flex flex-col gap-2.5">
+      {field}
+      <p className="text-muted px-1 text-[13px] leading-relaxed">{hint}</p>
     </div>
   );
 }

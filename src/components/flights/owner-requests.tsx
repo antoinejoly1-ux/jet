@@ -16,7 +16,7 @@ export function requestStage(r: FlightRequest) {
   return "requested" as const;
 }
 
-const TONE = { requested: "warning", outboundPlanned: "accent", declined: "danger" } as const;
+const TONE = { requested: "warning", outboundPlanned: "info", declined: "neutral" } as const;
 
 /**
  * The owner's requests as itinerary rows, before their flights: what was

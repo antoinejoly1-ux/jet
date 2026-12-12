@@ -1,7 +1,6 @@
 import { CalendarClock, PlaneTakeoff, Users } from "lucide-react";
 import { Paperclip } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { MessageMeta } from "@/lib/services/flight-requests";
@@ -9,6 +8,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { zonedDay, zonedLocalToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { ScrollToEnd } from "./scroll-to-end";
+import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export type ThreadMessage = {
   id: string;
@@ -46,13 +47,6 @@ async function FlightRequestCard({
       : meta.status === "requested"
         ? "requested"
         : meta.status;
-  const tone = {
-    requested: "warning",
-    outboundPlanned: "accent",
-    scheduled: "success",
-    declined: "danger",
-    withdrawn: "neutral",
-  } as const;
   const open = meta.status === "requested";
   return (
     <div className="border-border bg-surface shadow-card w-72 max-w-full rounded-xl border p-4 text-left sm:w-80">
@@ -92,9 +86,13 @@ async function FlightRequestCard({
         </p>
       ) : null}
       <div className="border-border mt-4 flex items-center justify-between gap-3 border-t pt-3">
-        <Badge tone={tone[stage]}>{t(stage === "outboundPlanned" ? "outboundPlanned" : stage)}</Badge>
+        {stage === "outboundPlanned" ? (
+          <Badge tone="info">{t("outboundPlanned")}</Badge>
+        ) : (
+          <StatusBadge kind="request" status={stage === "requested" ? "pending" : stage} />
+        )}
         {perspective === "staff" && open ? (
-          <Button asChild size="sm">
+          <Button asChild size="sm" variant="secondary">
             <Link href={`/admin/flights/new?request=${messageId}`}>{meta.flightId ? t("planReturn") : t("plan")}</Link>
           </Button>
         ) : null}
@@ -183,7 +181,8 @@ export async function Thread({
                   <div
                     className={cn(
                       "rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap",
-                      mine ? "accent-fill" : "bg-surface-muted text-text",
+                      // A flat accent tint, not the accent fill: that stays for the composer's Send (UI-05).
+                      mine ? "bg-accent-soft text-text" : "bg-surface-muted text-text",
                       // The tail sits on the run's last bubble only.
                       last && (mine ? "rounded-br-md" : "rounded-bl-md"),
                     )}

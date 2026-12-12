@@ -6,7 +6,8 @@
  * Settings or follows the device with "system". The base block below is the
  * dark palette that light overrides. Components use only these semantic names.
  */
-:root {
+:root,
+.theme-dark {
   --background: #111113;
   --sidebar: #141416;
   --surface: #18181b;
@@ -16,6 +17,8 @@
   --text-muted: #9b9ba6;
   --text-faint: #8a8a95;
   --border: #2a2a30;
+  /* Field outlines carry meaning (here is where you type): at least 3:1 against the field (WCAG 1.4.11). */
+  --input-border: #6b6b74;
   --primary: #ededf0;
   --primary-foreground: #111113;
   --accent: var(--acc-d);
@@ -25,6 +28,11 @@
   --success: #4cc489;
   --warning: #ff9b57;
   --danger: #ff8a7d;
+  /* Type on a danger fill: near-black on the light coral of the dark theme, white on the light theme's red. */
+  --danger-foreground: #1a0705;
+  /* Upcoming or waiting on someone else (scheduled, to pay, submitted): a status colour of its own,
+     so changing the brand accent never changes what a status means. */
+  --info: #6fb1ff;
   --live: #4cc489;
   --ring: var(--acc-d);
   --glass: rgb(17 17 19 / 0.6);
@@ -49,14 +57,15 @@
 
 :root[data-theme="light"] {
   --background: #ffffff;
-  --sidebar: #fbfbfc;
+  --sidebar: #f6f6f8;
   --surface: #ffffff;
   --surface-muted: #f3f3f6;
   --surface-sunken: #f8f8fa;
   --text: #1b1b1f;
   --text-muted: #6c6c78;
-  --text-faint: #6c6c78;
+  --text-faint: #85858f;
   --border: #e7e7ec;
+  --input-border: #8e8e98;
   --primary: #1b1b1f;
   --primary-foreground: #ffffff;
   --accent: var(--acc-l);
@@ -66,6 +75,8 @@
   --success: #12804a;
   --warning: #a35a00;
   --danger: #c93a2c;
+  --danger-foreground: #ffffff;
+  --info: #1d63d6;
   --live: #12804a;
   --ring: var(--acc-l);
   --glass: rgb(17 17 19 / 0.5);
@@ -84,14 +95,15 @@
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
     --background: #ffffff;
-    --sidebar: #fbfbfc;
+    --sidebar: #f6f6f8;
     --surface: #ffffff;
     --surface-muted: #f3f3f6;
     --surface-sunken: #f8f8fa;
     --text: #1b1b1f;
     --text-muted: #6c6c78;
-    --text-faint: #6c6c78;
+    --text-faint: #85858f;
     --border: #e7e7ec;
+    --input-border: #8e8e98;
     --primary: #1b1b1f;
     --primary-foreground: #ffffff;
     --accent: var(--acc-l);
@@ -101,6 +113,8 @@
     --success: #12804a;
     --warning: #a35a00;
     --danger: #c93a2c;
+    --danger-foreground: #ffffff;
+    --info: #1d63d6;
     --live: #12804a;
     --ring: var(--acc-l);
     --glass: rgb(17 17 19 / 0.5);
@@ -186,6 +200,22 @@
   --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
   --accent-fill-fg: #111113;
 }
+/* On the light theme a pearl pill would match the secondary "pebble", so white's primary turns
+   near-black there (Mercury's light buttons): the one action of a view still stands out. */
+:root[data-theme="light"][data-accent="white"] {
+  --accent-fill: linear-gradient(180deg, #2c2c31 0%, #18181b 100%);
+  --accent-fill-fg: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"][data-accent="white"] {
+    --accent-fill: linear-gradient(180deg, #2c2c31 0%, #18181b 100%);
+    --accent-fill-fg: #ffffff;
+  }
+}
+:root[data-accent="white"] .theme-dark {
+  --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
+  --accent-fill-fg: #111113;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -206,6 +236,9 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-input-border: var(--input-border);
   --color-live: var(--live);
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
@@ -569,41 +602,10 @@
   animation: photo-in 1.2s var(--ease-out) both;
 }
 
-/* Always-dark islands (photo heroes, the live map) keep the cinematic look in the light theme too. */
+/* Always-dark islands (photo heroes, the live map) keep the cinematic look in the light theme too:
+   they take the dark palette declared once, with :root, at the top of this file. */
 .theme-dark {
-  --background: #111113;
-  --sidebar: #141416;
-  --surface: #18181b;
-  --surface-muted: #232327;
-  --surface-sunken: #1d1d21;
-  --text: #ededf0;
-  --text-muted: #9b9ba6;
-  --text-faint: #8a8a95;
-  --border: #2a2a30;
-  --primary: #ededf0;
-  --primary-foreground: #111113;
-  --accent: var(--acc-d);
-  --accent-foreground: var(--acc-d-fg);
-  --accent-soft: var(--acc-d-soft);
-  --bronze: var(--accent);
-  --success: #4cc489;
-  --warning: #ff9b57;
-  --danger: #ff8a7d;
-  --live: #4cc489;
-  --ring: var(--acc-d);
-  --glass: rgb(17 17 19 / 0.6);
-  --glass-strong: rgb(17 17 19 / 0.8);
-  --glass-line: rgb(255 255 255 / 0.12);
-  --shadow-card: none;
-  --shadow-float: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-  --card-border: #2a2a30;
-  --map-water: #0e0f12;
-  --map-land: #18181b;
-  color-scheme: dark;
   color: var(--text);
-  --shadow-pebble:
-    inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.03), 0 1px 3px rgb(0 0 0 / 0.5);
-  --track: #0b0b0c;
 }
 
 /*
@@ -704,4 +706,16 @@
 }
 @utility animate-story-fill {
   animation: story-fill linear both;
+}
+/* How long an « Undo » stays on offer: a hairline that empties; its length is set inline. */
+@keyframes drain {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
+}
+@utility animate-drain {
+  animation: drain linear both;
 }

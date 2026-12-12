@@ -22,10 +22,11 @@ import { airport } from "@/lib/airports";
 import { listAircraft } from "@/lib/services/aircraft";
 import { listPendingFlightRequests } from "@/lib/services/flight-requests";
 import { listFlights } from "@/lib/services/flights";
-import { type FlightDisplayStatus, FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
+import { type FlightDisplayStatus, flightDisplayStatus } from "@/lib/flight-status";
 import { zonedDay, zonedLocalToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { cancelFlightAction, completeFlightAction, declineFlightRequestAction } from "./actions";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("flights") };
@@ -225,7 +226,6 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
                     time={time(f.departsAt)}
                     owner={f.ownerName ?? t("noShare")}
                     flown={f.flightMinutes ? t("flown", { hours: formatHours(f.flightMinutes, locale) }) : null}
-                    statusLabel={t(`statuses.${shown(f)}`)}
                     synced={f.source === "sync" ? t("synced") : null}
                     planned={planned(f)}
                     route={
@@ -268,7 +268,6 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
                 time={`${format.dateTime(f.departsAt, { day: "numeric", month: "short" })} · ${time(f.departsAt)}`}
                 owner={f.ownerName ?? t("noShare")}
                 flown={null}
-                statusLabel={t("statuses.cancelled")}
                 synced={null}
                 planned={null}
                 wideTime
@@ -326,7 +325,6 @@ function FlightRow({
   time,
   owner,
   flown,
-  statusLabel,
   synced,
   planned,
   route,
@@ -339,7 +337,6 @@ function FlightRow({
   time: string;
   owner: string;
   flown: string | null;
-  statusLabel: string;
   synced: string | null;
   planned: number | null;
   /** Drawn in place of « CYHU → KTEB » (which stays as the link's words for screen readers). */
@@ -393,7 +390,7 @@ function FlightRow({
             </>
           )}
         </Link>
-        <Badge tone={FLIGHT_STATUS_TONE[status]}>{statusLabel}</Badge>
+        <StatusBadge kind="flight" status={status} />
         {synced ? <Badge>{synced}</Badge> : null}
       </div>
       <p className="text-muted order-last basis-full truncate text-[13px] lg:hidden">

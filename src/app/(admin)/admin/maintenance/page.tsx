@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, Wrench } from "lucide-react";
+import { CalendarDays, ChevronRight, ShieldCheck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,40 +15,34 @@ import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { listMaintenance, sentToReviewByMe } from "@/lib/services/maintenance";
+import { listMaintenance, reviewSignOff } from "@/lib/services/maintenance";
 import { zonedDay } from "@/lib/time";
-import { deleteMaintenanceAction, setMaintenanceStatusAction } from "./actions";
+import { deleteMaintenanceAction, setMaintenanceStatusAction, undoMaintenanceStatusAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("maintenance") };
 }
 
-export const STATUS_TONE = {
-  planned: "accent",
-  in_progress: "warning",
-  review: "warning",
-  done: "success",
-  cancelled: "neutral",
-} as const;
-
 const COLUMNS = ["planned", "in_progress", "review", "done"] as const;
 
 /**
- * Maintenance as a board: Planifié · En cours · En vérification · Terminé.
- * Each card moves on with one button, or to any later column by dragging it
- * (MaintenanceBoard); cancelled jobs sit below. Jobs synced from CAMP carry its badge.
+ * Maintenance as a board: Prévue · En cours · En vérification · Terminée.
+ * Each card moves on with one button, or by dragging it to the next column
+ * (MaintenanceBoard); Done only from review, approved by a second person.
+ * Cancelled jobs sit below. Jobs synced from CAMP carry its badge.
  */
 export default async function AdminMaintenancePage() {
   const viewer = await requireStaff();
   const t = await getTranslations("maintenance");
   const format = await getFormatter();
   const { open, closed } = await listMaintenance(db, viewer);
-  const mine = await sentToReviewByMe(
+  const signOff = await reviewSignOff(
     db,
     viewer,
-    open.filter((r) => r.status === "review").map((r) => r.id),
+    [...open, ...closed].filter((r) => r.status === "review" || r.status === "done").map((r) => r.id),
   );
   const canWrite = can(viewer, "operations:write");
+  const approvalWaiting = open.some((r) => r.status === "review" && signOff.get(r.id)?.canApprove);
   // The aircraft « Plan maintenance » offers, for the sheet that opens over the board.
   const planOptions = canWrite ? (await flightFormOptions(viewer)).aircraft : [];
   const dt = (d: Date) => format.dateTime(d, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -78,8 +72,24 @@ export default async function AdminMaintenancePage() {
   const all = [...open, ...closed];
   const byColumn = (c: (typeof COLUMNS)[number]) => all.filter((r) => r.status === c).slice(0, c === "done" ? 30 : 100);
   const cancelled = closed.filter((r) => r.status === "cancelled");
-  const status = (id: string, s: "in_progress" | "review" | "done" | "cancelled") =>
-    setMaintenanceStatusAction.bind(null, id, s);
+  const firstName = (name: string | null) => name?.split(" ")[0] ?? "";
+  /** In review: who sent it, when, and who signs it off, as the card says it. */
+  const reviewNote = (r: Row) => {
+    const so = signOff.get(r.id);
+    if (!so) return undefined;
+    return {
+      sentBy: t("signOff.sentBy", { name: so.sentBy ?? "—" }),
+      when: so.sentAt ? dt(so.sentAt) : null,
+      approver: so.mine
+        ? so.canApprove
+          ? t("signOff.yours")
+          : t("signOff.mine")
+        : so.sentBy
+          ? t("signOff.someoneElse", { name: firstName(so.sentBy) })
+          : t("signOff.yours"),
+      canApprove: so.canApprove,
+    };
+  };
   const card = (r: Row, c: (typeof COLUMNS)[number]) => {
     const photo = aircraftPhotoUrl(r.aircraftId, r.photoFileId);
     return (
@@ -117,8 +127,14 @@ export default async function AdminMaintenancePage() {
           {r.source === "sync" ? <Badge>{t("syncedFromCamp")}</Badge> : null}
         </div>
         {c === "done" ? (
-          // Finished work leads to the aircraft's history, where it's signed off.
-          <div className="border-border mt-3 border-t pt-2.5">
+          // Finished work: who signed it off, and the aircraft's history where it's kept.
+          <div className="border-border mt-3 flex flex-col gap-1.5 border-t pt-2.5">
+            {signOff.get(r.id)?.approvedBy ? (
+              <p className="text-muted flex items-center gap-1.5 text-xs">
+                <ShieldCheck className="text-success size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+                {t("signOff.approvedBy", { name: signOff.get(r.id)!.approvedBy! })}
+              </p>
+            ) : null}
             <Link
               href={`/admin/aircraft/${r.aircraftId}#history`}
               className="text-muted hover:text-text text-xs font-medium underline-offset-4 hover:underline"
@@ -132,14 +148,10 @@ export default async function AdminMaintenancePage() {
             <MaintenanceRowActions
               id={r.id}
               status={r.status}
-              awaitingOther={mine.has(r.id)}
+              review={r.status === "review" ? reviewNote(r) : undefined}
               deletable={r.source === "manual"}
               actions={{
-                start: status(r.id, "in_progress"),
-                review: status(r.id, "review"),
-                done: status(r.id, "done"),
-                back: status(r.id, "in_progress"),
-                cancel: status(r.id, "cancelled"),
+                cancel: setMaintenanceStatusAction.bind(null, r.id, "cancelled"),
                 remove: deleteMaintenanceAction.bind(null, r.id),
               }}
             />
@@ -149,7 +161,14 @@ export default async function AdminMaintenancePage() {
     );
   };
   const items: BoardItem[] = COLUMNS.flatMap((c) =>
-    byColumn(c).map((r) => ({ id: r.id, status: c, title: r.title, awaitingOther: mine.has(r.id), card: card(r, c) })),
+    byColumn(c).map((r) => ({
+      id: r.id,
+      status: c,
+      title: r.title,
+      registration: r.registration,
+      awaitingOther: c === "review" && signOff.get(r.id)?.canApprove === false,
+      card: card(r, c),
+    })),
   );
 
   return (
@@ -157,12 +176,22 @@ export default async function AdminMaintenancePage() {
       <PageHeader
         title={t("title")}
         description={canWrite ? t("boardSubtitleDrag") : t("boardSubtitle")}
-        actions={canWrite ? <PlanMaintenanceSheet aircraft={planOptions} /> : null}
+        actions={
+          canWrite ? (
+            // One accent per view: when a job waits on this person's approval, « Approuver » has it.
+            <PlanMaintenanceSheet aircraft={planOptions} quiet={approvalWaiting} />
+          ) : null
+        }
       />
       {all.length === 0 ? (
         <EmptyState icon={Wrench} title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
-        <MaintenanceBoard canWrite={canWrite} moveAction={setMaintenanceStatusAction} items={items} />
+        <MaintenanceBoard
+          canWrite={canWrite}
+          moveAction={setMaintenanceStatusAction}
+          undoAction={undoMaintenanceStatusAction}
+          items={items}
+        />
       )}
       {cancelled.length > 0 ? (
         <details className="group mt-6">

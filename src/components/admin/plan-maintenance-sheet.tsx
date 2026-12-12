@@ -15,7 +15,14 @@ import { MaintenanceForm } from "./maintenance-form";
  * the board refreshes behind it and the toast confirms. The button stays a link
  * to the full page, for a new tab or without JavaScript.
  */
-export function PlanMaintenanceSheet({ aircraft }: { aircraft: AircraftOption[] }) {
+export function PlanMaintenanceSheet({
+  aircraft,
+  quiet = false,
+}: {
+  aircraft: AircraftOption[];
+  /** A pebble instead of the accent: the board has an approval waiting, which takes the accent. */
+  quiet?: boolean;
+}) {
   const t = useTranslations("maintenance");
   const dialog = useRef<HTMLDialogElement>(null);
   // A fresh form each time the sheet opens.
@@ -24,7 +31,7 @@ export function PlanMaintenanceSheet({ aircraft }: { aircraft: AircraftOption[] 
 
   return (
     <>
-      <Button asChild size="sm">
+      <Button asChild size="sm" variant={quiet ? "secondary" : "primary"}>
         <Link
           href="/admin/maintenance/new"
           onClick={(e) => {

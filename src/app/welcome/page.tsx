@@ -33,6 +33,7 @@ export default async function WelcomePage() {
       image={viewer.image}
       audience={audience}
       needsTwoFactor={Boolean(viewer.staffRole) && env.REQUIRE_STAFF_2FA && !viewer.twoFactorEnabled}
+      offerTwoFactor={Boolean(viewer.staffRole) && !viewer.twoFactorEnabled}
       seesFinances={viewer.staffRole ? can(viewer, "finance:read") : financeOwnerIds(viewer).length > 0}
       aircraft={plane ? { registration: plane.registration, model: plane.model } : null}
       finalPhoto={

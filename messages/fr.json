@@ -115,7 +115,6 @@
     "wrongAddress": "Mauvaise adresse?",
     "startOver": "Recommencer",
     "continueWith": "Continuer avec {provider}",
-    "providerSoon": "La connexion avec {provider} arrive bientôt. Pour l'instant, utilisez votre courriel.",
     "signInLead": "Content de vous revoir.",
     "signInStrong": "Votre avion vous attend.",
     "signUpLead": "Bienvenue à bord.",
@@ -125,7 +124,9 @@
     "emailPlaceholder": "vous@exemple.com",
     "finePrintSignIn": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Le portail est réservé aux propriétaires et à l'équipe d'Univair, sur invitation.",
     "finePrintSignUp": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. L'accès se fait sur invitation : utilisez le courriel qui l'a reçue, et l'équipe relie votre compte à votre avion.",
-    "finePrintInvited": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Votre invitation est reliée à ce compte dès que vous confirmez votre courriel."
+    "finePrintInvited": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Votre invitation est reliée à ce compte dès que vous confirmez votre courriel.",
+    "emailOnlyHint": "Ensuite, votre mot de passe ou un lien unique par courriel.",
+    "emailOnlyHintSignUp": "Ensuite, votre nom et un mot de passe; un lien confirme l’adresse."
   },
   "twoFactor": {
     "invalidCode": "Code invalide. Réessayez.",
@@ -794,7 +795,9 @@
     "invoice_has_payments": "Des paiements sont inscrits sur cette facture : annulez-les d'abord, puis annulez la facture.",
     "not_a_pilot": "Choisissez un pilote parmi ceux de l'équipe.",
     "schedule_conflict": "Ce vol chevauche quelque chose de déjà prévu (voir plus bas). Enregistrez de nouveau pour le garder quand même.",
-    "not_your_flight": "Ce vol est assigné à un autre pilote."
+    "not_your_flight": "Ce vol est assigné à un autre pilote.",
+    "maintenance_needs_review": "Envoyez d’abord le travail en vérification : une autre personne de l’équipe l’approuve avant qu’il soit terminé.",
+    "maintenance_undo_expired": "Trop tard pour annuler : la tâche a changé depuis."
   },
   "aircraft": {
     "title": "Appareils",
@@ -1000,6 +1003,7 @@
       "maintenance_delete": "a supprimé un entretien",
       "maintenance_plan": "a planifié un entretien",
       "maintenance_status": "a changé l'étape d'un entretien",
+      "maintenance_status_undo": "a annulé un changement d'étape d'entretien",
       "maintenance_update": "a modifié un entretien",
       "privacy_export": "a exporté ses renseignements personnels",
       "privacy_incident": "a inscrit un incident de confidentialité",
@@ -1582,7 +1586,13 @@
       "dropped": "« {title} » reste à sa place.",
       "moved": "« {title} » déplacé vers « {column} ».",
       "reverted": "« {title} » est revenu dans « {column} ». {reason}",
-      "noWayBack": "Ces travaux ne peuvent pas revenir dans « {column} »."
+      "noWayBack": "Ces travaux ne peuvent pas revenir dans « {column} ».",
+      "needsReviewTitle": "L’approbation se fait en vérification",
+      "needsReview": "Envoyez d’abord le travail « En vérification » : une autre personne de l’équipe le vérifie, puis l’approuve.",
+      "approved": "Approuvée. La tâche est fermée.",
+      "movedShort": "Déplacée dans « {column} ».",
+      "undo": "Annuler",
+      "undone": "« {title} » est revenue dans « {column} »."
     },
     "syncedFromCamp": "CAMP",
     "cancelledCount": "{count, plural, one {# travail annulé} other {# travaux annulés}}",
@@ -1595,6 +1605,25 @@
       "when": "Quand",
       "whenBody": "Une fenêtre bloque la disponibilité de l’appareil; une échéance seule ne la bloque pas.",
       "notes": "Pour l’équipe"
+    },
+    "columnHints": {
+      "planned": "Planifiée. L’avion vole encore.",
+      "in_progress": "En cours. L’avion est immobilisé.",
+      "review": "Une autre personne vérifie et approuve.",
+      "done": "Approuvée et fermée."
+    },
+    "approve": {
+      "title": "Approuver « {title} » ?",
+      "body": "Vous confirmez que le travail sur {registration} a été vérifié. La tâche se ferme pour de bon, et l’avion revient en service dès qu’aucun autre travail n’est ouvert.",
+      "confirm": "Approuver et fermer",
+      "cancel": "Pas encore"
+    },
+    "signOff": {
+      "sentBy": "Envoyée en vérification par {name}",
+      "someoneElse": "Approbation : toute l’équipe sauf {name}.",
+      "mine": "Vous l’avez envoyée : un collègue l’approuve.",
+      "yours": "Votre approbation est attendue.",
+      "approvedBy": "Approuvée par {name}"
     }
   },
   "availability": {
@@ -2326,7 +2355,8 @@
       "bodyPilot": "Vos vols à déclarer vous attendent.",
       "enterPilot": "Voir mes rapports de vol",
       "bodyManager": "La facturation de votre société vous attend.",
-      "enterManager": "Ouvrir la facturation"
+      "enterManager": "Ouvrir la facturation",
+      "securityOptional": "Recommandé : ajoutez un code de connexion depuis votre téléphone, pour que votre compte reste à vous même si votre mot de passe fuit. Ça prend une minute, et vous pourrez aussi le faire plus tard dans les Paramètres."
     },
     "skip": "Passer",
     "settings": {
@@ -3199,6 +3229,57 @@
       "cheque": "Chèque",
       "card": "Carte de crédit",
       "other": "Autre"
+    }
+  },
+  "status": {
+    "flight": {
+      "scheduled": "Prévu",
+      "in_flight": "En vol",
+      "to_close": "À clôturer",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "request": {
+      "pending": "Demandé",
+      "scheduled": "Prévu",
+      "declined": "Refusé",
+      "withdrawn": "Retiré"
+    },
+    "invoice": {
+      "issued": "À payer",
+      "overdue": "En retard",
+      "partial": "Payée en partie",
+      "paid": "Payée",
+      "void": "Annulée"
+    },
+    "report": {
+      "submitted": "Envoyé",
+      "returned": "À corriger",
+      "approved": "Approuvé"
+    },
+    "maintenance": {
+      "planned": "Prévue",
+      "in_progress": "En cours",
+      "review": "En vérification",
+      "done": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "aircraft": {
+      "available": "Disponible",
+      "flying": "En vol",
+      "maintenance": "En maintenance",
+      "inactive": "Inactif"
+    },
+    "budget": {
+      "draft": "Brouillon",
+      "published": "Publié"
+    },
+    "invitation": {
+      "valid": "En attente",
+      "accepted": "Acceptée",
+      "expired": "Expirée",
+      "revoked": "Annulée",
+      "not_found": "Introuvable"
     }
   }
 }

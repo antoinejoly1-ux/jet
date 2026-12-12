@@ -69,7 +69,7 @@ export function Composer({
         </p>
       ) : null}
       <input type="hidden" name="attachmentFileId" value={file?.id ?? ""} />
-      <div className="border-border bg-surface shadow-card focus-within:border-accent focus-within:ring-accent/15 flex items-end gap-1.5 rounded-xl border p-1.5 transition-[border-color,box-shadow] focus-within:ring-[3px]">
+      <div className="border-input-border bg-surface shadow-card focus-within:border-accent focus-within:ring-accent/15 flex items-end gap-1.5 rounded-xl border p-1.5 transition-[border-color,box-shadow] focus-within:ring-[3px]">
         <label className="hover:bg-surface-muted text-muted hover:text-text has-[:focus-visible]:ring-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors has-[:focus-visible]:ring-2">
           <Paperclip className="size-[18px]" aria-hidden />
           <span className="sr-only">{t("attach")}</span>

@@ -41,7 +41,7 @@ Demo logins created by the seed (password `demo-password-2026`):
 | -------------------- | --------------------------------------------- | --------------------------------------- |
 | `admin@jet.test`     | Admin                                         | On (demo key printed by `pnpm db:seed`) |
 | `dispatch@jet.test`  | Dispatcher                                    | On (same demo key)                      |
-| `finance@jet.test`   | Finance                                       | Not set up: signing in shows the setup  |
+| `finance@jet.test`   | Finance                                       | Not set up (offered, not required)      |
 | `owner@jet.test`     | Owner of 25% of C-GJTA                        | Not required for owners                 |
 | `assistant@jet.test` | The owner's executive assistant (no finances) | Not required for owners                 |
 
@@ -63,8 +63,19 @@ Who gets which role at Univair:
 Add the demo key to any authenticator app, or use one of the printed backup codes.
 
 Without `RESEND_API_KEY`, emails (verification, magic links, invitations) are printed in the terminal running
-`pnpm dev`; copy the link from there. Google sign-in appears once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are
-set (redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`).
+`pnpm dev`; copy the link from there.
+
+### Sign-in providers
+
+Google, Outlook (Microsoft) and Apple are the main way in: older owners sign in with the account they already use,
+and the password stays with the provider. Each button appears only once its keys are set; without any, sign-in shows
+the email field on its own (password or a one-time link), never a button that can't work.
+
+| Provider          | Variables                                                                                                    | Redirect URI                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Google            | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                                                   | `{BETTER_AUTH_URL}/api/auth/callback/google`    |
+| Outlook/Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`                                                             | `{BETTER_AUTH_URL}/api/auth/callback/microsoft` |
+| Apple             | `APPLE_CLIENT_ID` (Services ID), `APPLE_CLIENT_SECRET` (JWT signed with the .p8 key, renewed every 6 months) | `{BETTER_AUTH_URL}/api/auth/callback/apple`     |
 
 ## How access works
 
@@ -76,11 +87,13 @@ set (redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`).
   `src/lib/auth/policy.ts` and is tested permission by permission in `tests/unit/policy.test.ts`.
 - **The toggle** switches staff between the Client and Admin sides. It is a view switch only: every page, action and
   service checks permissions on the server.
-- **2FA** is required for staff when `REQUIRE_STAFF_2FA=true` (on by default; keep it on everywhere but local
-  experiments). It applies to **every** sign-in method: Better Auth only challenges password sign-ins, so
-  `src/lib/auth/second-factor-everywhere.ts` applies the same challenge to magic links, Google and email verification.
-  Staff without 2FA are guided through `/setup-2fa` (QR code, one code, backup codes) on their first visit to Admin.
-  Codes submit at the sixth digit, devices are trusted for 30 days by default, and backup codes are one tap away.
+- **2FA** (an authenticator app) is offered to everyone and **recommended** to staff: the welcome tour's last step
+  and Settings → Security suggest it, but it isn't forced by default, since Google, Outlook and Apple are the main way
+  in. Set `REQUIRE_STAFF_2FA=true` to require it: staff without it are then guided through `/setup-2fa` (QR code, one
+  code, backup codes) before reaching Admin or the pilot pages. Once set up, it applies to **every** sign-in method:
+  Better Auth only challenges password sign-ins, so `src/lib/auth/second-factor-everywhere.ts` applies the same
+  challenge to magic links, Google, Outlook, Apple and email verification. Codes submit at the sixth digit, devices are
+  trusted for 30 days by default, and backup codes are one tap away.
 - **View as owner** (owner page → "View as this owner") shows the Client side exactly as that owner sees it, read-only,
   with a banner to exit. It uses a signed cookie bound to the staff member and expiring after an hour, and every start
   and end is written to the audit log.

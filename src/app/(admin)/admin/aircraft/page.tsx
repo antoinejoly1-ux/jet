@@ -6,7 +6,6 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { DataList, DataRow } from "@/components/admin/page-parts";
 import { AvatarStack } from "@/components/ui/avatar-stack";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FleetViewProvider, FleetViewSwitch, FleetViewToggle } from "@/components/fleet/fleet-view";
@@ -20,12 +19,11 @@ import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getFleetLive } from "@/lib/services/tracking";
 import { listFleetCards } from "@/lib/services/aircraft";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("aircraft") };
 }
-
-const STATUS_TONE = { available: "success", flying: "accent", maintenance: "warning", inactive: "neutral" } as const;
 
 /**
  * « Appareils »: the fleet in figures, then each aircraft as a row with its
@@ -128,9 +126,7 @@ export default async function AircraftListPage() {
                           </p>
                         ) : null}
                       </div>
-                      <Badge tone={STATUS_TONE[a.status]} className="shrink-0">
-                        {t(`statuses.${a.status}`)}
-                      </Badge>
+                      <StatusBadge kind="aircraft" status={a.status} className="shrink-0" />
                     </div>
                   </li>
                 ))}
@@ -185,7 +181,7 @@ export default async function AircraftListPage() {
                       )}
                     </div>
                     <div className="shrink-0 md:text-right">
-                      <Badge tone={STATUS_TONE[a.status]}>{t(`statuses.${a.status}`)}</Badge>
+                      <StatusBadge kind="aircraft" status={a.status} />
                     </div>
                   </DataRow>
                 ))}

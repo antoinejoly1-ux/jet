@@ -115,7 +115,6 @@
     "wrongAddress": "Wrong address?",
     "startOver": "Start over",
     "continueWith": "Continue with {provider}",
-    "providerSoon": "Signing in with {provider} is coming soon. For now, use your email.",
     "signInLead": "Welcome back.",
     "signInStrong": "Your aircraft awaits.",
     "signUpLead": "Welcome aboard.",
@@ -125,7 +124,9 @@
     "emailPlaceholder": "you@example.com",
     "finePrintSignIn": "By continuing, you agree to our <privacy>privacy policy</privacy>. The portal is for Univair's owners and team, by invitation.",
     "finePrintSignUp": "By continuing, you agree to our <privacy>privacy policy</privacy>. Access is by invitation: use the email your invitation was sent to, and the team links your account to your aircraft.",
-    "finePrintInvited": "By continuing, you agree to our <privacy>privacy policy</privacy>. Your invitation is linked to this account as soon as you confirm your email."
+    "finePrintInvited": "By continuing, you agree to our <privacy>privacy policy</privacy>. Your invitation is linked to this account as soon as you confirm your email.",
+    "emailOnlyHint": "Then your password, or a one-time link by email.",
+    "emailOnlyHintSignUp": "Then your name and a password; a link confirms the address."
   },
   "twoFactor": {
     "invalidCode": "Invalid code. Try again.",
@@ -794,7 +795,9 @@
     "invoice_has_payments": "Payments were recorded on this invoice: reverse them first, then void it.",
     "not_a_pilot": "Choose a pilot from the team's pilots.",
     "schedule_conflict": "This flight clashes with something already planned (see below). Save again to keep it anyway.",
-    "not_your_flight": "This flight is assigned to another pilot."
+    "not_your_flight": "This flight is assigned to another pilot.",
+    "maintenance_needs_review": "Send the work to review first: someone else on the team approves it before it is done.",
+    "maintenance_undo_expired": "Too late to undo: the job has moved on since."
   },
   "aircraft": {
     "title": "Aircraft",
@@ -1000,6 +1003,7 @@
       "maintenance_delete": "deleted maintenance",
       "maintenance_plan": "planned maintenance",
       "maintenance_status": "moved maintenance to another stage",
+      "maintenance_status_undo": "undid a maintenance stage change",
       "maintenance_update": "edited maintenance",
       "privacy_export": "exported their personal information",
       "privacy_incident": "logged a privacy incident",
@@ -1562,7 +1566,7 @@
     "delete": "Delete",
     "deleteQuestion": "Delete this job?",
     "next": {
-      "start": "Start",
+      "start": "Start work",
       "review": "Send for review",
       "done": "Approve"
     },
@@ -1582,7 +1586,13 @@
       "dropped": "“{title}” stays where it was.",
       "moved": "“{title}” moved to “{column}”.",
       "reverted": "“{title}” went back to “{column}”. {reason}",
-      "noWayBack": "This job can't go back to “{column}”."
+      "noWayBack": "This job can't go back to “{column}”.",
+      "needsReviewTitle": "Approval happens in review",
+      "needsReview": "Send the work to “In review” first: someone else on the team checks it, then approves it.",
+      "approved": "Approved. The job is closed.",
+      "movedShort": "Moved to “{column}”.",
+      "undo": "Undo",
+      "undone": "“{title}” is back in “{column}”."
     },
     "syncedFromCamp": "CAMP",
     "cancelledCount": "{count, plural, one {# cancelled job} other {# cancelled jobs}}",
@@ -1595,6 +1605,25 @@
       "when": "When",
       "whenBody": "A window blocks the aircraft’s availability; a due date alone does not.",
       "notes": "For the team"
+    },
+    "columnHints": {
+      "planned": "Booked. The aircraft still flies.",
+      "in_progress": "Under way. The aircraft is grounded.",
+      "review": "Someone else checks and signs off.",
+      "done": "Signed off and closed."
+    },
+    "approve": {
+      "title": "Approve “{title}”?",
+      "body": "You confirm the work on {registration} was checked. The job closes for good, and the aircraft returns to service once no other work is open.",
+      "confirm": "Approve and close",
+      "cancel": "Not yet"
+    },
+    "signOff": {
+      "sentBy": "Sent for review by {name}",
+      "someoneElse": "Approval: anyone on the team but {name}.",
+      "mine": "You sent it: a colleague approves it.",
+      "yours": "Your approval is needed.",
+      "approvedBy": "Approved by {name}"
     }
   },
   "availability": {
@@ -2326,7 +2355,8 @@
       "bodyPilot": "Your flights to report are waiting.",
       "enterPilot": "See my flight reports",
       "bodyManager": "Your company's billing is waiting.",
-      "enterManager": "Open billing"
+      "enterManager": "Open billing",
+      "securityOptional": "Recommended: add a sign-in code from your phone, so your account stays yours even if your password leaks. It takes a minute, and you can also do it later in Settings."
     },
     "skip": "Skip",
     "settings": {
@@ -3199,6 +3229,57 @@
       "cheque": "Cheque",
       "card": "Credit card",
       "other": "Other"
+    }
+  },
+  "status": {
+    "flight": {
+      "scheduled": "Scheduled",
+      "in_flight": "In flight",
+      "to_close": "To close",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "request": {
+      "pending": "Requested",
+      "scheduled": "Scheduled",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "invoice": {
+      "issued": "To pay",
+      "overdue": "Overdue",
+      "partial": "Partially paid",
+      "paid": "Paid",
+      "void": "Void"
+    },
+    "report": {
+      "submitted": "Submitted",
+      "returned": "To fix",
+      "approved": "Approved"
+    },
+    "maintenance": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "review": "In review",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "aircraft": {
+      "available": "Available",
+      "flying": "In flight",
+      "maintenance": "In maintenance",
+      "inactive": "Inactive"
+    },
+    "budget": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "invitation": {
+      "valid": "Pending",
+      "accepted": "Accepted",
+      "expired": "Expired",
+      "revoked": "Cancelled",
+      "not_found": "Not found"
     }
   }
 }

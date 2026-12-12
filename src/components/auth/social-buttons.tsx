@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { authClient } from "@/lib/auth/auth-client";
 
-export type SocialButton = { provider: "google" | "microsoft" | "apple"; ready: boolean };
+export type SocialButton = { provider: "google" | "microsoft" | "apple" };
 
 /** Microsoft shows as Outlook: the name owners know their mailbox by. It covers Hotmail and Microsoft 365 too. */
 const NAMES = { google: "Google", microsoft: "Outlook", apple: "Apple" } as const;
@@ -51,25 +51,24 @@ function Mark({ provider }: { provider: SocialButton["provider"] }) {
 
 /**
  * Google, Outlook (Microsoft) and Apple, one full-width button each: the way in we suggest
- * first, since the password stays with the provider. One without keys says so instead of failing.
+ * first, since the password stays with the provider. Only providers with keys are passed in.
  */
 export function SocialButtons({ buttons, callbackURL }: { buttons: SocialButton[]; callbackURL: string }) {
   const t = useTranslations("auth");
   const [pending, setPending] = useState<string | null>(null);
-  const [soon, setSoon] = useState<SocialButton["provider"] | null>(null);
   if (!buttons.length) return null;
   return (
     <div className="flex flex-col gap-2.5">
-      {buttons.map(({ provider, ready }) => (
+      {buttons.map(({ provider }) => (
         <button
           key={provider}
           type="button"
           disabled={pending !== null}
+          aria-busy={pending === provider}
           onClick={async () => {
-            if (!ready) return setSoon(provider);
-            setSoon(null);
             setPending(provider);
-            await authClient.signIn.social({ provider, callbackURL });
+            const { error } = await authClient.signIn.social({ provider, callbackURL });
+            if (error) setPending(null);
           }}
           className="border-border bg-surface hover:bg-surface-muted focus-visible:ring-accent flex h-12 w-full items-center justify-center gap-3 rounded-xl border text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
         >
@@ -77,11 +76,6 @@ export function SocialButtons({ buttons, callbackURL }: { buttons: SocialButton[
           {t("continueWith", { provider: NAMES[provider] })}
         </button>
       ))}
-      {soon ? (
-        <p role="status" className="text-muted text-center text-xs leading-relaxed">
-          {t("providerSoon", { provider: NAMES[soon] })}
-        </p>
-      ) : null}
     </div>
   );
 }

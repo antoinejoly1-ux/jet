@@ -21,12 +21,11 @@ import { getBudget, listBudgetStatuses } from "@/lib/services/budgets";
 import { listHours } from "@/lib/services/ledger";
 import { addHoursAction, copyBudgetAction, saveBudgetAction } from "./actions";
 import { lang } from "@/lib/locale";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("budgets") };
 }
-
-const TONE = { published: "success", draft: "warning" } as const;
 
 export default async function BudgetsPage({ searchParams }: PageProps<"/admin/budgets">) {
   const viewer = await requireStaff();
@@ -121,9 +120,11 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
                     </Link>
                   </div>
                   <div>
-                    <Badge tone={status ? TONE[status] : "neutral"}>
-                      {t(`statuses.${status ?? "none"}`, { year })}
-                    </Badge>
+                    {status ? (
+                      <StatusBadge kind="budget" status={status} />
+                    ) : (
+                      <Badge>{t("statuses.none", { year })}</Badge>
+                    )}
                   </div>
                   <ChevronRight className="text-faint hidden size-4 shrink-0 md:block" aria-hidden />
                 </DataRow>
@@ -186,9 +187,11 @@ async function SelectedShare({
           title={
             <span className="flex flex-wrap items-center gap-2">
               {t("budgetFor", { year })}
-              <Badge tone={view.budget ? TONE[view.budget.status] : "neutral"}>
-                {t(`statuses.${view.budget?.status ?? "none"}`, { year })}
-              </Badge>
+              {view.budget ? (
+                <StatusBadge kind="budget" status={view.budget.status} />
+              ) : (
+                <Badge>{t("statuses.none", { year })}</Badge>
+              )}
             </span>
           }
           description={label}
