@@ -13,6 +13,7 @@ import { hoursInput, transactionInput, type HoursInput, type TransactionInput } 
 import { recordAudit } from "./audit";
 import { emit } from "./outbox";
 import { ConflictError, NotFoundError } from "./errors";
+import { settleInvoice } from "./invoices";
 
 const yearRange = (year: number): SQL[] => [
   gte(transactions.occurredOn, `${year}-01-01`),
@@ -45,6 +46,7 @@ export async function listTransactions(
       amountCents: transactions.amountCents,
       currency: transactions.currency,
       description: transactions.description,
+      labelKey: transactions.labelKey,
       categoryFr: budgetCategories.nameFr,
       categoryEn: budgetCategories.nameEn,
       reversesId: transactions.reversesId,
@@ -169,12 +171,17 @@ export async function reverseTransaction(db: Db, actor: Actor, id: string, reaso
         amountCents: -original.amountCents,
         currency: original.currency,
         categoryId: original.categoryId,
-        description: reason.trim() || null,
+        // A payment's reversal keeps its label (« Payment received · Cheque »); others carry the reason.
+        description: original.kind === "payment" ? original.description : reason.trim() || null,
+        labelKey: original.kind === "payment" ? original.labelKey : null,
+        invoiceId: original.kind === "payment" ? original.invoiceId : null,
         reversesId: original.id,
         source: "manual",
         createdByUserId: actor.id,
       })
       .returning();
+    // A payment reversed from the ledger reopens its invoice, as from the invoice itself.
+    if (original.kind === "payment" && original.invoiceId) await settleInvoice(tx, original.invoiceId);
     await recordAudit(tx, {
       actorUserId: actor.id,
       action: "transaction.reverse",

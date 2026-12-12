@@ -46,14 +46,15 @@ test("finance approves Jean's Teterboro report, issues the invoice, and Jean ope
   await expect(page.getByText(/2\s950,00\s\$/).first()).toBeVisible();
   await expect(page.getByText(/Carburant inclus au tarif horaire/).first()).toBeVisible();
   await expect(page.getByLabel("Facturé à (qui a volé)")).toHaveValue(/.+/);
-  await page.getByRole("button", { name: "Approuver le rapport" }).click();
-  await expect(page.getByText("Rapport approuvé.")).toBeVisible();
-
-  // Gestion Aviation JTA is registered: GST and QST on the $2,950.
+  // Gestion Aviation JTA is registered: GST and QST on the $2,950, shown before anything is sent.
   await expect(page.getByText(/147,50\s\$/).first()).toBeVisible();
   await expect(page.getByText(/294,26\s\$/).first()).toBeVisible();
-  await page.getByRole("button", { name: "Émettre la facture" }).click();
-  await page.getByRole("button", { name: "Oui, émettre" }).click();
+  // One step approves the report and sends the invoice, after a confirmation naming the owner.
+  await page.getByRole("button", { name: "Approuver et envoyer la facture" }).click();
+  await page.getByRole("button", { name: "Oui, approuver et envoyer" }).click();
+  await expect(page.getByText("Rapport approuvé. Facture créée et envoyée au propriétaire.")).toBeVisible();
+  await expect(page.getByText(/Facture JTA-\d{4}-\d{4} créée/)).toBeVisible();
+  await page.getByRole("link", { name: "Voir la facture" }).click();
   await expect(page).toHaveURL(/\/admin\/invoices\/.+/);
   await expect(page.getByRole("heading", { name: /^JTA-\d{4}-\d{4}$/ })).toBeVisible();
   await expect(page.getByText(/3\s391,76\s\$/).first()).toBeVisible();

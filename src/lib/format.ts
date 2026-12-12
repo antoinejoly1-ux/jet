@@ -31,3 +31,15 @@ export function formatHoursDecimal(minutes: number, locale: string): string {
   const hours = new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 1 }).format(minutes / 60);
   return `${hours}\u00a0h`;
 }
+
+/** The company's payment instructions in the reader's language, the other one when only it was written. */
+export function paymentInstructionsIn(
+  issuer: { paymentInstructions: string | null; paymentInstructionsEn?: string | null } | null | undefined,
+  locale: string,
+): string | null {
+  if (!issuer) return null;
+  const [mine, other] = locale.startsWith("en")
+    ? [issuer.paymentInstructionsEn, issuer.paymentInstructions]
+    : [issuer.paymentInstructions, issuer.paymentInstructionsEn];
+  return mine?.trim() || other?.trim() || null;
+}

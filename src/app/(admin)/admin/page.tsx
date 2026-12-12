@@ -95,6 +95,7 @@ function shiftDay(day: string, by: number) {
 
 const QUEUE_ICON: Record<QueueKey, AnimatedIconName> = {
   flightReports: "clipboard",
+  unreportedFlights: "plane",
   toInvoice: "invoice",
   overdueInvoices: "clock",
   flightsToClose: "plane",
@@ -114,6 +115,7 @@ const QUEUE_LEVEL: Record<QueueKey, "urgent" | "todo" | "later"> = {
   flightRequests: "todo",
   awaitingReply: "todo",
   flightReports: "todo",
+  unreportedFlights: "todo",
   toInvoice: "todo",
   maintenanceSoon: "later",
   lowHours: "later",

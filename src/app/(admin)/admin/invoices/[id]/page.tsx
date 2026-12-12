@@ -5,14 +5,14 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { InvoiceDetail } from "@/components/billing/invoice-detail";
 import { PageHeader } from "@/components/ui/page-header";
-import { InvoiceRowActions } from "@/components/admin/invoice-row-actions";
+import { InvoiceActions } from "@/components/admin/invoice-actions";
 import { can, ForbiddenError } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getInvoiceDetail } from "@/lib/services/billing";
 import { NotFoundError } from "@/lib/services/errors";
 import { zonedDay } from "@/lib/time";
-import { markPaidAction, voidInvoiceAction } from "../actions";
+import { recordPaymentAction, reversePaymentAction, voidInvoiceAction } from "../actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("invoiceDetail"))("title") };
@@ -39,12 +39,22 @@ export default async function AdminInvoicePage({ params }: PageProps<"/admin/inv
       <InvoiceDetail
         detail={detail}
         locale={viewer.locale}
+        side="staff"
         actions={
           can(viewer, "finance:write") ? (
-            <InvoiceRowActions
-              status={detail.invoice.status}
+            <InvoiceActions
+              variant="buttons"
+              invoice={{
+                number: detail.invoice.number,
+                status: detail.invoice.status,
+                totalCents: detail.invoice.totalCents,
+                paidCents: detail.paidCents,
+                currency: detail.invoice.currency,
+                payments: detail.payments,
+              }}
               today={zonedDay(new Date())}
-              markPaid={markPaidAction.bind(null, id)}
+              recordPayment={recordPaymentAction.bind(null, id)}
+              reversePayment={reversePaymentAction.bind(null, id)}
               voidAction={voidInvoiceAction.bind(null, id)}
             />
           ) : null

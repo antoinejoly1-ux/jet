@@ -29,8 +29,7 @@ import {
 import { authorize, authorizeInvoicing, can, type Actor } from "@/lib/auth/policy";
 import { formatMoney } from "@/lib/format";
 import { zonedDay } from "@/lib/time";
-import en from "../../../messages/en.json";
-import fr from "../../../messages/fr.json";
+import { lineLabelKey } from "@/lib/ledger-labels";
 import { recordAudit } from "./audit";
 import { ConflictError, NotFoundError } from "./errors";
 import { emit } from "./outbox";
@@ -38,6 +37,7 @@ import { notifyOwnerMembers, sendPendingEmails } from "./owner-notifications";
 import { chargesFor, fuelIncludedInRate, rateOn } from "./rates";
 
 export { fuelIncludedInRate };
+import { listInvoicePayments } from "./invoices";
 import { creditReserves } from "./reserves";
 
 /** Quebec sales taxes on a taxable supply: GST 5 %, QST 9.975 %, each on the subtotal. */
@@ -79,16 +79,6 @@ type Line = {
 };
 
 type Locale = "fr" | "en";
-const MESSAGES = { fr, en } as const;
-
-/** Labels written into the owner's ledger, in the owner's language, fixed at issue time. */
-export function ledgerLabel(locale: Locale, line: { kind: string; part: string } | "taxes") {
-  const m = MESSAGES[locale];
-  if (line === "taxes") return m.invoiceDetail.ledgerTaxes;
-  if (line.kind === "hours") return m.rates.parts[line.part as keyof typeof m.rates.parts] ?? line.part;
-  const category = m.pilot.form.categories[line.part as keyof typeof m.pilot.form.categories] ?? line.part;
-  return `${category} (${m.invoiceDetail.atCost})`;
-}
 
 /** An expense in CAD: fixed at approval; a CAD expense not yet approved is its own amount. */
 export const expenseCadCents = (e: { amountCents: number; currency: string; amountCadCents: number | null }) =>
@@ -300,6 +290,7 @@ export async function issueInvoice(
       gstNumber: company!.gstNumber,
       qstNumber: company!.qstNumber,
       paymentInstructions: company!.paymentInstructions,
+      paymentInstructionsEn: company!.paymentInstructionsEn,
     };
     const [invoice] = await tx
       .insert(invoices)
@@ -327,7 +318,8 @@ export async function issueInvoice(
       draft.lines,
     );
 
-    // The owner's ledger: one cost per billed line, plus the taxes, labelled in the owner's language.
+    // The owner's ledger: one cost per billed line, plus the taxes. Labelled by key (rendered in each
+    // reader's language); the description keeps only the invoice number.
     const cats = await categoryIds(tx);
     const occurredOn = draft.day;
     await tx.insert(transactions).values([
@@ -340,7 +332,8 @@ export async function issueInvoice(
           kind: "cost" as const,
           amountCents: l.amountCents,
           invoiceId: invoice!.id,
-          description: `${number} · ${ledgerLabel(draft.locale, l)}`,
+          description: number,
+          labelKey: lineLabelKey(l),
           createdByUserId: actor.id,
         })),
       ...(draft.gstCents + draft.qstCents > 0
@@ -352,7 +345,8 @@ export async function issueInvoice(
               kind: "cost" as const,
               amountCents: draft.gstCents + draft.qstCents,
               invoiceId: invoice!.id,
-              description: `${number} · ${ledgerLabel(draft.locale, "taxes")}`,
+              description: number,
+              labelKey: "taxes",
               createdByUserId: actor.id,
             },
           ]
@@ -416,10 +410,16 @@ export async function getInvoiceDetail(db: Db, actor: Actor, id: string) {
   const managed =
     invoice.invoice.holdingCompanyId && actor.managedCompanyIds?.includes(invoice.invoice.holdingCompanyId);
   if (!managed) authorize(actor, "finance:read", { ownerIds: [invoice.ownerId] });
-  const [lines, [report]] = await Promise.all([
+  const [lines, [report], payments] = await Promise.all([
     db.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, id)).orderBy(asc(invoiceLines.sortOrder)),
     db
       .select({
+        flightId: flights.id,
+        /** Fuel the pilot bought on the way (in CAD), shown on an "included" line: covered by the rate. */
+        fuelReceiptCents:
+          sql<number>`coalesce((select sum(coalesce(e.amount_cad_cents, e.amount_cents)) from flight_report_expenses e where e.report_id = ${flightReports.id} and e.category = 'fuel'), 0)`.mapWith(
+            Number,
+          ),
         flightMinutes: flightReports.flightMinutes,
         fromAirport: flights.fromAirport,
         toAirport: flights.toAirport,
@@ -431,8 +431,27 @@ export async function getInvoiceDetail(db: Db, actor: Actor, id: string) {
       .leftJoin(user, eq(user.id, flightReports.pilotUserId))
       // By the invoice's flight, so a voided invoice (its report unlinked to be reissued) keeps its flight.
       .where(invoice.invoice.flightId ? eq(flightReports.flightId, invoice.invoice.flightId) : sql`false`),
+    listInvoicePayments(db, id),
   ]);
-  return { ...invoice, lines, report: report ?? null };
+  // Invoices issued before payment instructions had an English version take the company's current one.
+  const issuer = invoice.invoice.issuer;
+  if (issuer && issuer.paymentInstructionsEn === undefined && invoice.invoice.holdingCompanyId) {
+    const [company] = await db
+      .select({ en: holdingCompanies.paymentInstructionsEn })
+      .from(holdingCompanies)
+      .where(eq(holdingCompanies.id, invoice.invoice.holdingCompanyId));
+    invoice.invoice.issuer = { ...issuer, paymentInstructionsEn: company?.en ?? null };
+  }
+  // Payments net of reversals: a reversed one shows struck through and counts for nothing.
+  const paidCents = payments.reduce((n, p) => n + (p.reversedOn ? 0 : p.amountCents), 0);
+  return {
+    ...invoice,
+    lines,
+    report: report ?? null,
+    payments,
+    paidCents,
+    balanceCents: invoice.invoice.totalCents - paidCents,
+  };
 }
 
 /** Issued invoices of the companies a manager runs, newest first. */
@@ -484,6 +503,7 @@ export const billingProfileInput = z.object({
     .transform((v) => v ?? null),
   paymentTermsDays: z.coerce.number().int().min(0).max(120),
   paymentInstructions: optional(1000),
+  paymentInstructionsEn: optional(1000),
 });
 export type BillingProfileInput = z.input<typeof billingProfileInput>;
 
@@ -513,6 +533,8 @@ export async function updateBillingProfile(db: Db, actor: Actor, id: string, raw
         qstNumber: before.qstNumber,
         invoicePrefix: before.invoicePrefix,
         paymentTermsDays: before.paymentTermsDays,
+        paymentInstructions: before.paymentInstructions,
+        paymentInstructionsEn: before.paymentInstructionsEn,
       },
       after: input,
     });

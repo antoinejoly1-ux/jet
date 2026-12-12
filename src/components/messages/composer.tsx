@@ -13,11 +13,14 @@ export function Composer({
   action,
   placeholder,
   resolveLabel,
+  initialBody,
 }: {
   action: (s: FormState, d: FormData) => Promise<FormState>;
   placeholder: string;
   /** Staff: a second button that sends and marks the conversation resolved. */
   resolveLabel?: string;
+  /** Text to start from (« About invoice JTA-2026-0047: »), focused with the cursor at its end. */
+  initialBody?: string;
 }) {
   const t = useTranslations("messages");
   const tf = useTranslations("formErrors");
@@ -86,7 +89,12 @@ export function Composer({
           name="body"
           rows={1}
           placeholder={placeholder}
-          defaultValue={submitted(state, "body")}
+          defaultValue={state.status === "idle" ? (initialBody ?? "") : submitted(state, "body")}
+          autoFocus={Boolean(initialBody)}
+          onFocus={(e) => {
+            const end = e.currentTarget.value.length;
+            e.currentTarget.setSelectionRange(end, end);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();

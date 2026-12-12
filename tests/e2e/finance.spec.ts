@@ -135,3 +135,24 @@ test("a spreadsheet is checked row by row, then imported", async ({ page }) => {
   await page.getByRole("button", { name: "Filtrer" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: `Import ${tag} A` })).toContainText("Importée");
 });
+
+test("finance records a part payment from the invoice's menu, and can cancel it", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "One run pays the first overdue invoice.");
+  await signIn(page, "admin@jet.test");
+  await page.goto("/admin/invoices?status=overdue");
+  // One menu per row: everything finance does to an invoice is in it.
+  await page
+    .getByRole("button", { name: /^Actions pour la facture / })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Inscrire le paiement" }).click();
+  const dialog = page.getByRole("dialog", { name: "Inscrire un paiement" });
+  await dialog.getByLabel("Montant reçu").fill("100");
+  await dialog.getByLabel("Mode de paiement").selectOption("cheque");
+  await dialog.getByRole("button", { name: "Inscrire le paiement partiel" }).click();
+  await expect(dialog.getByText("Paiement de 100,00 $ inscrit.")).toBeVisible();
+  await expect(dialog.getByText(/Il reste .+ à payer\./)).toBeVisible();
+  // The ledger is append-only: cancelling writes a reversing entry, and the invoice is open again.
+  await dialog.getByRole("button", { name: "Annuler" }).first().click();
+  await expect(dialog.getByText(/annulé le/)).toBeVisible();
+});

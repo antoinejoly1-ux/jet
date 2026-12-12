@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
 
-const TONE = { issued: "accent", overdue: "danger", paid: "success", void: "neutral" } as const;
+const TONE = { issued: "accent", partial: "warning", overdue: "danger", paid: "success", void: "neutral" } as const;
 
 /** The columns, shared by the header row and every invoice row (desktop). */
 const COLUMNS =
@@ -38,17 +38,26 @@ export default async function OwnerInvoicesPage() {
   const format = await getFormatter();
   const rows = await listOwnerInvoices(db, viewer);
   const today = zonedDay(new Date());
-  /** What the owner needs to know: to pay, late, paid or voided. */
+  /** What the owner needs to know: to pay, late, paid in part, paid or voided. */
   const shown = (r: (typeof rows)[number]) =>
-    r.status === "issued" && r.dueOn && r.dueOn < today ? "overdue" : r.status;
+    r.status === "issued" && r.dueOn && r.dueOn < today
+      ? "overdue"
+      : r.status === "issued" && r.paidCents > 0
+        ? "partial"
+        : r.status;
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
-  const total = (status: "issued" | "overdue" | "paid") => {
-    const group = rows.filter((r) => shown(r) === status && r.currency === "CAD");
-    return { cents: group.reduce((a, r) => a + r.totalCents, 0), count: group.length };
+  // What's left to pay on open invoices (a part payment lowers it), and every payment received.
+  const cadRows = rows.filter((r) => r.currency === "CAD");
+  const open = (late: boolean) => {
+    const group = cadRows.filter((r) => r.status === "issued" && (shown(r) === "overdue") === late);
+    return { cents: group.reduce((a, r) => a + r.totalCents - r.paidCents, 0), count: group.length };
   };
-  const due = total("issued");
-  const overdue = total("overdue");
-  const paid = total("paid");
+  const due = open(false);
+  const overdue = open(true);
+  const paid = {
+    cents: cadRows.filter((r) => r.status !== "void").reduce((a, r) => a + r.paidCents, 0),
+    count: cadRows.filter((r) => r.status === "paid").length,
+  };
 
   return (
     <>
@@ -131,6 +140,11 @@ export default async function OwnerInvoicesPage() {
                       )}
                     >
                       {formatMoney(r.totalCents, r.currency, locale)}
+                      {status === "partial" ? (
+                        <span className="text-muted block text-xs">
+                          {t("left", { amount: formatMoney(r.totalCents - r.paidCents, r.currency, locale) })}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="col-start-2 row-start-2 justify-self-end md:col-auto md:row-auto md:justify-self-start">
                       <Badge tone={TONE[status]}>{t(`statuses.${status}`)}</Badge>

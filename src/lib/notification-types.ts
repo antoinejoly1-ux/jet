@@ -6,6 +6,12 @@
  */
 export const NOTIFICATION_TYPES = {
   "invoice.issued": { audience: "owner", optionalEmail: true, finance: true, href: () => "/invoices" },
+  "invoice.payment_received": {
+    audience: "owner",
+    optionalEmail: true,
+    finance: true,
+    href: (d: Record<string, string>) => (d.invoiceId ? `/invoices/${d.invoiceId}` : "/invoices"),
+  },
   "budget.published": { audience: "owner", optionalEmail: true, finance: true, href: () => "/finances" },
   "hours.low": { audience: "owner", optionalEmail: true, href: () => "/" },
   "maintenance.planned": { audience: "owner", optionalEmail: true, href: () => "/aircraft" },
@@ -20,6 +26,17 @@ export const NOTIFICATION_TYPES = {
   "hours.low_staff": { audience: "staff", optionalEmail: false, href: () => "/admin/budgets" },
   "access.uninvited_sign_up": { audience: "staff", optionalEmail: false, href: () => "/admin/invitations" },
   "sync.failed": { audience: "staff", optionalEmail: false, href: () => "/admin/settings" },
+  "report.submitted": {
+    audience: "staff",
+    optionalEmail: false,
+    href: (d: Record<string, string>) => `/admin/flight-reports/${d.reportId}`,
+  },
+  // For the pilot: the flight to fix, on their own side.
+  "report.returned": {
+    audience: "staff",
+    optionalEmail: false,
+    href: (d: Record<string, string>) => `/pilot/flights/${d.flightId}`,
+  },
   "privacy.request": { audience: "staff", optionalEmail: false, href: () => "/admin/settings/privacy" },
 } as const satisfies Record<
   string,

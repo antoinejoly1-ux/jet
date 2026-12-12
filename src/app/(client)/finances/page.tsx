@@ -23,6 +23,7 @@ import { getOwnerFinances } from "@/lib/services/budgets";
 import { listOwnerCompanies } from "@/lib/services/pnl";
 import { listOwnerReserves } from "@/lib/services/reserves";
 import { listOwnerTransactions } from "@/lib/services/statements";
+import { ledgerCategory, ledgerText } from "@/lib/ledger-labels";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -103,7 +104,8 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
             const used = s.published && s.totals.plannedCents > 0 ? s.totals.spentCents / s.totals.plannedCents : null;
             const peak = s.months.reduce((a, m) => (m.costCents > a.costCents ? m : a), s.months[0]!);
             const reserve = reserves.find((r) => r.registration === s.registration);
-            const rows = transactions.filter((r) => r.registration === s.registration);
+            // Costs only: payments show in « To pay », taxes are labelled as such (they aren't in « Spent »).
+            const rows = transactions.filter((r) => r.registration === s.registration && r.kind !== "payment");
             const shown = showAll ? rows : rows.slice(0, RECENT);
             const categories = s.rows.filter((r) => r.plannedCents > 0 || r.spentCents !== 0);
             return (
@@ -144,11 +146,11 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                       label={t("byMonth")}
                       values={s.months.map((m) => m.costCents)}
                       points={s.months.map((m) => ({
-                        label: format.dateTime(new Date(Date.UTC(year, m.month - 1, 15)), {
+                        label: `${format.dateTime(new Date(Date.UTC(year, m.month - 1, 15)), {
                           month: "long",
                           year: "numeric",
                           timeZone: "UTC",
-                        }),
+                        })}${year === thisYear && m.month === now.getMonth() + 1 ? ` (${t("toDate")})` : ""}`,
                         value: money(m.costCents, s.currency),
                       }))}
                       height={150}
@@ -224,11 +226,67 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                     />
                   ) : null}
                 </InstrumentStrip>
-                {s.totals.notInvoicedCents ? (
-                  <p className="text-muted -mt-1 max-w-4xl text-[13px] leading-relaxed">
-                    {t("reconcile", { amount: money(s.totals.notInvoicedCents, s.currency) })}
+                {/* How the figures fit: what was spent, what was invoiced, what's left to pay. */}
+                <Card className="p-0 sm:p-0">
+                  <h3 className="sr-only">{t("howFiguresFit")}</h3>
+                  <dl className="divide-border grid grid-cols-1 divide-y text-sm md:grid-cols-3 md:divide-x md:divide-y-0">
+                    <div className="px-5 py-4 sm:px-6">
+                      <dt className="flex items-baseline justify-between gap-3">
+                        <span className="font-medium">{t("spent")}</span>
+                        <span className="tabular font-medium">{money(s.totals.spentCents, s.currency)}</span>
+                      </dt>
+                      <dd className="text-muted mt-2 flex flex-col gap-1 text-[13px]">
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.fromInvoices")}</span>
+                          <span className="tabular">{money(s.totals.invoicedCostCents, s.currency)}</span>
+                        </span>
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.direct")}</span>
+                          <span className="tabular">{money(s.totals.notInvoicedCents, s.currency)}</span>
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="px-5 py-4 sm:px-6">
+                      <dt className="flex items-baseline justify-between gap-3">
+                        <span className="font-medium">{t("billed")}</span>
+                        <span className="tabular font-medium">{money(s.totals.billedCents, s.currency)}</span>
+                      </dt>
+                      <dd className="text-muted mt-2 flex flex-col gap-1 text-[13px]">
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.beforeTaxes")}</span>
+                          <span className="tabular">
+                            {money(s.totals.billedCents - s.totals.taxesCents, s.currency)}
+                          </span>
+                        </span>
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.taxes")}</span>
+                          <span className="tabular">{money(s.totals.taxesCents, s.currency)}</span>
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="px-5 py-4 sm:px-6">
+                      <dt className="flex items-baseline justify-between gap-3">
+                        <span className="font-medium">{t("toPay")}</span>
+                        <span className={cn("tabular font-medium", s.totals.toPayCents > 0 && "text-accent")}>
+                          {money(s.totals.toPayCents, s.currency)}
+                        </span>
+                      </dt>
+                      <dd className="text-muted mt-2 flex flex-col gap-1 text-[13px]">
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.invoiced")}</span>
+                          <span className="tabular">{money(s.totals.billedCents, s.currency)}</span>
+                        </span>
+                        <span className="flex justify-between gap-3">
+                          <span>{t("fit.paid")}</span>
+                          <span className="tabular">−{money(s.totals.paidCents, s.currency)}</span>
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="text-muted border-border border-t px-5 py-3 text-[12.5px] leading-relaxed sm:px-6">
+                    {t("fitNote", { year })}
                   </p>
-                ) : null}
+                </Card>
 
                 {categories.length ? (
                   <Card>
@@ -304,14 +362,24 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                         </THead>
                         <tbody>
                           {shown.map((r, i) => {
-                            const category = (locale === "en" ? r.categoryEn : r.categoryFr) ?? t("uncategorized");
+                            const category = ledgerCategory(r, locale) ?? t("uncategorized");
+                            const text = ledgerText(r, locale) || category;
                             return (
                               <TR key={`${r.occurredOn}-${i}`}>
                                 <TD className="text-muted tabular hidden whitespace-nowrap sm:table-cell">
                                   {day(r.occurredOn)}
                                 </TD>
                                 <TD className="py-2.5">
-                                  <span className="block md:truncate">{r.description || category}</span>
+                                  {r.labelKey && r.invoiceId ? (
+                                    <Link
+                                      href={`/invoices/${r.invoiceId}`}
+                                      className="decoration-border hover:decoration-text block underline underline-offset-4 md:truncate"
+                                    >
+                                      {text}
+                                    </Link>
+                                  ) : (
+                                    <span className="block md:truncate">{text}</span>
+                                  )}
                                   <span className="text-muted block truncate text-[13px] md:hidden">
                                     <span className="sm:hidden">{day(r.occurredOn)} · </span>
                                     {category}

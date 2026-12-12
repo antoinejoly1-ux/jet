@@ -21,6 +21,7 @@ export const FLASHES = [
   "profileSaved",
   "reportSent",
   "reportApproved",
+  "reportApprovedInvoiced",
   "reportReturned",
   "rateSaved",
   "invoiceIssued",
@@ -35,6 +36,7 @@ export type Flash = (typeof FLASHES)[number];
 /** Decisive actions get the centred confirmation with a check, not the quiet line at the bottom. */
 export const CONFIRM_FLASHES: readonly Flash[] = [
   "reportApproved",
+  "reportApprovedInvoiced",
   "reportReturned",
   "invoiceIssued",
   "flightRequested",

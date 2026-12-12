@@ -341,6 +341,10 @@
         "issued": {
           "label": "New invoices",
           "hint": "When an invoice is issued."
+        },
+        "payment_received": {
+          "label": "Payments received",
+          "hint": "When the team records your payment of an invoice."
         }
       },
       "budget": {
@@ -459,7 +463,8 @@
       "flightReports": "{count, plural, one {flight report to check} other {flight reports to check}}",
       "toInvoice": "{count, plural, one {approved flight to invoice} other {approved flights to invoice}}",
       "overdueInvoices": "{count, plural, one {invoice past due} other {invoices past due}}",
-      "urgent": "Urgent"
+      "urgent": "Urgent",
+      "unreportedFlights": "{count, plural, one {flight flown with no report (not invoiced yet)} other {flights flown with no report (not invoiced yet)}}"
     },
     "greeting": "Hey {name},",
     "greetingEvening": "Evening, {name},",
@@ -704,7 +709,9 @@
       "component": "Choose a reserve.",
       "usdRate": "Enter the rate, e.g. 1.3850.",
       "returnTime": "The return must leave after the outbound flight.",
-      "reason": "Say why, in a few words."
+      "reason": "Say why, in a few words.",
+      "method": "Choose how it was paid.",
+      "paidOn": "Choose a date."
     },
     "file_type_not_allowed": "This file type isn't accepted.",
     "file_too_large": "The file is too large.",
@@ -773,7 +780,9 @@
     "request_not_open": "This request has already been answered.",
     "request_already_scheduled": "This leg of the request is already planned.",
     "request_share_mismatch": "Bill this flight to the owner who asked for it.",
-    "request_leg_not_ready": "Plan the outbound flight first."
+    "request_leg_not_ready": "Plan the outbound flight first.",
+    "payment_over_balance": "That's more than the balance left on this invoice.",
+    "invoice_has_payments": "Payments were recorded on this invoice: reverse them first, then void it."
   },
   "aircraft": {
     "title": "Aircraft",
@@ -1003,7 +1012,9 @@
       "auth_switch_role": "switched role (demo)",
       "flight_request_update": "changed a flight request",
       "flight_request_withdraw": "withdrew a flight request",
-      "flight_request_decline": "declined a flight request"
+      "flight_request_decline": "declined a flight request",
+      "invoice_payment": "recorded a payment",
+      "invoice_payment_reverse": "cancelled a payment"
     },
     "entities": {
       "aircraft": "aircraft",
@@ -1056,7 +1067,8 @@
     "statuses": {
       "issued": "Issued",
       "paid": "Paid",
-      "void": "Void"
+      "void": "Void",
+      "partial": "Partially paid"
     },
     "viewPdf": "View PDF",
     "markPaid": "Mark paid",
@@ -1097,7 +1109,27 @@
     "recordPayment": "Record payment",
     "close": "Close",
     "voidHint": "The invoice stays visible, marked voided, and its entries are reversed.",
-    "keepInvoice": "Keep the invoice"
+    "keepInvoice": "Keep the invoice",
+    "actionsFor": "Actions for invoice {number}",
+    "payments": "Payments",
+    "recordPaymentTitle": "Record a payment",
+    "totalShort": "total {amount}",
+    "balanceShort": "{amount} left to pay",
+    "paymentRecorded": "Payment of {amount} recorded.",
+    "paidInFull": "The invoice is paid in full.",
+    "balanceLeft": "{amount} left to pay.",
+    "reversedOn": "reversed {date}",
+    "reversePayment": "Reverse",
+    "reverseHint": "Reversing adds an opposite entry to the ledger; the payment stays visible.",
+    "amountReceived": "Amount received",
+    "partialHint": "Part payment: {amount} will be left to pay.",
+    "fullHint": "The whole balance. Lower it for a part payment.",
+    "method": "Paid by",
+    "recording": "Recording…",
+    "recordPartial": "Record part payment",
+    "voidTitle": "Void invoice {number}",
+    "voided": "Invoice voided.",
+    "paidOfTotal": "{paid} paid of {total}"
   },
   "ownerInvoices": {
     "title": "Invoices",
@@ -1114,7 +1146,8 @@
       "issued": "To pay",
       "overdue": "Overdue",
       "paid": "Paid",
-      "void": "Voided"
+      "void": "Voided",
+      "partial": "Partially paid"
     },
     "dueBefore": "due by {date}",
     "paidTotal": "Paid",
@@ -1128,7 +1161,8 @@
       "amount": "Amount",
       "status": "Status",
       "actions": "Actions"
-    }
+    },
+    "left": "{amount} left"
   },
   "transactions": {
     "title": "Transactions",
@@ -1302,7 +1336,6 @@
     "statementPdf": "{year} statement (PDF)",
     "billed": "Invoiced",
     "billedHint": "Invoices issued in {year}, taxes included",
-    "reconcile": "“Spent” counts your costs before taxes, including {amount} entered directly without an invoice (hangar, insurance…). “Invoiced” counts the invoices issued, taxes included.",
     "spentIn": "Spent in {year}",
     "ofPlanned": "of {amount} planned",
     "budgetUsed": "{percent} of the budget used",
@@ -1319,7 +1352,19 @@
     "showLess": "Show less",
     "noTransactions": "No transactions in {year}.",
     "reservesMine": "Reserves · your part",
-    "reservesMineCaption": "of {total} in reserve"
+    "reservesMineCaption": "of {total} in reserve",
+    "howFiguresFit": "How the figures fit",
+    "toPay": "To pay",
+    "fit": {
+      "fromInvoices": "From invoices",
+      "direct": "Entered directly (hangar, insurance…)",
+      "beforeTaxes": "Before taxes",
+      "taxes": "GST/QST",
+      "invoiced": "Invoiced",
+      "paid": "Paid"
+    },
+    "fitNote": "“Spent” is your costs before taxes, from invoices or entered directly. “Invoiced” is the invoices issued in {year}, taxes included. “To pay” is what's left on them once your payments are counted.",
+    "toDate": "to date"
   },
   "flights": {
     "title": "Flights",
@@ -1661,7 +1706,8 @@
     "assignedTo": "Assigned to",
     "dispatchTeam": "Dispatch team",
     "conversations": "Conversations",
-    "officeHours": "Office hours: 7 a.m. to 7 p.m., every day."
+    "officeHours": "Office hours: 7 a.m. to 7 p.m., every day.",
+    "aboutInvoice": "About invoice {number} ({amount}): "
   },
   "notifications": {
     "title": "Notifications",
@@ -1672,7 +1718,8 @@
     "bellUnread": "Notifications, {count} unread",
     "types": {
       "invoice": {
-        "issued": "New invoice {number} of {amount} for {aircraft}"
+        "issued": "New invoice {number} of {amount} for {aircraft}",
+        "payment_received": "Payment of {amount} received on invoice {number}"
       },
       "budget": {
         "published": "Your {year} budget for {aircraft} is published"
@@ -1700,6 +1747,10 @@
       "flight": {
         "confirmed": "Flight confirmed: {route} on {aircraft}, {when}",
         "declined": "Flight request declined: {route}, {when}. {reason}"
+      },
+      "report": {
+        "submitted": "{pilot} sent the report for {route} on {aircraft}",
+        "returned": "Your report for {route} on {aircraft} was sent back: {note}"
       }
     },
     "emptyBodyStaff": "Owners' messages, flight requests and alerts will appear here.",
@@ -1715,7 +1766,8 @@
       "access": "Access",
       "sync": "Sync",
       "privacy": "Privacy",
-      "flight": "Flight"
+      "flight": "Flight",
+      "report": "Flight report"
     }
   },
   "exports": {
@@ -2322,6 +2374,11 @@
         "subject": "We can't schedule your flight {route}",
         "body": "We're sorry: your flight request {route} on {when} aboard {aircraft} can't be scheduled. {reason} Write to us in Messages and we'll find another option.",
         "cta": "View my flights"
+      },
+      "invoicePaymentReceived": {
+        "subject": "Payment received: invoice {number}",
+        "body": "We received your payment of {amount} for invoice {number}. Balance left: {balance}.",
+        "cta": "View the invoice"
       }
     },
     "greetingName": "Hello {name},"
@@ -2428,7 +2485,8 @@
     "flightRequested": "Request sent. The team usually answers within the hour.",
     "requestUpdated": "Request updated.",
     "requestWithdrawn": "Request withdrawn.",
-    "requestDeclined": "Request declined. The owner has been told."
+    "requestDeclined": "Request declined. The owner has been told.",
+    "reportApprovedInvoiced": "Report approved. Invoice created and sent to the owner."
   },
   "search": {
     "open": "Search",
@@ -2600,7 +2658,8 @@
       "all": "All",
       "waiting": "To review",
       "toInvoice": "To invoice",
-      "decided": "Decided"
+      "decided": "Decided",
+      "unreported": "No report yet"
     },
     "receipts": "{count, plural, =0 {No receipts} one {# expense} other {# expenses}}",
     "stats": {
@@ -2621,7 +2680,8 @@
       "time": "Flight time",
       "expenses": "Expenses",
       "status": "Status",
-      "open": "Open"
+      "open": "Open",
+      "waiting": "Waiting"
     },
     "noneToInvoiceTitle": "Nothing to invoice",
     "noneToInvoiceBody": "Approved reports wait here for their invoice.",
@@ -2630,7 +2690,21 @@
     "details": "Details",
     "aircraft": "Aircraft",
     "departure": "Departure",
-    "openFlight": "Open the flight"
+    "openFlight": "Open the flight",
+    "unreportedBody": "Flights that have landed but whose pilot hasn't filed the report. Without it there's no invoice: remind the pilot, whatever the flight's age.",
+    "noneUnreportedTitle": "Every flight is reported",
+    "noneUnreportedBody": "Flights that land without a report will show here.",
+    "daysWaiting": "{count, plural, =0 {Today} one {# day} other {# days}}",
+    "approveAndInvoice": "Approve and send the invoice",
+    "approveConfirm": "The report is approved and the invoice is numbered and sent to {owner}. It can't be changed afterwards, only voided.",
+    "approveConfirmZeroRated": "No GST or QST (zero-rated international flight).",
+    "approveYes": "Yes, approve and send",
+    "approving": "Approving…",
+    "hoursWillMove": "The flight's {hours} move from {from}'s hours to {to}'s.",
+    "hoursWillCharge": "The flight's {hours} will be charged to {to}'s hours.",
+    "invoiceCreated": "Invoice {number} created",
+    "invoiceCreatedBody": "Sent to {owner} · {amount}",
+    "viewInvoice": "View invoice"
   },
   "invoiceDetail": {
     "title": "Invoice",
@@ -2683,7 +2757,33 @@
     "paidOn": "paid on {date}",
     "zeroRatedLine": "Zero-rated international flight: GST and QST",
     "summary": "Summary",
-    "lines": "Invoice details"
+    "lines": "Invoice details",
+    "amountDue": "Amount due",
+    "paymentOn": "Payment, {date}",
+    "question": "Question this invoice",
+    "paidThanks": "Paid on {date}. Thank you.",
+    "paidThanksNoDate": "Paid. Thank you.",
+    "howToPayTitle": "How to pay",
+    "payBy": "Pay by",
+    "referenceToUse": "Reference to use",
+    "referenceHint": "Quote the invoice number with your payment so it's matched to this invoice.",
+    "fuelBought": "Fuel bought on this flight",
+    "fuelCovered": "covered by the fuel rate, not billed again",
+    "included": "Included",
+    "explain": {
+      "fuel": "The aircraft's fuel, billed per hour flown. It covers the fuel bought on the way.",
+      "reserve": "Set aside per hour flown for this part's next overhaul. It goes into the aircraft's maintenance reserves.",
+      "pilot": "The pilot's time, per hour flown.",
+      "expense": "Paid during the trip and rebilled at cost, with no markup.",
+      "included": "Already covered by the fuel line above, so it isn't billed again.",
+      "includedAmount": "Receipt of {amount}, already covered by the fuel line above, so it isn't billed again."
+    },
+    "reservesNote": "Reserves stay with the aircraft and pay for its big maintenance jobs.",
+    "reservesLink": "See your reserves",
+    "paidSoFar": "Paid so far",
+    "balance": "Balance due",
+    "payByReference": "Pay by {date}, quoting invoice {number}.",
+    "payReference": "Please quote invoice {number} with your payment."
   },
   "billingProfile": {
     "title": "Billing",
@@ -2695,7 +2795,7 @@
     "prefix": "Invoice prefix",
     "prefixHint": "Example: {example}",
     "terms": "Payment terms (days)",
-    "instructions": "Payment instructions",
+    "instructions": "Payment instructions (French)",
     "instructionsPlaceholder": "Interac e-Transfer to invoices@example.ca, or a cheque to the company.",
     "save": "Save",
     "notRegistered": "Not registered",
@@ -2707,7 +2807,9 @@
     "addManager": "Add",
     "remove": "Remove",
     "removeManager": "Remove {name}",
-    "results": "Results"
+    "results": "Results",
+    "instructionsEn": "Payment instructions (English)",
+    "instructionsEnPlaceholder": "Interac e-Transfer to invoices@example.ca, or a cheque to the company."
   },
   "billing": {
     "title": "Billing",
@@ -3001,5 +3103,17 @@
     "label": "Language",
     "en": "English",
     "fr": "Français"
+  },
+  "ledger": {
+    "taxes": "GST/QST",
+    "taxesCategory": "Taxes (GST/QST)",
+    "payment": "Payment received",
+    "methods": {
+      "interac": "Interac e-Transfer",
+      "transfer": "Bank transfer",
+      "cheque": "Cheque",
+      "card": "Credit card",
+      "other": "Other"
+    }
   }
 }

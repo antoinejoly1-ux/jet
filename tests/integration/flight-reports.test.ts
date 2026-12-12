@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ForbiddenError, type Actor } from "@/lib/auth/policy";
 import type { Db } from "@/lib/db";
-import { auditLog, files, flights, hourLedger, user } from "@/lib/db/schema";
+import { auditLog, files, flights, hourLedger, notifications, user } from "@/lib/db/schema";
 import type { Email } from "@/lib/email/send";
 import { addShare, createAircraft } from "@/lib/services/aircraft";
 import { ConflictError } from "@/lib/services/errors";
@@ -10,9 +10,11 @@ import { fileDownloadUrl } from "@/lib/services/files";
 import {
   approveReport,
   countReportsWaiting,
+  countUnreportedFlights,
   getReportForReview,
   listPilotFlights,
   listReportsForReview,
+  listUnreportedFlights,
   returnReport,
   submitReport,
 } from "@/lib/services/flight-reports";
@@ -244,8 +246,36 @@ describe("flight reports", () => {
     );
     const approved = await approveReport(db, finance, report.id, { shareId: otherShareId });
     expect(approved).toMatchObject({ status: "approved", shareId: otherShareId, reviewedByUserId: finance.id });
+    // Billed to Bruno: the two hours move off Anne's share onto his, in the same step.
+    expect(await hoursOf(shareId)).toBe(0);
+    expect(await hoursOf(otherShareId)).toBe(-120);
+    const [moved] = await db.select().from(flights).where(eq(flights.id, f.id));
+    expect(moved!.shareId).toBe(otherShareId);
+    // Staff were told each time it came in; the pilot when it came back.
+    const notes = await db.select().from(notifications);
+    expect(notes.filter((n) => n.type === "report.submitted" && n.userId === finance.id)).toHaveLength(2);
+    expect(notes.filter((n) => n.type === "report.submitted" && n.userId === dispatcher.id)).toHaveLength(0);
+    expect(notes.filter((n) => n.type === "report.returned").map((n) => n.userId)).toEqual([pilot.id]);
     await expect(submitReport(db, pilot, { flightId: f.id, flightTime: "3:00" })).rejects.toThrow("report_approved");
     await expect(returnReport(db, finance, report.id, { note: "x" })).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("a landed flight nobody reported stays on the list, however old, until it's filed", async () => {
+    const old = await flight(20 * 24);
+    const recent = await flight(5);
+    await flight(-3); // not left yet
+    expect((await listPilotFlights(db, pilot)).toReport.map((r) => r.id)).toEqual(
+      expect.arrayContaining([old.id, recent.id]),
+    );
+    const list = await listUnreportedFlights(db, finance);
+    // Oldest first, with how long it has waited and whose it is.
+    expect(list.map((r) => r.id)).toEqual([old.id, recent.id]);
+    expect(list[0]).toMatchObject({ ownerName: "Anne", daysWaiting: 20 });
+    expect(await countUnreportedFlights(db, finance)).toBe(2);
+    await expect(listUnreportedFlights(db, pilot)).rejects.toBeInstanceOf(ForbiddenError);
+
+    await submitReport(db, pilot, { flightId: old.id, flightTime: "1:00" });
+    expect(await countUnreportedFlights(db, finance)).toBe(1);
   });
 
   it("a share from another aircraft can't be billed", async () => {

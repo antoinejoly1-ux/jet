@@ -25,12 +25,22 @@ import {
   taxesFor,
   updateBillingProfile,
 } from "@/lib/services/billing";
+import { ledgerText } from "@/lib/ledger-labels";
 import { getOwnerFinances } from "@/lib/services/budgets";
 import { approveReport, submitReport } from "@/lib/services/flight-reports";
-import { createInvoice, listInvoicesPage, markInvoicePaid, voidInvoice } from "@/lib/services/invoices";
+import {
+  createInvoice,
+  listInvoicesPage,
+  markInvoicePaid,
+  recordPayment,
+  reversePayment,
+  voidInvoice,
+} from "@/lib/services/invoices";
+import { reverseTransaction } from "@/lib/services/ledger";
 import { createHoldingCompany } from "@/lib/services/holding-companies";
 import { createOwner } from "@/lib/services/owners";
 import { setRate } from "@/lib/services/rates";
+import { zonedDay } from "@/lib/time";
 import { createTestDb } from "../support/db";
 
 const sent: Email[] = [];
@@ -169,18 +179,22 @@ describe("issuing an invoice from a flight report", () => {
     // The owner's ledger gets each line and the taxes, so their statement adds up to the invoice.
     const ledger = await db.select().from(transactions).where(eq(transactions.invoiceId, invoice.id));
     expect(ledger.reduce((s, x) => s + x.amountCents, 0)).toBe(281_689);
-    // Labelled in the owner's language when issued, never with raw keys.
-    expect(ledger.map((x) => x.description).sort()).toEqual(
+    // Each entry keeps a label key, so it reads in whoever's language is looking at it.
+    expect(ledger.map((x) => `${x.description} ${x.labelKey}`).sort()).toEqual(
       [
-        "JTA-2026-0001 · Carburant",
-        "JTA-2026-0001 · Pilote",
-        "JTA-2026-0001 · Réserve avionique",
-        "JTA-2026-0001 · Réserve cellule et cabine",
-        "JTA-2026-0001 · Réserve hélice",
-        "JTA-2026-0001 · Réserve moteur",
-        "JTA-2026-0001 · TPS/TVQ",
+        "JTA-2026-0001 hours.fuel",
+        "JTA-2026-0001 hours.pilot",
+        "JTA-2026-0001 hours.avionics",
+        "JTA-2026-0001 hours.airframe",
+        "JTA-2026-0001 hours.propeller",
+        "JTA-2026-0001 hours.engine",
+        "JTA-2026-0001 taxes",
       ].sort(),
     );
+    const fr = ledger.map((x) => ledgerText(x, "fr")).sort();
+    expect(fr).toContain("JTA-2026-0001 · TPS/TVQ");
+    expect(fr).toContain("JTA-2026-0001 · Réserve moteur");
+    expect(ledger.map((x) => ledgerText(x, "en"))).toContain("JTA-2026-0001 · GST/QST");
     // The owner is told, and can read it; nobody else's owner can.
     const [note] = await db.select().from(notifications).where(eq(notifications.type, "invoice.issued"));
     expect(note).toBeTruthy();
@@ -365,6 +379,69 @@ describe("one source for a flight's costs", () => {
     const [row] = await db.select().from(invoices).where(eq(invoices.id, invoice.id));
     expect(row).toMatchObject({ status: "paid", paidOn: "2026-10-20", paymentReference: "Virement 4471" });
     await expect(voidInvoice(db, finance, invoice.id, "Erreur de taux")).rejects.toThrow("invoice_paid");
+  });
+
+  it("part payments leave a balance; the last one settles it; a reversed payment reopens it", async () => {
+    const invoice = await issueInvoice(db, finance, await approvedReport("1:00"));
+    const total = invoice.totalCents;
+    const part = Math.floor(total / 3);
+    const status = async () => (await db.select().from(invoices).where(eq(invoices.id, invoice.id)))[0]!;
+
+    // Owners and pilots can't record money received; nor more than the balance.
+    await expect(recordPayment(db, anne, invoice.id, { amount: "10" })).rejects.toThrow(ForbiddenError);
+    await expect(recordPayment(db, finance, invoice.id, { amount: String((total + 1) / 100) })).rejects.toThrow(
+      "payment_over_balance",
+    );
+
+    await recordPayment(db, finance, invoice.id, {
+      amount: String(part / 100),
+      method: "cheque",
+      reference: "Chèque 118",
+    });
+    expect(await status()).toMatchObject({ status: "issued", paidOn: null });
+    let detail = await getInvoiceDetail(db, anne, invoice.id);
+    expect(detail).toMatchObject({ paidCents: part, balanceCents: total - part });
+    expect(detail.payments).toHaveLength(1);
+    expect(detail.payments[0]).toMatchObject({ amountCents: part, labelKey: "payment.cheque", reversedOn: null });
+    let row = (await listInvoicesPage(db, finance)).rows.find((r) => r.id === invoice.id)!;
+    expect(row.state).toBe("partial");
+    expect((await listInvoicesPage(db, finance)).receivableCents).toBe(total - part);
+    // The owner is told, in the app.
+    expect((await db.select().from(notifications)).filter((n) => n.type === "invoice.payment_received")).toHaveLength(
+      1,
+    );
+
+    // Paying the rest settles it, on the day of the last payment.
+    await markInvoicePaid(db, finance, invoice.id, { paidOn: zonedDay(new Date()), reference: "Virement 4471" });
+    expect(await status()).toMatchObject({ status: "paid", paymentReference: "Virement 4471" });
+    row = (await listInvoicesPage(db, finance)).rows.find((r) => r.id === invoice.id)!;
+    expect(row.state).toBe("paid");
+    // The ledger stays append-only: payments are entries; nothing was edited.
+    const ledger = await db.select().from(transactions).where(eq(transactions.invoiceId, invoice.id));
+    expect(ledger.filter((x) => x.kind === "payment").reduce((n, x) => n + x.amountCents, 0)).toBe(total);
+    const [fin] = await getOwnerFinances(db, anne, Number(invoice.issuedOn.slice(0, 4)));
+    expect(fin!.totals).toMatchObject({ paidCents: total, toPayCents: 0 });
+
+    // A paid invoice can't be voided, nor one with money on it.
+    await expect(voidInvoice(db, finance, invoice.id, "Erreur")).rejects.toThrow(/invoice_(paid|has_payments)/);
+
+    // Undo the last payment: a reversing entry, and the invoice is open again for what's left.
+    detail = await getInvoiceDetail(db, finance, invoice.id);
+    const last = detail.payments.at(-1)!;
+    await reversePayment(db, finance, invoice.id, last.id);
+    expect(await status()).toMatchObject({ status: "issued", paidOn: null, paymentReference: null });
+    detail = await getInvoiceDetail(db, finance, invoice.id);
+    expect(detail.balanceCents).toBe(total - part);
+    expect(detail.payments.at(-1)!.reversedOn).not.toBeNull();
+    await expect(reversePayment(db, finance, invoice.id, last.id)).rejects.toThrow("already_reversed");
+    const after = await db.select().from(transactions).where(eq(transactions.invoiceId, invoice.id));
+    expect(after).toHaveLength(ledger.length + 1);
+
+    // Reversing the first payment from the Transactions page settles the invoice the same way.
+    await reverseTransaction(db, finance, detail.payments[0]!.id, "Chèque sans provision");
+    expect((await getInvoiceDetail(db, finance, invoice.id)).balanceCents).toBe(total);
+    // With nothing left paid, it can be voided.
+    await voidInvoice(db, finance, invoice.id, "Erreur de taux");
   });
 
   it("the back office sees what's owed and what's late", async () => {

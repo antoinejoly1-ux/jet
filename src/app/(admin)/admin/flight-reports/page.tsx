@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardCheck } from "lucide-react";
+import { ChevronRight, ClipboardCheck, PlaneLanding } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +18,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formatHours, formatMoney } from "@/lib/format";
 import { listToInvoice } from "@/lib/services/billing";
-import { listReportsForReview } from "@/lib/services/flight-reports";
+import { listReportsForReview, listUnreportedFlights } from "@/lib/services/flight-reports";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,8 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const TONE = { submitted: "accent", returned: "warning", approved: "success" } as const;
-const VIEWS = ["all", "waiting", "toInvoice", "decided"] as const;
+const VIEWS = ["all", "waiting", "unreported", "toInvoice", "decided"] as const;
 type View = (typeof VIEWS)[number];
+
+/** A flight without its report for this long is late: the pilot should be chased. */
+const LATE_AFTER_DAYS = 3;
 
 /** A link that covers its whole table row, so the row is one click target. */
 const rowLink = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
@@ -46,9 +49,10 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
   const { show } = await searchParams;
   const view: View = (VIEWS as readonly string[]).includes(String(show)) ? (show as View) : "all";
   const format = await getFormatter();
-  const [{ waiting, decided }, toInvoice] = await Promise.all([
+  const [{ waiting, decided }, toInvoice, unreported] = await Promise.all([
     listReportsForReview(db, viewer),
     listToInvoice(db, viewer),
+    listUnreportedFlights(db, viewer),
   ]);
   const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeZone: OPERATOR_TIME_ZONE });
   const locale = viewer.locale;
@@ -183,11 +187,13 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
           count:
             v === "waiting"
               ? waiting.length
-              : v === "toInvoice"
-                ? toInvoice.length
-                : v === "decided"
-                  ? decided.length
-                  : undefined,
+              : v === "unreported"
+                ? unreported.length
+                : v === "toInvoice"
+                  ? toInvoice.length
+                  : v === "decided"
+                    ? decided.length
+                    : undefined,
           active: view === v,
         }))}
       />
@@ -203,6 +209,80 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
                   <EmptyState icon={ClipboardCheck} title={t("emptyTitle")} body={t("emptyBody")} />
                 ) : (
                   <TableCard>{reportTable(waiting)}</TableCard>
+                )}
+              </>,
+            )
+          : null}
+
+        {(view === "all" && unreported.length) || view === "unreported"
+          ? section(
+              "unreported",
+              t("views.unreported"),
+              unreported.length,
+              <>
+                <p className="text-muted -mt-1 max-w-2xl text-sm leading-relaxed">{t("unreportedBody")}</p>
+                {unreported.length === 0 ? (
+                  <EmptyState icon={PlaneLanding} title={t("noneUnreportedTitle")} body={t("noneUnreportedBody")} />
+                ) : (
+                  <TableCard>
+                    <Table>
+                      <THead>
+                        <tr>
+                          <TH>{t("cols.flight")}</TH>
+                          <TH className="hidden md:table-cell">{t("cols.owner")}</TH>
+                          <TH numeric>{t("cols.waiting")}</TH>
+                          <TH className="hidden w-10 sm:table-cell">
+                            <span className="sr-only">{t("cols.open")}</span>
+                          </TH>
+                        </tr>
+                      </THead>
+                      <tbody>
+                        {unreported.map((f) => (
+                          <TR key={f.id} className="relative cursor-pointer">
+                            <TD className="py-3">
+                              <div className="flex items-center gap-3.5">
+                                <span className="bg-surface-muted relative h-11 w-16 shrink-0 overflow-hidden rounded-md">
+                                  <Image
+                                    src={aircraftPhotoUrl(f.aircraftId, f.photoFileId) ?? aircraftPhoto(f.model)}
+                                    unoptimized={Boolean(f.photoFileId)}
+                                    alt=""
+                                    fill
+                                    sizes="64px"
+                                    className="object-cover"
+                                  />
+                                </span>
+                                <div className="min-w-0">
+                                  <Link href={`/admin/flights/${f.id}`} className={`font-medium ${rowLink}`}>
+                                    <span className="sr-only">{f.registration} · </span>
+                                    {f.fromAirport} → {f.toAirport}
+                                  </Link>
+                                  <p className="text-muted mt-0.5 text-[13px]">
+                                    {f.registration} · {when(f.departsAt)}
+                                    <span className="md:hidden"> · {f.ownerName ?? t("noOwner")}</span>
+                                  </p>
+                                </div>
+                              </div>
+                            </TD>
+                            <TD className="text-muted hidden max-w-56 truncate md:table-cell">
+                              {f.ownerName ?? t("noOwner")}
+                            </TD>
+                            <TD numeric className="whitespace-nowrap">
+                              {f.daysWaiting >= LATE_AFTER_DAYS ? (
+                                <Badge tone="warning">{t("daysWaiting", { count: f.daysWaiting })}</Badge>
+                              ) : (
+                                <span className="text-muted text-[13px]">
+                                  {t("daysWaiting", { count: f.daysWaiting })}
+                                </span>
+                              )}
+                            </TD>
+                            <TD className="hidden sm:table-cell">
+                              <ChevronRight className="text-faint size-4" aria-hidden />
+                            </TD>
+                          </TR>
+                        ))}
+                      </tbody>
+                    </Table>
+                  </TableCard>
                 )}
               </>,
             )

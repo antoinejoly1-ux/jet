@@ -1,4 +1,5 @@
 import "server-only";
+import { paidCentsSql } from "./invoices";
 import { and, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
 import { aircraft, budgetLines, budgets, invoices, owners, shares, transactions } from "@/lib/db/schema";
@@ -162,7 +163,14 @@ export async function getOwnerFinances(db: Db, actor: Actor, year: number) {
         // that came from an invoice: the rest was entered directly (hangar, insurance, imports…).
         Promise.all([
           db
-            .select({ cents: sql<number>`coalesce(sum(${invoices.totalCents}), 0)`.mapWith(Number) })
+            .select({
+              cents: sql<number>`coalesce(sum(${invoices.totalCents}), 0)`.mapWith(Number),
+              taxes:
+                sql<number>`coalesce(sum(coalesce(${invoices.gstCents}, 0) + coalesce(${invoices.qstCents}, 0)), 0)`.mapWith(
+                  Number,
+                ),
+              paid: sql<number>`coalesce(sum(${paidCentsSql}), 0)`.mapWith(Number),
+            })
             .from(invoices)
             .where(
               and(
@@ -185,7 +193,12 @@ export async function getOwnerFinances(db: Db, actor: Actor, year: number) {
                 lt(transactions.occurredOn, to),
               ),
             ),
-        ]).then(([[i], [c]]) => ({ billedCents: i?.cents ?? 0, invoicedCostCents: c?.cents ?? 0 })),
+        ]).then(([[i], [c]]) => ({
+          billedCents: i?.cents ?? 0,
+          taxesCents: i?.taxes ?? 0,
+          paidCents: i?.paid ?? 0,
+          invoicedCostCents: c?.cents ?? 0,
+        })),
       ]);
       const published = view.budget?.status === "published";
       return {
@@ -204,6 +217,13 @@ export async function getOwnerFinances(db: Db, actor: Actor, year: number) {
           billedCents: billed.billedCents,
           /** Costs in « Dépensé » (before taxes) that no invoice carries: entered directly (hangar, insurance…). */
           notInvoicedCents: view.totals.spentCents - billed.invoicedCostCents,
+          /** Costs in « Dépensé » that came from invoices (before taxes). */
+          invoicedCostCents: billed.invoicedCostCents,
+          /** GST and QST on this year's invoices: in « Facturé », never in « Dépensé ». */
+          taxesCents: billed.taxesCents,
+          /** Payments received on this year's invoices, and what's left to pay on them. */
+          paidCents: billed.paidCents,
+          toPayCents: billed.billedCents - billed.paidCents,
         },
         months,
       };

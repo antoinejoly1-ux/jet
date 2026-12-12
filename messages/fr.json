@@ -341,6 +341,10 @@
         "issued": {
           "label": "Nouvelles factures",
           "hint": "Quand une facture est émise."
+        },
+        "payment_received": {
+          "label": "Paiements reçus",
+          "hint": "Quand l'équipe inscrit votre paiement d'une facture."
         }
       },
       "budget": {
@@ -459,7 +463,8 @@
       "flightReports": "{count, plural, one {rapport de vol à vérifier} other {rapports de vol à vérifier}}",
       "toInvoice": "{count, plural, one {vol approuvé à facturer} other {vols approuvés à facturer}}",
       "overdueInvoices": "{count, plural, one {facture en retard de paiement} other {factures en retard de paiement}}",
-      "urgent": "Urgent"
+      "urgent": "Urgent",
+      "unreportedFlights": "{count, plural, one {vol effectué sans rapport (pas encore facturé)} other {vols effectués sans rapport (pas encore facturés)}}"
     },
     "greeting": "Bonjour {name},",
     "greetingEvening": "Bonsoir {name},",
@@ -704,7 +709,9 @@
       "component": "Choisissez une réserve.",
       "usdRate": "Entrez le taux, par exemple 1,3850.",
       "returnTime": "Le retour doit partir après l'aller.",
-      "reason": "Dites pourquoi, en quelques mots."
+      "reason": "Dites pourquoi, en quelques mots.",
+      "method": "Choisissez le mode de paiement.",
+      "paidOn": "Choisissez une date."
     },
     "file_type_not_allowed": "Ce type de fichier n'est pas accepté.",
     "file_too_large": "Le fichier est trop volumineux.",
@@ -773,7 +780,9 @@
     "request_not_open": "Cette demande a déjà reçu une réponse.",
     "request_already_scheduled": "Ce vol de la demande est déjà planifié.",
     "request_share_mismatch": "Facturez ce vol au propriétaire qui l'a demandé.",
-    "request_leg_not_ready": "Planifiez d'abord l'aller."
+    "request_leg_not_ready": "Planifiez d'abord l'aller.",
+    "payment_over_balance": "C'est plus que le solde restant de cette facture.",
+    "invoice_has_payments": "Des paiements sont inscrits sur cette facture : annulez-les d'abord, puis annulez la facture."
   },
   "aircraft": {
     "title": "Appareils",
@@ -1003,7 +1012,9 @@
       "auth_switch_role": "a changé de rôle (démo)",
       "flight_request_update": "a modifié une demande de vol",
       "flight_request_withdraw": "a retiré une demande de vol",
-      "flight_request_decline": "a refusé une demande de vol"
+      "flight_request_decline": "a refusé une demande de vol",
+      "invoice_payment": "a inscrit un paiement",
+      "invoice_payment_reverse": "a annulé un paiement"
     },
     "entities": {
       "aircraft": "appareil",
@@ -1056,7 +1067,8 @@
     "statuses": {
       "issued": "Émise",
       "paid": "Payée",
-      "void": "Annulée"
+      "void": "Annulée",
+      "partial": "Payée en partie"
     },
     "viewPdf": "Voir le PDF",
     "markPaid": "Marquer comme payée",
@@ -1094,10 +1106,30 @@
     "paidOn": "Date du paiement",
     "paymentReference": "Référence (facultatif)",
     "paymentReferencePlaceholder": "N° de chèque ou de virement",
-    "recordPayment": "Enregistrer le paiement",
+    "recordPayment": "Inscrire le paiement",
     "close": "Fermer",
     "voidHint": "La facture reste visible, marquée annulée, et ses écritures sont contrepassées.",
-    "keepInvoice": "Garder la facture"
+    "keepInvoice": "Garder la facture",
+    "actionsFor": "Actions pour la facture {number}",
+    "payments": "Paiements",
+    "recordPaymentTitle": "Inscrire un paiement",
+    "totalShort": "total {amount}",
+    "balanceShort": "reste {amount} à payer",
+    "paymentRecorded": "Paiement de {amount} inscrit.",
+    "paidInFull": "La facture est payée en entier.",
+    "balanceLeft": "Il reste {amount} à payer.",
+    "reversedOn": "annulé le {date}",
+    "reversePayment": "Annuler",
+    "reverseHint": "L'annulation ajoute une écriture inverse au grand livre ; le paiement reste visible.",
+    "amountReceived": "Montant reçu",
+    "partialHint": "Paiement partiel : il restera {amount} à payer.",
+    "fullHint": "Le solde au complet. Baissez-le pour un paiement partiel.",
+    "method": "Mode de paiement",
+    "recording": "Inscription…",
+    "recordPartial": "Inscrire le paiement partiel",
+    "voidTitle": "Annuler la facture {number}",
+    "voided": "Facture annulée.",
+    "paidOfTotal": "{paid} payé sur {total}"
   },
   "ownerInvoices": {
     "title": "Factures",
@@ -1114,7 +1146,8 @@
       "issued": "À payer",
       "overdue": "En retard",
       "paid": "Payée",
-      "void": "Annulée"
+      "void": "Annulée",
+      "partial": "Payée en partie"
     },
     "dueBefore": "à payer avant le {date}",
     "paidTotal": "Payées",
@@ -1128,7 +1161,8 @@
       "amount": "Montant",
       "status": "Statut",
       "actions": "Actions"
-    }
+    },
+    "left": "reste {amount}"
   },
   "transactions": {
     "title": "Transactions",
@@ -1302,7 +1336,6 @@
     "statementPdf": "Relevé {year} (PDF)",
     "billed": "Facturé",
     "billedHint": "Factures émises en {year}, taxes incluses",
-    "reconcile": "« Dépensé » compte vos coûts avant taxes, dont {amount} inscrits directement sans facture (hangar, assurance…). « Facturé » compte les factures émises, taxes incluses.",
     "spentIn": "Dépensé en {year}",
     "ofPlanned": "sur {amount} prévus",
     "budgetUsed": "{percent} du budget utilisé",
@@ -1319,7 +1352,19 @@
     "showLess": "Afficher moins",
     "noTransactions": "Aucune transaction en {year}.",
     "reservesMine": "Réserves · votre part",
-    "reservesMineCaption": "sur {total} en réserve"
+    "reservesMineCaption": "sur {total} en réserve",
+    "howFiguresFit": "Comment les chiffres s'additionnent",
+    "toPay": "À payer",
+    "fit": {
+      "fromInvoices": "Des factures",
+      "direct": "Inscrit directement (hangar, assurance…)",
+      "beforeTaxes": "Avant taxes",
+      "taxes": "TPS/TVQ",
+      "invoiced": "Facturé",
+      "paid": "Payé"
+    },
+    "fitNote": "« Dépensé » : vos coûts avant taxes, des factures ou inscrits directement. « Facturé » : les factures émises en {year}, taxes incluses. « À payer » : ce qu'il en reste une fois vos paiements comptés.",
+    "toDate": "à ce jour"
   },
   "flights": {
     "title": "Vols",
@@ -1661,7 +1706,8 @@
     "assignedTo": "Assignée à",
     "dispatchTeam": "Équipe de répartition",
     "conversations": "Conversations",
-    "officeHours": "Heures de bureau : de 7 h à 19 h, tous les jours."
+    "officeHours": "Heures de bureau : de 7 h à 19 h, tous les jours.",
+    "aboutInvoice": "Au sujet de la facture {number} ({amount}) : "
   },
   "notifications": {
     "title": "Notifications",
@@ -1672,7 +1718,8 @@
     "bellUnread": "{count, plural, one {Notifications, # non lue} other {Notifications, # non lues}}",
     "types": {
       "invoice": {
-        "issued": "Nouvelle facture {number} de {amount} pour {aircraft}"
+        "issued": "Nouvelle facture {number} de {amount} pour {aircraft}",
+        "payment_received": "Paiement de {amount} reçu pour la facture {number}"
       },
       "budget": {
         "published": "Votre budget {year} de {aircraft} est publié"
@@ -1700,6 +1747,10 @@
       "flight": {
         "confirmed": "Vol confirmé : {route} sur {aircraft}, le {when}",
         "declined": "Demande de vol refusée : {route}, le {when}. {reason}"
+      },
+      "report": {
+        "submitted": "{pilot} a envoyé le rapport de {route} sur {aircraft}",
+        "returned": "Votre rapport de {route} sur {aircraft} vous est renvoyé : {note}"
       }
     },
     "emptyBodyStaff": "Les messages des propriétaires, les demandes de vol et les alertes apparaîtront ici.",
@@ -1715,7 +1766,8 @@
       "access": "Accès",
       "sync": "Synchronisation",
       "privacy": "Confidentialité",
-      "flight": "Vol"
+      "flight": "Vol",
+      "report": "Rapport de vol"
     }
   },
   "exports": {
@@ -2322,6 +2374,11 @@
         "subject": "Nous ne pouvons pas planifier votre vol {route}",
         "body": "Nous sommes désolés : votre demande de vol {route} du {when} sur {aircraft} ne peut pas être planifiée. {reason} Écrivez-nous dans Messages et nous trouverons une autre option.",
         "cta": "Voir mes vols"
+      },
+      "invoicePaymentReceived": {
+        "subject": "Paiement reçu : facture {number}",
+        "body": "Nous avons reçu votre paiement de {amount} pour la facture {number}. Solde restant : {balance}.",
+        "cta": "Voir la facture"
       }
     },
     "greetingName": "Bonjour {name},"
@@ -2428,7 +2485,8 @@
     "flightRequested": "Demande envoyée. L'équipe répond habituellement en moins d'une heure.",
     "requestUpdated": "Demande modifiée.",
     "requestWithdrawn": "Demande retirée.",
-    "requestDeclined": "Demande refusée. Le propriétaire a été avisé."
+    "requestDeclined": "Demande refusée. Le propriétaire a été avisé.",
+    "reportApprovedInvoiced": "Rapport approuvé. Facture créée et envoyée au propriétaire."
   },
   "search": {
     "open": "Rechercher",
@@ -2600,7 +2658,8 @@
       "all": "Tous",
       "waiting": "À vérifier",
       "toInvoice": "À facturer",
-      "decided": "Traités"
+      "decided": "Traités",
+      "unreported": "Sans rapport"
     },
     "receipts": "{count, plural, =0 {Aucun reçu} one {# dépense} other {# dépenses}}",
     "stats": {
@@ -2621,7 +2680,8 @@
       "time": "Temps de vol",
       "expenses": "Dépenses",
       "status": "Statut",
-      "open": "Ouvrir"
+      "open": "Ouvrir",
+      "waiting": "En attente"
     },
     "noneToInvoiceTitle": "Rien à facturer",
     "noneToInvoiceBody": "Les rapports approuvés attendent ici leur facture.",
@@ -2630,7 +2690,21 @@
     "details": "Détails",
     "aircraft": "Appareil",
     "departure": "Départ",
-    "openFlight": "Voir le vol"
+    "openFlight": "Voir le vol",
+    "unreportedBody": "Vols posés dont le pilote n'a pas encore envoyé le rapport. Sans rapport, pas de facture : relancez le pilote, quel que soit l'âge du vol.",
+    "noneUnreportedTitle": "Tous les vols ont leur rapport",
+    "noneUnreportedBody": "Les vols posés sans rapport s'afficheront ici.",
+    "daysWaiting": "{count, plural, =0 {Aujourd'hui} one {# jour} other {# jours}}",
+    "approveAndInvoice": "Approuver et envoyer la facture",
+    "approveConfirm": "Le rapport est approuvé, puis la facture est numérotée et envoyée à {owner}. Elle ne pourra plus être modifiée, seulement annulée.",
+    "approveConfirmZeroRated": "Sans TPS ni TVQ (vol international détaxé).",
+    "approveYes": "Oui, approuver et envoyer",
+    "approving": "Approbation…",
+    "hoursWillMove": "Les {hours} du vol passent des heures de {from} à celles de {to}.",
+    "hoursWillCharge": "Les {hours} du vol seront débitées des heures de {to}.",
+    "invoiceCreated": "Facture {number} créée",
+    "invoiceCreatedBody": "Envoyée à {owner} · {amount}",
+    "viewInvoice": "Voir la facture"
   },
   "invoiceDetail": {
     "title": "Facture",
@@ -2683,7 +2757,33 @@
     "paidOn": "payée le {date}",
     "zeroRatedLine": "Vol international détaxé : TPS et TVQ",
     "summary": "Résumé",
-    "lines": "Détail de la facture"
+    "lines": "Détail de la facture",
+    "amountDue": "Montant à payer",
+    "paymentOn": "Paiement du {date}",
+    "question": "Poser une question sur cette facture",
+    "paidThanks": "Payée le {date}. Merci.",
+    "paidThanksNoDate": "Payée. Merci.",
+    "howToPayTitle": "Comment payer",
+    "payBy": "À payer d'ici le",
+    "referenceToUse": "Référence à indiquer",
+    "referenceHint": "Indiquez le numéro de la facture avec votre paiement pour qu'il y soit associé.",
+    "fuelBought": "Carburant acheté pendant ce vol",
+    "fuelCovered": "couvert par le tarif carburant, pas refacturé",
+    "included": "Inclus",
+    "explain": {
+      "fuel": "Le carburant de l'avion, facturé à l'heure de vol. Il couvre le carburant acheté en route.",
+      "reserve": "Mis de côté à chaque heure de vol pour la prochaine révision de cette pièce. Le montant va dans les réserves d'entretien de l'avion.",
+      "pilot": "Le temps du pilote, à l'heure de vol.",
+      "expense": "Payé pendant le voyage et refacturé au coût, sans majoration.",
+      "included": "Déjà couvert par la ligne carburant ci-dessus : il n'est pas refacturé.",
+      "includedAmount": "Reçu de {amount}, déjà couvert par la ligne carburant ci-dessus : il n'est pas refacturé."
+    },
+    "reservesNote": "Les réserves restent avec l'avion et paient ses gros travaux d'entretien.",
+    "reservesLink": "Voir vos réserves",
+    "paidSoFar": "Déjà payé",
+    "balance": "Solde à payer",
+    "payByReference": "À payer d'ici le {date}, en indiquant la facture {number}.",
+    "payReference": "Veuillez indiquer la facture {number} avec votre paiement."
   },
   "billingProfile": {
     "title": "Facturation",
@@ -2695,7 +2795,7 @@
     "prefix": "Préfixe des factures",
     "prefixHint": "Exemple : {example}",
     "terms": "Délai de paiement (jours)",
-    "instructions": "Instructions de paiement",
+    "instructions": "Instructions de paiement (français)",
     "instructionsPlaceholder": "Virement Interac à factures@exemple.ca, ou chèque à l’ordre de la société.",
     "save": "Enregistrer",
     "notRegistered": "Non inscrite",
@@ -2707,7 +2807,9 @@
     "addManager": "Ajouter",
     "remove": "Retirer",
     "removeManager": "Retirer {name}",
-    "results": "Résultats"
+    "results": "Résultats",
+    "instructionsEn": "Instructions de paiement (anglais)",
+    "instructionsEnPlaceholder": "Interac e-Transfer to invoices@example.ca, or a cheque to the company."
   },
   "billing": {
     "title": "Facturation",
@@ -3001,5 +3103,17 @@
     "label": "Langue",
     "en": "English",
     "fr": "Français"
+  },
+  "ledger": {
+    "taxes": "TPS/TVQ",
+    "taxesCategory": "Taxes (TPS/TVQ)",
+    "payment": "Paiement reçu",
+    "methods": {
+      "interac": "Virement Interac",
+      "transfer": "Virement bancaire",
+      "cheque": "Chèque",
+      "card": "Carte de crédit",
+      "other": "Autre"
+    }
   }
 }
