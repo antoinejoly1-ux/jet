@@ -31,6 +31,8 @@ export type InvoiceIssuer = {
   gstNumber: string | null;
   qstNumber: string | null;
   paymentInstructions: string | null;
+  /** The English version, printed for owners whose language is English (absent on older invoices). */
+  paymentInstructionsEn?: string | null;
 };
 
 export const hourEntryKind = pgEnum("hour_entry_kind", ["purchase", "flight", "adjustment"]);
@@ -109,6 +111,13 @@ export const transactions = pgTable(
     amountCents: bigint("amount_cents", { mode: "number" }).notNull(),
     currency: currency("currency").notNull().default("CAD"),
     description: text("description"),
+    /**
+     * What the portal wrote this entry for, as a key rendered in the reader's language
+     * ("hours.engine", "expense.hotel", "taxes", "payment.cheque"); `description` then only
+     * holds language-free values (the invoice number, a payment reference). Null on entries
+     * typed or imported by people, whose description is their own words.
+     */
+    labelKey: text("label_key"),
     invoiceId: uuid("invoice_id").references((): AnyPgColumn => invoices.id, { onDelete: "restrict" }),
     /** Set on a correcting entry: the transaction it cancels. */
     reversesId: uuid("reverses_id").references((): AnyPgColumn => transactions.id, { onDelete: "restrict" }),

@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarCheck,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   FileText,
   MessageSquare,
@@ -23,7 +24,18 @@ import { cn } from "@/lib/utils";
 
 type Item = Awaited<ReturnType<typeof listNotifications>>[number];
 
-const KINDS = ["invoice", "budget", "hours", "maintenance", "message", "access", "sync", "privacy", "flight"] as const;
+const KINDS = [
+  "invoice",
+  "budget",
+  "hours",
+  "maintenance",
+  "message",
+  "access",
+  "sync",
+  "privacy",
+  "flight",
+  "report",
+] as const;
 type Kind = (typeof KINDS)[number];
 
 const ICONS: Record<Kind, LucideIcon> = {
@@ -36,6 +48,7 @@ const ICONS: Record<Kind, LucideIcon> = {
   sync: RefreshCw,
   privacy: ShieldCheck,
   flight: CalendarCheck,
+  report: ClipboardCheck,
 };
 
 const kindOf = (type: string): Kind | null => {

@@ -12,6 +12,7 @@ const copy = { fr: fr.emails, en: en.emails } as const;
 /** Emails people can turn off in Settings: they carry a link to their preferences (Loi 25, CASL). */
 const OPTIONAL: ReadonlySet<TemplateName> = new Set([
   "invoiceIssued",
+  "invoicePaymentReceived",
   "budgetPublished",
   "newMessage",
   "hoursLow",

@@ -5,7 +5,7 @@
  * then checks who flew, and approves it or sends it back with a note.
  */
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Db, Tx } from "@/lib/db";
@@ -16,6 +16,8 @@ import {
   flightReports,
   flights,
   hourLedger,
+  invoices,
+  notifications,
   owners,
   shares,
   user,
@@ -42,8 +44,20 @@ export const EXPENSE_CATEGORIES = [
 ] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
-/** How far back a pilot can still file: long enough for a trip of several legs. */
-export const REPORT_WINDOW_DAYS = 14;
+/**
+ * A flight waiting for its report: it has landed (past its arrival, or its
+ * departure when no arrival was planned), wasn't cancelled, has no report, and
+ * wasn't billed another way (an uploaded invoice for it). No age limit: a
+ * report forgotten for weeks still has to be filed, or the flight is never invoiced.
+ */
+const unreported = (now: Date) =>
+  and(
+    ne(flights.status, "cancelled"),
+    sql`coalesce(${flights.arrivesAt}, ${flights.departsAt}) <= ${now}`,
+    isNull(aircraft.deletedAt),
+    isNull(flightReports.id),
+    sql`not exists (select 1 from invoices i where i.flight_id = ${flights.id} and i.status <> 'void')`,
+  );
 
 const expenseInput = z.object({
   category: z.enum(EXPENSE_CATEGORIES),
@@ -88,13 +102,12 @@ export type ReportInput = z.input<typeof reportInput>;
 const pilot = alias(user, "pilot");
 
 /**
- * What a pilot sees: their reports sent back to fix (first, whatever their
- * age), the fleet's recent flights that have landed and have no report yet,
+ * What a pilot sees: their reports sent back to fix (first), the fleet's
+ * flights that have landed and have no report yet (whatever their age),
  * and the reports they've filed. No owner names, no money.
  */
 export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
   authorize(actor, "reports:file");
-  const since = new Date(now.getTime() - REPORT_WINDOW_DAYS * 86_400_000);
   const columns = {
     id: flights.id,
     registration: aircraft.registration,
@@ -119,16 +132,7 @@ export async function listPilotFlights(db: Db, actor: Actor, now = new Date()) {
       .from(flights)
       .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
       .leftJoin(flightReports, eq(flightReports.flightId, flights.id))
-      .where(
-        and(
-          ne(flights.status, "cancelled"),
-          gte(flights.departsAt, since),
-          // Landed: past its arrival (or its departure, when no arrival was planned).
-          sql`coalesce(${flights.arrivesAt}, ${flights.departsAt}) <= ${now}`,
-          isNull(aircraft.deletedAt),
-          isNull(flightReports.id),
-        ),
-      )
+      .where(unreported(now))
       .orderBy(desc(flights.departsAt)),
     db
       .select({
@@ -276,6 +280,7 @@ export async function submitReport(db: Db, actor: Actor, raw: ReportInput, now =
           note: e.note || null,
         })),
       );
+    await notifyFinance(tx, actor.id, flight, report!.id);
     await recordAudit(tx, {
       actorUserId: actor.id,
       action: existing ? "flight_report.resubmit" : "flight_report.submit",
@@ -320,6 +325,8 @@ const reviewColumns = {
   submittedAt: flightReports.submittedAt,
   reviewedAt: flightReports.reviewedAt,
   invoiceId: flightReports.invoiceId,
+  invoiceNumber: invoices.number,
+  invoiceTotalCents: invoices.totalCents,
   flightId: flights.id,
   aircraftId: flights.aircraftId,
   registration: aircraft.registration,
@@ -358,7 +365,8 @@ const reviewBase = (db: Db) =>
     .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
     .leftJoin(pilot, eq(pilot.id, flightReports.pilotUserId))
     .leftJoin(shares, eq(shares.id, flightReports.shareId))
-    .leftJoin(owners, eq(owners.id, shares.ownerId));
+    .leftJoin(owners, eq(owners.id, shares.ownerId))
+    .leftJoin(invoices, eq(invoices.id, flightReports.invoiceId));
 
 /** Reports for finance: waiting ones first (oldest first), then the latest decided ones. */
 export async function listReportsForReview(db: Db, actor: Actor) {
@@ -371,6 +379,49 @@ export async function listReportsForReview(db: Db, actor: Actor) {
       .limit(50),
   ]);
   return { waiting, decided };
+}
+
+/**
+ * Flights flown with no report, oldest first, for finance: without a report
+ * there's no invoice, so each one is money not billed yet. With how many days
+ * it has waited since landing.
+ */
+export async function listUnreportedFlights(db: Db, actor: Actor, now = new Date()) {
+  authorize(actor, "finance:read");
+  const rows = await db
+    .select({
+      id: flights.id,
+      aircraftId: flights.aircraftId,
+      registration: aircraft.registration,
+      model: aircraft.model,
+      photoFileId: aircraft.photoFileId,
+      fromAirport: flights.fromAirport,
+      toAirport: flights.toAirport,
+      departsAt: flights.departsAt,
+      landedAt: sql<Date>`coalesce(${flights.arrivesAt}, ${flights.departsAt})`.mapWith((v) => new Date(v)),
+      status: flights.status,
+      ownerName: owners.legalName,
+    })
+    .from(flights)
+    .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
+    .leftJoin(flightReports, eq(flightReports.flightId, flights.id))
+    .leftJoin(shares, eq(shares.id, flights.shareId))
+    .leftJoin(owners, eq(owners.id, shares.ownerId))
+    .where(unreported(now))
+    .orderBy(asc(flights.departsAt));
+  return rows.map((r) => ({ ...r, daysWaiting: Math.floor((now.getTime() - r.landedAt.getTime()) / 86_400_000) }));
+}
+
+/** How many flights have flown without a report, for the "To do" queue. */
+export async function countUnreportedFlights(db: Db, actor: Actor, now = new Date()) {
+  if (!can(actor, "finance:read")) return 0;
+  const [row] = await db
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
+    .from(flights)
+    .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
+    .leftJoin(flightReports, eq(flightReports.flightId, flights.id))
+    .where(unreported(now));
+  return row?.n ?? 0;
 }
 
 /**
@@ -448,7 +499,7 @@ export async function approveReport(db: Db, actor: Actor, id: string, raw: { sha
   const { shareId, usdRate } = z.object({ shareId: z.string().uuid(), usdRate: z.string().optional() }).parse(raw);
   return db.transaction(async (tx) => {
     const report = await lockReport(tx, id);
-    const [flight] = await tx.select().from(flights).where(eq(flights.id, report.flightId));
+    const [flight] = await tx.select().from(flights).where(eq(flights.id, report.flightId)).for("update");
     const [share] = await tx
       .select({ id: shares.id })
       .from(shares)
@@ -464,6 +515,13 @@ export async function approveReport(db: Db, actor: Actor, id: string, raw: { sha
         .update(flightReportExpenses)
         .set({ amountCadCents: e.currency === "CAD" ? e.amountCents : convertCents(e.amountCents, rate!) })
         .where(eq(flightReportExpenses.id, e.id));
+    // A flight still to close (filed before landing time) moves nothing: its hours come off at closing.
+    const moved =
+      flight!.shareId !== shareId && flight!.status === "completed"
+        ? await moveFlightHours(tx, flight!, shareId, report.flightMinutes, actor.id)
+        : null;
+    if (!moved && flight!.shareId !== shareId)
+      await tx.update(flights).set({ shareId }).where(eq(flights.id, flight!.id));
     const [row] = await tx
       .update(flightReports)
       .set({
@@ -481,11 +539,84 @@ export async function approveReport(db: Db, actor: Actor, id: string, raw: { sha
       action: "flight_report.approve",
       entityType: "flight_report",
       entityId: id,
-      before: { shareId: report.shareId },
-      after: { shareId, ...(rate === null ? {} : { usdCadRate: rate }) },
+      before: { shareId: report.shareId, flightShareId: flight!.shareId },
+      after: {
+        shareId,
+        ...(rate === null ? {} : { usdCadRate: rate }),
+        ...(moved ? { hoursMoved: moved } : {}),
+      },
     });
-    return row!;
+    return { ...row!, hoursMoved: moved };
   });
+}
+
+/** Finance and admins hear in the app that a report is waiting for them. */
+async function notifyFinance(tx: Tx, pilotId: string, flight: typeof flights.$inferSelect, reportId: string) {
+  const [[who], [plane], staff] = await Promise.all([
+    tx.select({ name: user.name }).from(user).where(eq(user.id, pilotId)),
+    tx.select({ registration: aircraft.registration }).from(aircraft).where(eq(aircraft.id, flight.aircraftId)),
+    tx
+      .select({ id: user.id })
+      .from(user)
+      .where(inArray(user.staffRole, ["admin", "finance"])),
+  ]);
+  if (!staff.length) return;
+  await tx.insert(notifications).values(
+    staff.map((s) => ({
+      userId: s.id,
+      type: "report.submitted",
+      data: {
+        reportId,
+        pilot: who?.name ?? "",
+        route: `${flight.fromAirport} → ${flight.toAirport}`,
+        aircraft: plane?.registration ?? "",
+      },
+    })),
+  );
+}
+
+/**
+ * Who flew changes at approval: the flight moves to the share billed, and its
+ * hours with it. The hour ledger is append-only, so the old share gets back
+ * what this flight used (an adjustment) and the new one is charged the same,
+ * in the approval's transaction: hours and invoice always name the same owner.
+ */
+async function moveFlightHours(
+  tx: Tx,
+  flight: typeof flights.$inferSelect,
+  toShareId: string,
+  minutes: number,
+  actorUserId: string,
+) {
+  const used = flight.shareId
+    ? (
+        await tx
+          .select({ minutes: hourLedger.minutes })
+          .from(hourLedger)
+          .where(and(eq(hourLedger.flightId, flight.id), eq(hourLedger.shareId, flight.shareId)))
+      ).reduce((n, e) => n + e.minutes, 0)
+    : 0;
+  // What the flight used on its old share (negative), or its time when it charged no share yet.
+  const moved = flight.shareId && used !== 0 ? used : -minutes;
+  if (flight.shareId && used !== 0)
+    await tx.insert(hourLedger).values({
+      shareId: flight.shareId,
+      kind: "adjustment",
+      minutes: -used,
+      flightId: flight.id,
+      note: "flight_report_share_moved",
+      createdByUserId: actorUserId,
+    });
+  await tx.insert(hourLedger).values({
+    shareId: toShareId,
+    kind: "flight",
+    minutes: moved,
+    flightId: flight.id,
+    note: "flight_report_share_moved",
+    createdByUserId: actorUserId,
+  });
+  await tx.update(flights).set({ shareId: toShareId }).where(eq(flights.id, flight.id));
+  return { fromShareId: flight.shareId, minutes: -moved };
 }
 
 /** Finance sends the report back to the pilot with what to fix. */
@@ -493,12 +624,29 @@ export async function returnReport(db: Db, actor: Actor, id: string, raw: { note
   authorize(actor, "finance:write");
   const { note } = z.object({ note: z.string().trim().min(1).max(1000) }).parse(raw);
   return db.transaction(async (tx) => {
-    await lockReport(tx, id);
+    const report = await lockReport(tx, id);
     const [row] = await tx
       .update(flightReports)
       .set({ status: "returned", reviewNote: note, reviewedByUserId: actor.id, reviewedAt: new Date() })
       .where(eq(flightReports.id, id))
       .returning();
+    if (report.pilotUserId) {
+      const [flight] = await tx
+        .select({ fromAirport: flights.fromAirport, toAirport: flights.toAirport, registration: aircraft.registration })
+        .from(flights)
+        .innerJoin(aircraft, eq(aircraft.id, flights.aircraftId))
+        .where(eq(flights.id, report.flightId));
+      await tx.insert(notifications).values({
+        userId: report.pilotUserId,
+        type: "report.returned",
+        data: {
+          flightId: report.flightId,
+          route: `${flight!.fromAirport} → ${flight!.toAirport}`,
+          aircraft: flight!.registration,
+          note: note.length > 140 ? `${note.slice(0, 137)}…` : note,
+        },
+      });
+    }
     await recordAudit(tx, {
       actorUserId: actor.id,
       action: "flight_report.return",

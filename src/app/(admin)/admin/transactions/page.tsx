@@ -19,6 +19,7 @@ import { TableCard } from "@/components/ui/table";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { ledgerCategory, ledgerText } from "@/lib/ledger-labels";
 import { formatMoney } from "@/lib/format";
 import { lang } from "@/lib/locale";
 import { ledgerTotals, listCategories, listTransactions, TRANSACTIONS_SHOWN } from "@/lib/services/ledger";
@@ -169,8 +170,8 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
               </div>
               <ul className="divide-border divide-y">
                 {rows.map((r) => {
-                  const category = r.categoryFr ? (locale === "en" ? r.categoryEn : r.categoryFr) : null;
-                  const label = r.description ?? category ?? t(`kinds.${r.kind}`);
+                  const category = ledgerCategory(r, lang(locale));
+                  const label = ledgerText(r, lang(locale)) || category || t(`kinds.${r.kind}`);
                   const amount = formatMoney(r.amountCents, r.currency, locale);
                   return (
                     <li

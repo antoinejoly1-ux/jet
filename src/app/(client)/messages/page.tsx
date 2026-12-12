@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireAccess } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { formatMoney } from "@/lib/format";
+import { getInvoiceDetail } from "@/lib/services/billing";
 import { getOwnerThread } from "@/lib/services/messages";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
 import { sendOwnerMessageAction } from "./actions";
@@ -54,6 +56,15 @@ export default async function OwnerMessagesPage({ searchParams }: PageProps<"/me
   );
   const open = hour >= 7 && hour < 19;
   const thread = await getOwnerThread(db, viewer, ownerId, { markRead: !viewer.viewingAs });
+  // « Question this invoice »: the message starts with the invoice's reference, for the team to find it.
+  const invoice =
+    typeof sp.invoice === "string" ? await getInvoiceDetail(db, viewer, sp.invoice).catch(() => null) : null;
+  const about = invoice
+    ? t("aboutInvoice", {
+        number: invoice.invoice.number,
+        amount: formatMoney(invoice.invoice.totalCents, invoice.invoice.currency, viewer.locale),
+      })
+    : null;
   const last = thread.messages.at(-1);
   const lastWhen = last
     ? zonedDay(last.createdAt) === zonedDay(new Date())
@@ -125,7 +136,11 @@ export default async function OwnerMessagesPage({ searchParams }: PageProps<"/me
             ) : !can(viewer, "messages:send", { ownerIds: [ownerId] }) ? (
               <p className="text-muted text-sm">{t("readOnlyMember")}</p>
             ) : (
-              <Composer action={sendOwnerMessageAction.bind(null, ownerId)} placeholder={t("ownerPlaceholder")} />
+              <Composer
+                action={sendOwnerMessageAction.bind(null, ownerId)}
+                placeholder={t("ownerPlaceholder")}
+                initialBody={about ?? undefined}
+              />
             )}
           </div>
         </section>

@@ -15,6 +15,7 @@ type Profile = {
   invoicePrefix: string | null;
   paymentTermsDays: number;
   paymentInstructions: string | null;
+  paymentInstructionsEn: string | null;
 };
 
 /** What the company's invoices say: address, tax numbers (empty: no tax), numbering, terms. */
@@ -89,6 +90,14 @@ export function BillingProfileForm({
         placeholder={t("instructionsPlaceholder")}
         rows={2}
         defaultValue={submitted(state, "paymentInstructions", profile.paymentInstructions)}
+      />
+      <TextareaField
+        id="bp-instructions-en"
+        name="paymentInstructionsEn"
+        label={t("instructionsEn")}
+        placeholder={t("instructionsEnPlaceholder")}
+        rows={2}
+        defaultValue={submitted(state, "paymentInstructionsEn", profile.paymentInstructionsEn)}
       />
       <div>
         <Button type="submit" disabled={pending}>

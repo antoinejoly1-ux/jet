@@ -2,11 +2,14 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LogoHorizontal } from "@/components/brand/logo";
+import { NotificationBell } from "@/components/shell/bell";
 import { UserMenu } from "@/components/shell/user-menu";
 import { LocaleToggle } from "@/components/shell/locale-toggle";
 import { Toast } from "@/components/ui/toast";
 import { requirePilot } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { readFlash } from "@/lib/flash";
+import { unreadNotificationCount } from "@/lib/services/notification-center";
 
 /**
  * The pilot's side: one column made for a phone on the ramp. Flights to
@@ -16,7 +19,7 @@ export default async function PilotLayout({ children }: { children: ReactNode })
   const viewer = await requirePilot();
   const t = await getTranslations("pilot");
   const tToast = await getTranslations("toasts");
-  const toast = await readFlash();
+  const [toast, unread] = await Promise.all([readFlash(), unreadNotificationCount(db, viewer)]);
   return (
     <div className="bg-background min-h-dvh">
       <header className="border-border bg-background/85 sticky top-0 z-30 border-b backdrop-blur-xl">
@@ -33,6 +36,8 @@ export default async function PilotLayout({ children }: { children: ReactNode })
           </Link>
           <div className="flex items-center gap-2">
             <LocaleToggle />
+            {/* A report sent back arrives here too, not only on the list. */}
+            <NotificationBell side="pilot" unread={unread} />
             <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} settings={false} />
           </div>
         </div>

@@ -3,7 +3,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ForbiddenError } from "@/lib/auth/policy";
 import { getViewer } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { formatHours, formatMoney } from "@/lib/format";
+import { formatHours, formatMoney, paymentInstructionsIn } from "@/lib/format";
 import { renderInvoicePdf } from "@/lib/pdf/invoice";
 import { getInvoiceDetail } from "@/lib/services/billing";
 import { NotFoundError } from "@/lib/services/errors";
@@ -33,6 +33,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/invoi
   const cad = (c: number) => formatMoney(c, invoice.currency, locale);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "long" });
   const issuer = invoice.issuer;
+  const instructions = paymentInstructionsIn(issuer, locale);
 
   const voided = invoice.status === "void";
   const bytes = await renderInvoicePdf({
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/invoi
             cad(l.amountCents),
           ]
         : l.kind === "included"
-          ? [`${t("fuelIncluded")}${l.description ? ` · ${l.description}` : ""}`, "", "", t("notBilled")]
+          ? [`${t("fuelBought")} · ${t("fuelCovered")}`, "", "", t("included")]
           : [
               `${tp(`categories.${l.part}`)} (${t("atCost")})${l.description ? ` · ${l.description}` : ""}`,
               "",
@@ -89,7 +90,14 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/invoi
     grandTotal: [t("total"), cad(invoice.totalCents)],
     notes: [
       // A voided invoice isn't to be paid: no payment instructions; the banner says why.
-      ...(issuer?.paymentInstructions && !voided ? [`${t("howToPay")} ${issuer.paymentInstructions}`] : []),
+      ...(instructions && !voided ? [`${t("howToPay")} ${instructions}`] : []),
+      ...(!voided && invoice.status !== "paid"
+        ? [
+            invoice.dueOn
+              ? t("payByReference", { date: day(invoice.dueOn), number: invoice.number })
+              : t("payReference", { number: invoice.number }),
+          ]
+        : []),
       ...(!issuer?.gstNumber && !issuer?.qstNumber ? [t("notRegistered")] : []),
     ],
     footer: `${issuer?.legalName ?? ""} · ${invoice.number} · ${t("managedBy")}`,

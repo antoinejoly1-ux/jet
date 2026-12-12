@@ -75,6 +75,7 @@ describe("email preferences", () => {
     await saveEmailPreferences(db, anne.actor, { on: ["invoice.issued", "budget.published", "hours.low"] });
     const prefs = await getEmailPreferences(db, anne.actor);
     expect(prefs.filter((p) => !p.email).map((p) => p.type)).toEqual([
+      "invoice.payment_received",
       "maintenance.planned",
       "message.from_dispatch",
       "flight.confirmed",

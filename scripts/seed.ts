@@ -18,8 +18,6 @@ import { desc, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { v7 as uuidv7 } from "uuid";
-import en from "../messages/en.json";
-import fr from "../messages/fr.json";
 import * as s from "../src/lib/db/schema";
 import { zonedDay, zonedLocalToUtc } from "../src/lib/time";
 
@@ -202,6 +200,8 @@ async function main() {
         paymentTermsDays: 30,
         paymentInstructions:
           "Virement Interac à comptes@jta.example.com, ou chèque à l'ordre de Gestion Aviation JTA inc.",
+        paymentInstructionsEn:
+          "Interac e-Transfer to comptes@jta.example.com, or a cheque payable to Gestion Aviation JTA inc.",
       },
       { legalName: "Altitude PC-12 S.E.C.", registrationNumber: "3372345678" },
       { legalName: "Citation Québec S.E.C.", registrationNumber: "3373456789" },
@@ -335,8 +335,8 @@ async function main() {
   // so one invoice per flight is the only source of that flight's costs. The other aircraft keep
   // invoices uploaded as PDFs, each with its own cost lines.
   const jta = companies[0]!;
-  const ownerLocale = new Map(ownerRows.map((o) => [o.id, o.locale === "en" ? ("en" as const) : ("fr" as const)]));
-  const labels = { fr, en };
+  // One issued JTA invoice gets a part payment, so every invoice state is on show.
+  let partialSeeded = false;
   const ratePerHour = { ...pc12 } as Record<keyof typeof pc12, number>;
   const lineCategory: Record<string, string | undefined> = {
     fuel: cat.Fuel,
@@ -405,8 +405,6 @@ async function main() {
         const crew = Math.round(flown * 10) * 100;
         const fees = Math.round(400 + rand() * 900) * 100;
         if (share.aircraftId === fleet[0]!.id) {
-          const locale = ownerLocale.get(share.ownerId) ?? "fr";
-          const L = labels[locale];
           const issuedOn = isoDay(new Date(departs.getTime() + 2 * 86_400_000));
           const paid = departs.getTime() < today.getTime() - 40 * 86_400_000;
           const number = `JTA-${year}-${String(++jtaSeq).padStart(4, "0")}`;
@@ -462,6 +460,7 @@ async function main() {
                 gstNumber: jta.gstNumber,
                 qstNumber: jta.qstNumber,
                 paymentInstructions: jta.paymentInstructions,
+                paymentInstructionsEn: jta.paymentInstructionsEn,
               },
             })
             .returning();
@@ -495,10 +494,7 @@ async function main() {
                 invoiceId: invoice!.id,
               })),
           );
-          const label = (l: (typeof lines)[number]) =>
-            l.kind === "hours"
-              ? L.rates.parts[l.part as keyof typeof L.rates.parts]
-              : `${L.pilot.form.categories[l.part as keyof typeof L.pilot.form.categories]} (${L.invoiceDetail.atCost})`;
+          // Ledger lines keep a label key, not text: each reader sees them in their own language.
           await db.insert(s.transactions).values([
             ...lines
               .filter((l) => l.amountCents > 0)
@@ -509,7 +505,8 @@ async function main() {
                 kind: "cost" as const,
                 amountCents: l.amountCents,
                 invoiceId: invoice!.id,
-                description: `${number} · ${label(l)}`,
+                description: number,
+                labelKey: `${l.kind === "hours" ? "hours" : "expense"}.${l.part}`,
               })),
             {
               shareId: share.id,
@@ -518,9 +515,31 @@ async function main() {
               kind: "cost" as const,
               amountCents: gst + qst,
               invoiceId: invoice!.id,
-              description: `${number} · ${L.invoiceDetail.ledgerTaxes}`,
+              description: number,
+              labelKey: "taxes",
             },
           ]);
+          // Payments received: the whole amount for paid invoices, about 40 % on one open invoice.
+          const received = paid
+            ? invoice!.totalCents
+            : !partialSeeded && (invoice!.dueOn ?? "") > isoDay(today)
+              ? Math.round(invoice!.totalCents * 0.4)
+              : 0;
+          if (!paid && received) partialSeeded = true;
+          if (received) {
+            await db.insert(s.transactions).values({
+              shareId: share.id,
+              occurredOn: paid
+                ? invoice!.paidOn!
+                : isoDay(new Date(Math.min(departs.getTime() + 6 * 86_400_000, today.getTime()))),
+              categoryId: null,
+              kind: "payment",
+              amountCents: received,
+              invoiceId: invoice!.id,
+              description: number,
+              labelKey: paid ? "payment.interac" : "payment.transfer",
+            });
+          }
           continue;
         }
         const total = fuel + crew + fees;
@@ -547,9 +566,25 @@ async function main() {
             dueOn: isoDay(new Date(departs.getTime() + 32 * 86_400_000)),
             totalCents: total,
             status: departs.getTime() < today.getTime() - 40 * 86_400_000 ? "paid" : "issued",
+            paidOn:
+              departs.getTime() < today.getTime() - 40 * 86_400_000
+                ? isoDay(new Date(departs.getTime() + 20 * 86_400_000))
+                : null,
           })
           .returning();
         const occurredOn = isoDay(departs);
+        if (invoice!.status === "paid") {
+          await db.insert(s.transactions).values({
+            shareId: share.id,
+            occurredOn: invoice!.paidOn!,
+            categoryId: null,
+            kind: "payment",
+            amountCents: total,
+            invoiceId: invoice!.id,
+            description: number,
+            labelKey: "payment.transfer",
+          });
+        }
         await db.insert(s.transactions).values([
           {
             shareId: share.id,
@@ -845,6 +880,19 @@ async function main() {
     toAirport: "CYHU",
     departsAt: cj4Back,
     arrivesAt: new Date(cj4Back.getTime() + 170 * 60_000),
+    status: "scheduled",
+  });
+  // And a PC-12 hop to Québec City from two and a half weeks ago that nobody reported: older than the
+  // pilot's usual window, it still shows on the « Unreported flights » list until someone files it.
+  const forgotten = new Date(now - 17 * 86_400_000);
+  forgotten.setUTCHours(15, 0, 0, 0);
+  await db.insert(s.flights).values({
+    aircraftId: fleet[0]!.id,
+    shareId: jeanShare.id,
+    fromAirport: "CYHU",
+    toAirport: "CYQB",
+    departsAt: forgotten,
+    arrivesAt: new Date(forgotten.getTime() + 55 * 60_000),
     status: "scheduled",
   });
 

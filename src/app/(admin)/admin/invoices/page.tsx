@@ -2,7 +2,7 @@ import { FileText, Plus, Search } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { InvoiceRowActions } from "@/components/admin/invoice-row-actions";
+import { InvoiceActions } from "@/components/admin/invoice-actions";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,13 +18,16 @@ import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { listInvoicesPage } from "@/lib/services/invoices";
 import { zonedDay } from "@/lib/time";
-import { markPaidAction, voidInvoiceAction } from "./actions";
+import { recordPaymentAction, reversePaymentAction, voidInvoiceAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("invoices") };
 }
 
-const TONE = { issued: "accent", paid: "success", void: "neutral" } as const;
+const TONE = { issued: "accent", partial: "warning", paid: "success", void: "neutral" } as const;
+
+/** A link that covers its whole row, so the row is one click target (the "⋯" menu sits above it). */
+const rowLink = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
 
 export default async function AdminInvoicesPage({ searchParams }: PageProps<"/admin/invoices">) {
   const viewer = await requireStaff();
@@ -49,6 +52,8 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
   const rows = list.rows;
   const canWrite = can(viewer, "finance:write");
   const today = zonedDay(new Date());
+  // Due within a week: shown in amber before it turns overdue.
+  const dueSoon = new Date(Date.parse(`${today}T12:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
   const thisYear = Number(today.slice(0, 4));
   const money = (c: number) => formatMoney(c, "CAD", viewer.locale);
   const pageHref = (p: number) =>
@@ -153,69 +158,97 @@ export default async function AdminInvoicesPage({ searchParams }: PageProps<"/ad
       {rows.length === 0 ? (
         <EmptyState icon={FileText} title={t("emptyTitle")} body={t("emptyBody")} />
       ) : (
-        <ul className="bg-surface divide-border border-border shadow-card divide-y overflow-hidden rounded-xl border">
-          {rows.map((r) => (
-            <li
-              key={r.id}
-              className="hover:bg-surface-sunken flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors sm:px-5"
-            >
-              <div className="min-w-0 flex-1 basis-60">
-                <p className="flex flex-wrap items-center gap-2">
-                  {r.holdingCompanyId ? (
-                    <Link href={`/admin/invoices/${r.id}`} className="text-sm font-medium hover:underline">
-                      {r.number}
-                    </Link>
-                  ) : r.fileId ? (
-                    <a
-                      href={`/files/${r.fileId}?inline=1`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-sm font-medium hover:underline"
-                    >
-                      {r.number}
-                    </a>
-                  ) : (
-                    <span className="text-sm font-medium">{r.number}</span>
-                  )}
-                  <Badge tone={TONE[r.status]}>{t(`statuses.${r.status}`)}</Badge>
-                  {r.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
-                </p>
-                <p className="text-muted mt-0.5 truncate text-[13px]">
-                  {r.registration} · {r.ownerName} · {day(r.issuedOn)}
-                  {r.status === "issued" && r.dueOn ? ` · ${t("dueShort", { date: day(r.dueOn) })}` : ""}
-                  {r.status === "paid" && r.paidOn ? ` · ${t("paidShort", { date: day(r.paidOn) })}` : ""}
-                  {r.status === "void" && r.voidReason ? ` · ${r.voidReason}` : ""}
-                </p>
-              </div>
-              <span
-                className={`tabular text-sm font-medium sm:w-28 sm:text-right ${r.status === "void" ? "text-muted line-through" : ""}`}
+        <ul className="bg-surface divide-border border-border shadow-card divide-y rounded-xl border">
+          {rows.map((r) => {
+            const open = r.holdingCompanyId
+              ? { href: `/admin/invoices/${r.id}`, external: false }
+              : r.fileId
+                ? { href: `/files/${r.fileId}?inline=1`, external: true }
+                : null;
+            const soon = r.status === "issued" && !r.overdue && !!r.dueOn && r.dueOn <= dueSoon;
+            const when =
+              r.status === "issued" && r.dueOn
+                ? t("dueShort", { date: day(r.dueOn) })
+                : r.status === "paid" && r.paidOn
+                  ? t("paidShort", { date: day(r.paidOn) })
+                  : r.status === "void"
+                    ? (r.voidReason ?? "")
+                    : "";
+            const whenTone = r.overdue ? "text-danger font-medium" : soon ? "text-warning" : "text-muted";
+            return (
+              <li
+                key={r.id}
+                className="hover:bg-surface-sunken relative flex items-center gap-3 px-4 py-3.5 transition-colors first:rounded-t-xl last:rounded-b-xl sm:gap-4 sm:px-5"
               >
-                {formatMoney(r.totalCents, r.currency, viewer.locale)}
-              </span>
-              <div className="-mx-2.5 flex flex-wrap items-center gap-0.5 has-[form]:mx-0 has-[form]:basis-full sm:mx-0 sm:w-[24rem] sm:flex-nowrap sm:justify-end sm:gap-1 has-[form]:sm:w-auto">
-                {/* One action for every invoice: open it (its page, or the uploaded PDF). */}
-                {r.holdingCompanyId ? (
-                  <Button asChild size="sm" variant="ghost" className="max-sm:hidden">
-                    <Link href={`/admin/invoices/${r.id}`}>{t("open")}</Link>
-                  </Button>
-                ) : r.fileId ? (
-                  <Button asChild size="sm" variant="ghost" className="max-sm:hidden">
-                    <a href={`/files/${r.fileId}?inline=1`} target="_blank" rel="noreferrer">
-                      {t("open")}
-                    </a>
-                  </Button>
-                ) : null}
-                {canWrite ? (
-                  <InvoiceRowActions
-                    status={r.status}
-                    today={today}
-                    markPaid={markPaidAction.bind(null, r.id)}
-                    voidAction={voidInvoiceAction.bind(null, r.id)}
-                  />
-                ) : null}
-              </div>
-            </li>
-          ))}
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2">
+                    {open ? (
+                      open.external ? (
+                        <a
+                          href={open.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`text-sm font-medium ${rowLink}`}
+                        >
+                          {r.number}
+                        </a>
+                      ) : (
+                        <Link href={open.href as Route} className={`text-sm font-medium ${rowLink}`}>
+                          {r.number}
+                        </Link>
+                      )
+                    ) : (
+                      <span className="text-sm font-medium">{r.number}</span>
+                    )}
+                    <Badge tone={TONE[r.state]}>{t(`statuses.${r.state}`)}</Badge>
+                    {r.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
+                  </p>
+                  <p className="text-muted mt-0.5 truncate text-[13px]">
+                    {r.registration} · {r.ownerName}
+                    <span className="max-sm:hidden"> · {day(r.issuedOn)}</span>
+                  </p>
+                  {/* On a phone the due date gets its own line: it's what finance looks for. */}
+                  {when ? <p className={`mt-0.5 truncate text-[13px] sm:hidden ${whenTone}`}>{when}</p> : null}
+                </div>
+                <span className={`hidden w-40 shrink-0 truncate text-right text-[13px] sm:block ${whenTone}`}>
+                  {when}
+                </span>
+                <span className="w-24 shrink-0 text-right sm:w-32">
+                  <span
+                    className={`tabular block text-sm font-medium ${r.status === "void" ? "text-muted line-through" : ""}`}
+                  >
+                    {formatMoney(r.totalCents, r.currency, viewer.locale)}
+                  </span>
+                  {r.state === "partial" ? (
+                    <span className="text-muted tabular block text-xs">
+                      {t("balanceShort", {
+                        amount: formatMoney(r.totalCents - r.paidCents, r.currency, viewer.locale),
+                      })}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="flex w-9 shrink-0 justify-end">
+                  {canWrite && r.status !== "void" ? (
+                    <InvoiceActions
+                      invoice={{
+                        number: r.number,
+                        status: r.status,
+                        totalCents: r.totalCents,
+                        paidCents: r.paidCents,
+                        currency: r.currency,
+                        open,
+                        payments: r.payments,
+                      }}
+                      today={today}
+                      recordPayment={recordPaymentAction.bind(null, r.id)}
+                      reversePayment={reversePaymentAction.bind(null, r.id)}
+                      voidAction={voidInvoiceAction.bind(null, r.id)}
+                    />
+                  ) : null}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
       {list.pages > 1 ? (

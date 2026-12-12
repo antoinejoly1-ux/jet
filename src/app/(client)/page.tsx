@@ -645,6 +645,7 @@ async function TeamCard() {
 
 const NOTICE_ICON: Record<string, AnimatedIconName> = {
   "invoice.issued": "invoice",
+  "invoice.payment_received": "wallet",
   "budget.published": "wallet",
   "hours.low": "clock",
   "maintenance.planned": "wrench",

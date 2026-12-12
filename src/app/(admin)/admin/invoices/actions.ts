@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formError, formValues, type FormState } from "@/lib/forms";
-import { createInvoice, markInvoicePaid, voidInvoice } from "@/lib/services/invoices";
+import { createInvoice, recordPayment, reversePayment, voidInvoice, type PaymentInput } from "@/lib/services/invoices";
 import type { InvoiceInput } from "@/lib/validation/finance";
 
 export async function createInvoiceAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -19,15 +19,33 @@ export async function createInvoiceAction(_prev: FormState, formData: FormData):
   redirect("/admin/invoices?created=1");
 }
 
-export async function markPaidAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+/** Money received on an invoice: all of the balance or part of it. */
+export async function recordPaymentAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireStaff();
   const values = formValues(formData);
   try {
-    await markInvoicePaid(db, viewer, id, { paidOn: values.paidOn || undefined, reference: values.reference });
+    await recordPayment(db, viewer, id, {
+      amount: values.amount ?? "",
+      paidOn: values.paidOn || undefined,
+      method: (values.method || "transfer") as PaymentInput["method"],
+      reference: values.reference,
+    });
   } catch (err) {
     return formError(err, values);
   }
-  revalidatePath("/admin/invoices", "layout");
+  revalidatePath("/admin", "layout");
+  return { status: "success" };
+}
+
+/** A payment recorded by mistake: a reversing entry cancels it. */
+export async function reversePaymentAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await requireStaff();
+  try {
+    await reversePayment(db, viewer, id, String(formData.get("paymentId") ?? ""));
+  } catch (err) {
+    return formError(err);
+  }
+  revalidatePath("/admin", "layout");
   return { status: "success" };
 }
 
@@ -38,6 +56,6 @@ export async function voidInvoiceAction(id: string, _prev: FormState, formData: 
   } catch (err) {
     return formError(err, formValues(formData));
   }
-  revalidatePath("/admin/invoices", "layout");
+  revalidatePath("/admin", "layout");
   return { status: "success" };
 }

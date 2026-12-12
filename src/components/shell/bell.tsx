@@ -3,11 +3,11 @@ import { AnimatedIcon } from "@/components/animated-icons/AnimatedIcon";
 import { getTranslations } from "next-intl/server";
 import type { Side } from "./nav";
 
-export async function NotificationBell({ side, unread }: { side: Side; unread: number }) {
+export async function NotificationBell({ side, unread }: { side: Side | "pilot"; unread: number }) {
   const t = await getTranslations("notifications");
   return (
     <Link
-      href={side === "admin" ? "/admin/notifications" : "/notifications"}
+      href={side === "admin" ? "/admin/notifications" : side === "pilot" ? "/pilot/notifications" : "/notifications"}
       className="ai-trigger pebble hover:bg-surface-muted text-muted hover:text-text relative inline-flex size-9 items-center justify-center rounded-full transition-colors"
       aria-label={unread ? t("bellUnread", { count: unread }) : t("title")}
     >

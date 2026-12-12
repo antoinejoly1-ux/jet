@@ -47,7 +47,9 @@ export const holdingCompanies = pgTable(
     invoiceSeqYear: integer("invoice_seq_year"),
     invoiceSeq: integer("invoice_seq").notNull().default(0),
     paymentTermsDays: integer("payment_terms_days").notNull().default(30),
+    /** How to pay, as printed on the invoices: in French, and in English for English-speaking owners. */
     paymentInstructions: text("payment_instructions"),
+    paymentInstructionsEn: text("payment_instructions_en"),
     ...timestamps(),
     deletedAt: deletedAt(),
   },

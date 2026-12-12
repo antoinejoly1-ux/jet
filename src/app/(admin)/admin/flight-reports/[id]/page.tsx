@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CircleAlert, FileText, ReceiptText } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, FileText, ReceiptText } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,6 +38,7 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
   const t = await getTranslations("flightReports");
   const tr = await getTranslations("rates");
   const tp = await getTranslations("pilot.form");
+  const ti = await getTranslations("invoiceDetail");
   const format = await getFormatter();
   const { report, expenses, rate, charges, fuelIncluded, shareOptions } = await getReportForReview(
     db,
@@ -45,11 +46,9 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
     id,
   ).catch((e) => (e instanceof NotFoundError ? notFound() : Promise.reject(e)));
   const cad = (c: number) => formatMoney(c, "CAD", viewer.locale);
-  // Once approved, the invoice it becomes (or the one it became).
-  const draft =
-    report.status === "approved" && !report.invoiceId
-      ? await previewInvoice(db, viewer, report.id).catch(() => null)
-      : null;
+  // The invoice it becomes: to issue once approved, or issued with the approval when this person can.
+  const draft = !report.invoiceId ? await previewInvoice(db, viewer, report.id).catch(() => null) : null;
+  const issuable = Boolean(draft?.company && draft.rate && canIssueInvoicesFor(viewer, draft.company.id));
   const money = (c: number, currency: "CAD" | "USD") => formatMoney(c, currency, viewer.locale);
   // In CAD: fixed at approval; until then CAD receipts count and USD ones are shown apart.
   const cadOf = (e: (typeof expenses)[number]) => e.amountCadCents ?? (e.currency === "CAD" ? e.amountCents : null);
@@ -287,6 +286,23 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                   </dd>
                 </div>
                 {billedUsdPending ? <p className="text-muted pt-2 text-xs">{t("usdAtApproval")}</p> : null}
+                {/* Before approving: what the invoice will come to with taxes, so the confirmation holds no surprise. */}
+                {report.status === "submitted" && draft?.company && !billedUsdPending ? (
+                  <>
+                    <div className="text-muted flex justify-between gap-4 pt-3">
+                      <dt>{ti("gstLine")}</dt>
+                      <dd className="tabular">{draft.company.gstNumber ? cad(draft.gstCents) : ti("notCharged")}</dd>
+                    </div>
+                    <div className="text-muted flex justify-between gap-4 pt-1.5">
+                      <dt>{ti("qstLine")}</dt>
+                      <dd className="tabular">{draft.company.qstNumber ? cad(draft.qstCents) : ti("notCharged")}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4 pt-1.5">
+                      <dt>{ti("total")}</dt>
+                      <dd className="tabular">{cad(draft.totalCents)}</dd>
+                    </div>
+                  </>
+                ) : null}
               </dl>
             ) : (
               <p className="bg-warning/10 text-warning rounded-lg px-3.5 py-2.5 text-sm">
@@ -311,7 +327,17 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                 sendBack={returnReportAction.bind(null, report.id)}
                 shareId={report.shareId}
                 needsUsdRate={hasUsd}
-                shares={shareOptions.map((s) => ({ id: s.id, label: `${s.ownerName} · ${pct(s.percentageBp)}` }))}
+                hours={formatHours(report.flightMinutes, viewer.locale)}
+                invoice={
+                  issuable && draft?.company
+                    ? { taxable: Boolean(draft.company.gstNumber || draft.company.qstNumber) }
+                    : null
+                }
+                shares={shareOptions.map((s) => ({
+                  id: s.id,
+                  owner: s.ownerName,
+                  label: `${s.ownerName} · ${pct(s.percentageBp)}`,
+                }))}
               />
             ) : (
               <p className="text-muted text-sm leading-relaxed">
@@ -326,12 +352,28 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
             )}
           </Card>
           {report.invoiceId ? (
+            // The step is done: say so, and make the next one (the invoice) the obvious click.
             <Card>
-              <CardHeader title={t("invoiceTitle")} />
-              <Button asChild variant="outline" className="w-full">
+              <div className="flex items-start gap-3">
+                <span className="bg-success/12 text-success flex size-9 shrink-0 items-center justify-center rounded-full">
+                  <CircleCheck className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium">
+                    {t("invoiceCreated", { number: report.invoiceNumber ?? "" })}
+                  </p>
+                  <p className="text-muted mt-0.5 text-sm">
+                    {t("invoiceCreatedBody", {
+                      owner: report.ownerName ?? "—",
+                      amount: report.invoiceTotalCents != null ? cad(report.invoiceTotalCents) : "—",
+                    })}
+                  </p>
+                </div>
+              </div>
+              <Button asChild className="mt-4 w-full">
                 <Link href={`/admin/invoices/${report.invoiceId}`}>
                   <FileText aria-hidden />
-                  {t("openInvoice")}
+                  {t("viewInvoice")}
                 </Link>
               </Button>
             </Card>

@@ -36,7 +36,7 @@ export async function InvoicePreview({
               {l.kind === "hours"
                 ? tr(`parts.${l.part}`)
                 : l.kind === "included"
-                  ? t("fuelIncluded")
+                  ? `${t("fuelBought")} · ${t("fuelCovered")}`
                   : `${tp(`categories.${l.part}`)} · ${t("atCost")}`}
               {l.kind === "hours" && l.minutes != null ? (
                 <span className="text-muted ml-2 text-[13px]">
@@ -50,7 +50,7 @@ export async function InvoicePreview({
               ) : null}
             </span>
             <span className={l.kind === "included" ? "text-muted text-[13px]" : "tabular whitespace-nowrap"}>
-              {l.kind === "included" ? t("notBilled") : cad(l.amountCents)}
+              {l.kind === "included" ? t("included") : cad(l.amountCents)}
             </span>
           </li>
         ))}

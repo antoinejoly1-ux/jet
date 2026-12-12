@@ -63,6 +63,7 @@ export async function getAnnualStatement(
         amountCents: transactions.amountCents,
         currency: transactions.currency,
         description: transactions.description,
+        labelKey: transactions.labelKey,
         categoryFr: budgetCategories.nameFr,
         categoryEn: budgetCategories.nameEn,
         reversesId: transactions.reversesId,
@@ -156,6 +157,8 @@ export async function listOwnerTransactions(db: Db, actor: Actor, year: number) 
       categoryFr: budgetCategories.nameFr,
       categoryEn: budgetCategories.nameEn,
       description: transactions.description,
+      labelKey: transactions.labelKey,
+      invoiceId: transactions.invoiceId,
       reversesId: transactions.reversesId,
     })
     .from(transactions)

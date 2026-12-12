@@ -19,7 +19,7 @@ import {
 } from "@/lib/db/schema";
 import { authorize, can, financeOwnerIds, type Actor } from "@/lib/auth/policy";
 import { listNotifications } from "./notification-center";
-import { countReportsWaiting } from "./flight-reports";
+import { countReportsWaiting, countUnreportedFlights } from "./flight-reports";
 import { listToInvoice } from "./billing";
 
 export type ShareSummary = {
@@ -294,6 +294,7 @@ export async function getOwnerActivity(
 
 export type QueueKey =
   | "flightReports"
+  | "unreportedFlights"
   | "toInvoice"
   | "overdueInvoices"
   | "flightsToClose"
@@ -389,8 +390,9 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
       : zero,
   ]);
   const money = can(actor, "finance:write");
-  const [reports, toInvoice, [overdueInvoices]] = await Promise.all([
+  const [reports, unreported, toInvoice, [overdueInvoices]] = await Promise.all([
     countReportsWaiting(db, actor),
+    countUnreportedFlights(db, actor, now),
     money ? listToInvoice(db, actor).then((r) => r.length) : 0,
     // Issued, unpaid and past their due date: someone should follow up.
     money
@@ -402,6 +404,7 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
   ]);
   const rows: { key: QueueKey; count: number; href: string }[] = [
     { key: "flightReports", count: reports, href: "/admin/flight-reports" },
+    { key: "unreportedFlights", count: unreported, href: "/admin/flight-reports#unreported" },
     { key: "toInvoice", count: toInvoice, href: "/admin/flight-reports#to-invoice" },
     { key: "overdueInvoices", count: overdueInvoices!.n, href: "/admin/invoices?status=issued" },
     { key: "flightsToClose", count: toClose!.n, href: "/admin/flights#to-close" },
