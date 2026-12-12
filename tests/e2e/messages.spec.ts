@@ -4,12 +4,13 @@
  */
 import { expect, test } from "@playwright/test";
 import { signIn, unique } from "./support";
+import { FRENCH } from "./french";
 
 test("an owner and dispatch talk in the portal", async ({ page, browser }) => {
   const question = `Disponible le 12? ${unique()}`;
   const answer = `Oui, c'est réservé. ${unique()}`;
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.goto("/messages");
   await owner.getByLabel("Message", { exact: true }).fill(question);

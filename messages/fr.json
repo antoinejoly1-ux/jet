@@ -14,7 +14,7 @@
       "availability": "Calendrier",
       "finances": "Finances",
       "invoices": "Factures",
-      "aircraft": "Appareils",
+      "aircraft": "Nos avions",
       "messages": "Messages",
       "dashboard": "Tableau de bord",
       "maintenance": "Maintenance",
@@ -2496,7 +2496,8 @@
     "noneDecidedBody": "Les rapports approuvés ou renvoyés s'afficheront ici.",
     "details": "Détails",
     "aircraft": "Appareil",
-    "departure": "Départ"
+    "departure": "Départ",
+    "openFlight": "Voir le vol"
   },
   "invoiceDetail": {
     "title": "Facture",
@@ -2845,10 +2846,10 @@
     "accent": "Couleur d'accent (essai)",
     "accents": {
       "blue": "Bleu aviation",
-      "gold": "Or",
+      "gold": "Or (par défaut)",
       "orange": "Orange",
       "white": "Blanc",
-      "indigo": "Indigo (actuel)"
+      "indigo": "Indigo (ancien)"
     }
   },
   "timeline": {
@@ -2859,7 +2860,13 @@
     "count": "{count, plural, =0 {Aucun vol} one {# vol} other {# vols}}",
     "region": "Les vols, de minuit à minuit",
     "flightLabel": "{from} → {to}, {registration}, {departs} à {lands}, {status}",
-    "noAircraft": "Aucun appareil dans la flotte.",
-    "hint": "Glissez la frise ou utilisez les flèches pour passer d'un jour à l'autre."
+    "hint": "Faites glisser la frise : elle passe d'un jour à l'autre comme un cadran.",
+    "schedule": "Programme",
+    "flying": "{count, plural, one {# en vol} other {# en vol}}"
+  },
+  "localeToggle": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français"
   }
 }

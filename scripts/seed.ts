@@ -20,6 +20,7 @@ import { v7 as uuidv7 } from "uuid";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import * as s from "../src/lib/db/schema";
+import { zonedDay, zonedLocalToUtc } from "../src/lib/time";
 
 config({ path: ".env.local" });
 config();
@@ -634,6 +635,45 @@ async function main() {
       status: "scheduled",
     },
   ]);
+
+  // A working day spread from dawn to evening, and the next two, so the dashboard's timeline
+  // looks like a real operation: Québec times, done if already landed, flying if under way.
+  const dayAt = (offset: number, hm: string) => {
+    const [y, m, dd] = zonedDay(new Date(now)).split("-").map(Number) as [number, number, number];
+    const d = new Date(Date.UTC(y, m - 1, dd + offset));
+    return zonedLocalToUtc(`${d.toISOString().slice(0, 10)}T${hm}`)!;
+  };
+  const schedule: [number, number, string, string, string, number][] = [
+    // [aircraft, day, departs, from, to, minutes]
+    [2, 0, "06:10", "CYQB", "CYUL", 55],
+    [3, 0, "07:40", "CYHU", "CYOW", 50],
+    [2, 0, "10:00", "CYUL", "KBOS", 95],
+    [3, 0, "13:30", "CYOW", "CYYZ", 70],
+    [2, 0, "16:45", "KBOS", "CYQB", 105],
+    [3, 0, "19:15", "CYYZ", "CYHU", 85],
+    [4, 1, "08:00", "KTEB", "CYUL", 80],
+    [2, 1, "09:30", "CYQB", "CYYZ", 100],
+    [0, 1, "11:00", "KPBI", "CYHU", 205],
+    [3, 1, "14:00", "CYHU", "CYQB", 60],
+    [4, 1, "17:30", "CYUL", "TNCM", 270],
+    [2, 2, "07:15", "CYYZ", "CYUL", 75],
+    [3, 2, "12:45", "CYQB", "CYHU", 60],
+  ];
+  for (const [a, day, hm, from, to, minutes] of schedule) {
+    const departsAt = dayAt(day, hm);
+    const arrivesAt = new Date(departsAt.getTime() + minutes * 60_000);
+    const landed = arrivesAt.getTime() < now;
+    await db.insert(s.flights).values({
+      aircraftId: fleet[a]!.id,
+      shareId: a === 0 ? jeanShare.id : null,
+      fromAirport: from,
+      toAirport: to,
+      departsAt,
+      arrivesAt,
+      flightMinutes: landed ? minutes : null,
+      status: landed ? "completed" : "scheduled",
+    });
+  }
 
   console.log("Rates and flight reports…");
   // On a Vercel preview, testers sign in without an authenticator app (REQUIRE_STAFF_2FA=false there).

@@ -27,7 +27,10 @@ export const ICONS = {
     "M5 4h4l1.5 4-2 1.5a11 11 0 0 0 5 5L15 12.5l4 1.5v4a1.5 1.5 0 0 1-1.5 1.5A14.5 14.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z",
   ],
   key: ["M8 14a4 4 0 1 1 3.8-5.2H21v3h-2v2.5h-2.5V12H11.8A4 4 0 0 1 8 14z"],
-  plane: ["M10.5 13.5L3 11l1.5-1.5 8 .5 4.5-4.5a2 2 0 0 1 3 3L15.5 13l.5 8-1.5 1.5L12 15z"],
+  // A whole aircraft seen from above, nose up: wings, fuselage and tailplane.
+  plane: [
+    "M12 2.5c.9 0 1.5 1 1.5 2.2v4.8l7 4.2v1.8l-7-2v4.3l2.2 1.7V21L12 20.2 8.3 21v-1.5l2.2-1.7v-4.3l-7 2v-1.8l7-4.2V4.7c0-1.2.6-2.2 1.5-2.2z",
+  ],
   receipt: ["M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5z", "M9 8h6", "M9 11.5h6", "M9 15h3"],
   // Transactions: Lustra's "table".
   ledger: ["M4 5h16v14H4z", "M4 10h16", "M4 14.5h16", "M10 10v9"],

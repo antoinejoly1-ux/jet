@@ -14,6 +14,7 @@ import { auth } from "./auth";
 import { can, memberAccess, type Actor } from "./policy";
 import { decodeViewAs, VIEW_AS_COOKIE } from "./view-as";
 import { SIDE_COOKIE } from "@/lib/side";
+import { LOCALE_COOKIE } from "@/i18n/request";
 
 /** The signed-in person, narrowed to what screens and the policy need. */
 export type Viewer = Actor & {
@@ -39,13 +40,16 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     onboardedAt?: Date | string | null;
   };
   const staffRole = u.staffRole ?? null;
+  // The language on screen (the EN / FR toggle, English by default), so numbers, money and hours are formatted
+  // like the words around them. Emails read the stored profile language instead.
+  const shown = (await cookies()).get(LOCALE_COOKIE)?.value;
   const base = {
     id: u.id,
     name: u.name,
     email: u.email,
     image: u.image ?? null,
     staffRole,
-    locale: u.locale ?? "fr",
+    locale: (shown === "fr" ? "fr" : "en") as Locale,
     twoFactorEnabled: Boolean(u.twoFactorEnabled),
     onboardedAt: u.onboardedAt ? new Date(u.onboardedAt) : null,
   };

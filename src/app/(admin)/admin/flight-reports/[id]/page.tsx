@@ -1,5 +1,6 @@
-import { ChevronLeft, CircleAlert, FileText, ReceiptText } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, FileText, ReceiptText } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -8,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Money } from "@/components/ui/money";
 import { PageHeader } from "@/components/ui/page-header";
+import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
+import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -70,6 +73,8 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
     timeZone: OPERATOR_TIME_ZONE,
   });
 
+  const time = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
+
   return (
     <>
       <Link
@@ -102,6 +107,45 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
+          {/* The flight this report is about, as a picture: the aircraft, the leg, and the way to it. */}
+          <Link
+            href={`/admin/flights/${report.flightId}`}
+            className="group border-border bg-surface shadow-card relative block overflow-hidden rounded-xl border"
+          >
+            <div className="relative aspect-[5/2] sm:aspect-[3/1]">
+              <Image
+                src={aircraftPhotoUrl(report.aircraftId, report.photoFileId) ?? aircraftPhoto(report.model)}
+                unoptimized={Boolean(report.photoFileId)}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 760px, 100vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 text-white sm:p-6">
+                <div className="min-w-0">
+                  <p className="text-[13px] text-white/75">
+                    {report.registration} · {report.model}
+                  </p>
+                  <p className="mt-1 flex items-center gap-3 text-[28px] leading-9 font-normal tracking-[-0.01em]">
+                    <span>{report.fromAirport}</span>
+                    <span aria-hidden className="h-px w-8 bg-white/50 sm:w-14" />
+                    <span>{report.toAirport}</span>
+                  </p>
+                  <p className="tabular mt-0.5 text-[13px] text-white/75">
+                    {time(report.departsAt)}
+                    {report.arrivesAt ? ` → ${time(report.arrivesAt)}` : ""} ·{" "}
+                    {formatHours(report.flightMinutes, viewer.locale)}
+                  </p>
+                </div>
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white/15 px-3.5 text-[13px] font-medium backdrop-blur-md transition-colors group-hover:bg-white/25">
+                  {t("openFlight")}
+                  <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </span>
+              </div>
+            </div>
+          </Link>
           <Card className="p-0 sm:p-0">
             <div className="px-5 pt-5 sm:px-6 sm:pt-6">
               <CardTitle>{t("declared")}</CardTitle>

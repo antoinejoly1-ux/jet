@@ -13,6 +13,7 @@ import { NotificationBell } from "./bell";
 import { Star } from "@/components/brand/logo";
 import { TeamReach } from "@/components/brand/team";
 import { env } from "@/lib/env";
+import { LocaleToggle } from "./locale-toggle";
 import { BottomTabs, FloatingAction, Sidebar, type Fab, type Side } from "./nav";
 import { CommandPalette } from "./command-palette";
 import { SideToggle } from "./side-toggle";
@@ -140,6 +141,7 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
                   <FloatingAction fab={fab} compact />
                 </div>
               ) : null}
+              <LocaleToggle className="hidden sm:flex" />
               <NotificationBell side={side} unread={notifications} />
               <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} />
             </div>

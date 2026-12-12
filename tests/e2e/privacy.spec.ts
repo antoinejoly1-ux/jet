@@ -1,6 +1,7 @@
 /** Phase 4, Law 25: the policy is public, owners take their data and make requests, admins answer them. */
 import { expect, test } from "@playwright/test";
 import { signIn, unique } from "./support";
+import { FRENCH } from "./french";
 
 test("anyone can read the privacy policy", async ({ page }) => {
   await page.goto("/privacy");
@@ -25,7 +26,7 @@ test("an owner downloads their data and makes a request that an admin answers", 
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(page.getByText("Demande envoyée.")).toBeVisible();
 
-  const admin = await (await browser.newContext()).newPage();
+  const admin = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(admin, "admin@jet.test");
   await admin.goto("/admin/settings/privacy");
   const request = admin.getByRole("listitem").filter({ hasText: details });

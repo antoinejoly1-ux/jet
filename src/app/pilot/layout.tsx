@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Star } from "@/components/brand/logo";
 import { UserMenu } from "@/components/shell/user-menu";
+import { LocaleToggle } from "@/components/shell/locale-toggle";
 import { Toast } from "@/components/ui/toast";
 import { requirePilot } from "@/lib/auth/session";
 import { readFlash } from "@/lib/flash";
@@ -29,7 +30,10 @@ export default async function PilotLayout({ children }: { children: ReactNode })
               <span className="text-faint truncate text-[11px]">{t("side")}</span>
             </span>
           </Link>
-          <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} settings={false} />
+          <div className="flex items-center gap-2">
+            <LocaleToggle />
+            <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} settings={false} />
+          </div>
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-2xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">

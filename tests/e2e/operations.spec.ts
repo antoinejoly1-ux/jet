@@ -5,6 +5,7 @@
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signIn } from "./support";
+import { FRENCH } from "./french";
 
 /** "YYYY-MM-DDTHH:mm", `days` from today, for datetime-local inputs. */
 const local = (days: number, time: string) =>
@@ -52,7 +53,7 @@ test("dispatch completes a flight with its flight time and the owner sees it", a
   await expect(future).toBeVisible();
   await expect(future.getByRole("button", { name: "Terminer" })).toHaveCount(0);
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.goto("/flights");
   const past = owner.getByRole("region", { name: "Passés" });
@@ -84,7 +85,7 @@ test("a blocked period shows to the owner as booked, and co-owners' flights by n
   await page.getByRole("button", { name: "Bloquer" }).click();
   await expect(page.getByText("Période bloquée.")).toBeVisible();
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.goto(`/availability?month=${month}`);
   await expect(owner.getByRole("heading", { name: "Calendrier" })).toBeVisible();
@@ -130,7 +131,7 @@ test("starting and finishing maintenance takes the aircraft out of service and b
   await expect(page.getByRole("region", { name: /^En vérification/ })).toContainText(title);
   // Someone else approves: whoever sent the job to review can't sign it off.
   await expect(card().getByRole("button", { name: "Approuver" })).toHaveCount(0);
-  await page.context().clearCookies();
+  await page.context().clearCookies({ name: /session_token|session_data/ });
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/maintenance");
   await card().getByRole("button", { name: "Approuver" }).click();

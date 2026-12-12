@@ -8,8 +8,8 @@ export const parseTheme = (value: string | undefined): Theme =>
 
 /** The accent colour, still being chosen: the role switcher lets the team try each one on the real screens. */
 export const ACCENT_COOKIE = "accent";
-export const ACCENTS = ["blue", "gold", "orange", "white", "indigo"] as const;
+export const ACCENTS = ["gold", "blue", "orange", "white", "indigo"] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 export const parseAccent = (value: string | undefined): Accent =>
-  (ACCENTS as readonly string[]).includes(value ?? "") ? (value as Accent) : "blue";
+  (ACCENTS as readonly string[]).includes(value ?? "") ? (value as Accent) : "gold";

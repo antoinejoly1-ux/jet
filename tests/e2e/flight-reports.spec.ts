@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support";
+import { FRENCH } from "./french";
 
 test("a pilot files the CJ4's report from a phone, with a receipt photo", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "Pilots file from their phone; one run files the seeded flight.");
@@ -57,7 +58,7 @@ test("finance approves Jean's Teterboro report, issues the invoice, and Jean ope
   await expect(page.getByRole("heading", { name: /^JTA-\d{4}-\d{4}$/ })).toBeVisible();
   await expect(page.getByText(/3\s391,76\s\$/).first()).toBeVisible();
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.goto("/invoices");
   // The newest invoice, the one just issued, is listed first.

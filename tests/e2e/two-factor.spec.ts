@@ -5,6 +5,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { DEMO_BACKUP_CODES, latestLink, PASSWORD, rawFromBase32, signIn, totp, typeCode, unique } from "./support";
+import { FRENCH } from "./french";
 
 const CODE_SCREEN = /Vérification en deux étapes|Two-step verification/;
 
@@ -61,7 +62,7 @@ test("a backup code works once", async ({ page, browser }, testInfo) => {
   await page.getByRole("button", { name: /^(Vérifier|Verify)$/ }).click();
   await expect(page).toHaveURL("/admin");
 
-  const again = await (await browser.newContext()).newPage();
+  const again = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await passwordStep(again, "dispatch@jet.test");
   await again.getByRole("button", { name: /code de secours|backup code/i }).click();
   await again.getByLabel(/Code de secours|Backup code/).fill(code);
@@ -78,7 +79,7 @@ test("a newly invited staff member is guided through setup before reaching Admin
   await page.getByRole("button", { name: /Envoyer l'invitation|Send invitation/ }).click();
   await expect(page.getByRole("status")).toContainText(email);
 
-  const staff = await (await browser.newContext()).newPage();
+  const staff = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await staff.goto(latestLink(email));
   await staff.getByRole("link", { name: /Créer mon compte|Create my account/ }).click();
   await staff.getByLabel(/Nom complet|Full name/).fill("Nouvelle Répartitrice");

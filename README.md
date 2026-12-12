@@ -17,7 +17,7 @@ budgets, spreadsheet import, and the owner's Finances and Invoices screens).
 | Auth        | Better Auth: Google, email + password, magic link, 2FA (authenticator)   |
 | Permissions | `src/lib/auth/policy.ts`: one `can(actor, permission, scope)` for all    |
 | UI          | Tailwind CSS 4 with design tokens in `src/app/globals.css`, Lucide icons |
-| Languages   | next-intl, French by default, English second (`messages/*.json`)         |
+| Languages   | next-intl, English by default, French one click away (`messages/*.json`) |
 | Email       | Resend (printed to the console when no API key is set)                   |
 | Tests       | Vitest (unit + integration on real Postgres), Playwright (end-to-end)    |
 | CI          | GitHub Actions: types, lint, format, migration drift, tests, build, e2e  |

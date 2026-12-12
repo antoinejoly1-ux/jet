@@ -2,7 +2,8 @@ import { CheckCircle2, ChevronRight } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { FlightTimeline, type TimelineFlight, type TimelineLane } from "@/components/flights/flight-timeline";
+import { FlightTimeline, type TimelineFlight } from "@/components/flights/flight-timeline";
+import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { FleetLive } from "@/components/tracking/fleet-live";
 import { AnimatedIcon, type AnimatedIconName } from "@/components/animated-icons/AnimatedIcon";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
@@ -41,24 +42,25 @@ export default async function AdminDashboardPage() {
     new Intl.DateTimeFormat("en-CA", { hour: "numeric", hourCycle: "h23", timeZone: OPERATOR_TIME_ZONE }).format(now),
   );
 
-  const timeline: TimelineFlight[] = flights.map((f) => ({
-    id: f.id,
-    aircraftId: f.aircraftId,
-    registration: f.registration,
-    from: f.fromAirport,
-    to: f.toAirport,
-    departs: f.departsAt.getTime(),
-    lands:
-      f.arrivesAt?.getTime() ??
-      f.departsAt.getTime() + (f.flightMinutes ? f.flightMinutes * 60_000 : DEFAULT_FLIGHT_MS),
-    shown: flightDisplayStatus(f, now),
-    ownerName: f.ownerName,
-  }));
-  const lanes: TimelineLane[] = fleet.map((a) => ({ id: a.aircraftId, registration: a.registration, model: a.model }));
-  for (const f of flights)
-    if (!lanes.some((l) => l.id === f.aircraftId))
-      lanes.push({ id: f.aircraftId, registration: f.registration, model: null });
-  lanes.sort((a, b) => a.registration.localeCompare(b.registration));
+  const planes = new Map(fleet.map((p) => [p.aircraftId, p]));
+  const timeline: TimelineFlight[] = flights.map((f) => {
+    const plane = planes.get(f.aircraftId);
+    return {
+      id: f.id,
+      registration: f.registration,
+      model: plane?.model ?? null,
+      photo: plane?.photoUrl ?? aircraftPhoto(plane?.model ?? ""),
+      uploaded: Boolean(plane?.photoUrl),
+      from: f.fromAirport,
+      to: f.toAirport,
+      departs: f.departsAt.getTime(),
+      lands:
+        f.arrivesAt?.getTime() ??
+        f.departsAt.getTime() + (f.flightMinutes ? f.flightMinutes * 60_000 : DEFAULT_FLIGHT_MS),
+      shown: flightDisplayStatus(f, now),
+      ownerName: f.ownerName,
+    };
+  });
 
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
@@ -75,7 +77,6 @@ export default async function AdminDashboardPage() {
 
       <FlightTimeline
         flights={timeline}
-        lanes={lanes}
         dayStarts={dayStarts.map((d) => d.getTime())}
         todayIndex={DAYS_BEFORE}
         now={now.getTime()}
@@ -148,8 +149,8 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
   const urgent = rows.filter((r) => QUEUE_LEVEL[r.key] === "urgent").length;
   return (
     <section aria-labelledby="queue-title">
-      <div className="mb-3 flex items-baseline gap-3">
-        <h2 id="queue-title" className="text-[17px] leading-7 font-medium tracking-[-0.005em]">
+      <div className="mb-2.5 flex items-baseline gap-3">
+        <h2 id="queue-title" className="text-[15px] leading-6 font-medium">
           {t("title")}
         </h2>
         {rows.length ? (
@@ -167,7 +168,7 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
           {t("empty")}
         </p>
       ) : (
-        <ul className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="stagger grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {sorted.map(({ key, count, href }) => {
             const level = QUEUE_LEVEL[key];
             return (
@@ -175,23 +176,19 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
                 <Link
                   href={href as Route}
                   className={cn(
-                    "group ai-trigger bg-surface shadow-card hover:bg-surface-sunken relative flex h-full items-center gap-4 rounded-xl border p-4 transition-colors",
+                    "group ai-trigger bg-surface hover:bg-surface-sunken flex h-full items-center gap-3 rounded-lg border py-2 pr-2.5 pl-2 transition-colors",
                     level === "urgent" ? "border-danger/35" : "border-border",
                   )}
                 >
                   <span
-                    className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg", LEVEL_TILE[level])}
+                    className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", LEVEL_TILE[level])}
                   >
-                    <AnimatedIcon name={QUEUE_ICON[key]} size={20} />
+                    <AnimatedIcon name={QUEUE_ICON[key]} size={16} />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline gap-2">
-                      <span className="tabular text-2xl leading-8 font-medium tracking-[-0.01em]">{count}</span>
-                      {level === "urgent" ? (
-                        <span className="text-danger text-[11px] font-semibold">{t("urgent")}</span>
-                      ) : null}
-                    </span>
-                    <span className="text-muted block text-[13px] leading-snug">{t(key, { count })}</span>
+                  <span className="min-w-0 flex-1 text-[13px] leading-snug">
+                    <span className="tabular text-text font-semibold">{count}</span>{" "}
+                    <span className="text-muted">{t(key, { count })}</span>
+                    {level === "urgent" ? <span className="sr-only"> ({t("urgent")})</span> : null}
                   </span>
                   <ChevronRight
                     className="text-faint group-hover:text-text size-4 shrink-0 transition-[color,transform] group-hover:translate-x-0.5"

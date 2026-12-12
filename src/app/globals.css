@@ -23,7 +23,7 @@
   --accent-soft: var(--acc-d-soft);
   --bronze: var(--accent);
   --success: #4cc489;
-  --warning: #f0b458;
+  --warning: #ff9b57;
   --danger: #ff8a7d;
   --live: #4cc489;
   --ring: var(--acc-d);
@@ -115,6 +115,14 @@
  * colour that sits on it, and a soft tint.
  */
 :root {
+  --acc-d: #d4b26a;
+  --acc-d-fg: #1a1405;
+  --acc-d-soft: rgb(212 178 106 / 0.14);
+  --acc-l: #8a6a1f;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(138 106 31 / 0.1);
+}
+:root[data-accent="blue"] {
   --acc-d: #4f9dff;
   --acc-d-fg: #06121f;
   --acc-d-soft: rgb(79 157 255 / 0.14);
@@ -129,14 +137,6 @@
   --acc-l: #5266eb;
   --acc-l-fg: #ffffff;
   --acc-l-soft: rgb(82 102 235 / 0.1);
-}
-:root[data-accent="gold"] {
-  --acc-d: #d4b26a;
-  --acc-d-fg: #1a1405;
-  --acc-d-soft: rgb(212 178 106 / 0.14);
-  --acc-l: #8a6a1f;
-  --acc-l-fg: #ffffff;
-  --acc-l-soft: rgb(138 106 31 / 0.1);
 }
 :root[data-accent="orange"] {
   --acc-d: #ff8a3d;
@@ -400,6 +400,29 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
   box-shadow: var(--shadow-float);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* A green dot beside the registration of every aircraft in the air, pulsing like the lists'. */
+.um-live {
+  display: none;
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--live);
+}
+.um-plane[data-state="in_flight"] .um-live {
+  display: inline-block;
+}
+.um-plane[data-state="in_flight"] .um-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--live);
+  animation: live-ping 1.8s ease-out infinite;
 }
 /* Parked aircraft crowd one airport: their names show on hover only. */
 .um-plane:not([data-state="in_flight"]) .um-plane-tag {
@@ -452,7 +475,7 @@
   --accent-soft: var(--acc-d-soft);
   --bronze: var(--accent);
   --success: #4cc489;
-  --warning: #f0b458;
+  --warning: #ff9b57;
   --danger: #ff8a7d;
   --live: #4cc489;
   --ring: var(--acc-d);

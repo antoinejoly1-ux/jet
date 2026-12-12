@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand/logo";
 import { env } from "@/lib/env";
 import { AuthPhoto } from "./auth-backdrop";
+import { LocaleToggle } from "@/components/shell/locale-toggle";
 import { formatPhone, telHref } from "@/lib/phone";
 
 /**
@@ -21,7 +22,10 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
           <Link href="/" className="text-text -m-1 inline-flex items-center p-1">
             <Logo className="h-5 w-auto" title="Univair Management" />
           </Link>
-          {corner}
+          <div className="flex items-center gap-3">
+            <LocaleToggle />
+            {corner}
+          </div>
         </header>
         <main id="main" className="flex flex-1 items-center py-12">
           <div className="animate-rise mx-auto w-full max-w-[380px]">{children}</div>

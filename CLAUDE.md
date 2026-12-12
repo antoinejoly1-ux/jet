@@ -13,7 +13,7 @@ and the full layout.
   Owner-facing reads pass `{ ownerIds }` so owners only ever see their own data. Never check roles anywhere else.
 - **Writes** happen in a transaction with `recordAudit(tx, …)` in the same transaction.
 - **Money** is integer cents plus currency; **hours** are integer minutes; ledgers are append-only (reverse, never edit).
-- **Strings** go in both `messages/fr.json` and `messages/en.json` (same keys). French is the default.
+- **Strings** go in both `messages/fr.json` and `messages/en.json` (same keys). English is the default; French is one click away (EN / FR in the top bar).
 - **Styling** uses the tokens in `src/app/globals.css` (`bg-surface`, `text-muted`, `border-border`, …), never raw
   colours. Check every screen at 390px and 1440px wide.
 - **Schema changes:** edit `src/lib/db/schema/*`, then `pnpm db:generate`, and commit the SQL in `drizzle/`.

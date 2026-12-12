@@ -1,6 +1,9 @@
 import { ChevronRight, ClipboardCheck } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { aircraftPhotoUrl } from "@/lib/aircraft-photo-url";
+import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -77,14 +80,29 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
         {rows.map((r) => (
           <TR key={r.id} className="relative cursor-pointer">
             <TD className="py-3">
-              <Link href={`/admin/flight-reports/${r.id}`} className={`font-medium ${rowLink}`}>
-                {r.registration} · {r.fromAirport} → {r.toAirport}
-              </Link>
-              <p className="text-muted mt-0.5 text-[13px]">
-                {when(r.departsAt)}
-                <span className="md:hidden"> · {r.pilotName ?? t("unknownPilot")}</span>
-                <span className="sm:hidden"> · {formatHours(r.flightMinutes, locale)}</span>
-              </p>
+              <div className="flex items-center gap-3.5">
+                <span className="bg-surface-muted relative h-11 w-16 shrink-0 overflow-hidden rounded-md">
+                  <Image
+                    src={aircraftPhotoUrl(r.aircraftId, r.photoFileId) ?? aircraftPhoto(r.model)}
+                    unoptimized={Boolean(r.photoFileId)}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </span>
+                <div className="min-w-0">
+                  <Link href={`/admin/flight-reports/${r.id}`} className={`font-medium ${rowLink}`}>
+                    <span className="sr-only">{r.registration} · </span>
+                    {r.fromAirport} → {r.toAirport}
+                  </Link>
+                  <p className="text-muted mt-0.5 text-[13px]">
+                    {r.registration} · {when(r.departsAt)}
+                    <span className="md:hidden"> · {r.pilotName ?? t("unknownPilot")}</span>
+                    <span className="sm:hidden"> · {formatHours(r.flightMinutes, locale)}</span>
+                  </p>
+                </div>
+              </div>
             </TD>
             <TD className="text-muted hidden md:table-cell">
               {r.pilotName ? <Person name={r.pilotName} image={r.pilotImage} /> : t("unknownPilot")}

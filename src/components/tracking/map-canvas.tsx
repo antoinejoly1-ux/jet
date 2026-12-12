@@ -235,7 +235,7 @@ export default function MapCanvas({
         if (!marker) {
           const el = document.createElement(onSelect ? "button" : "div");
           el.className = "um-plane";
-          el.innerHTML = `<span class="um-plane-halo"></span><span class="um-plane-icon">${PLANE_SVG}</span><span class="um-plane-tag">${a.registration}</span>`;
+          el.innerHTML = `<span class="um-plane-halo"></span><span class="um-plane-icon">${PLANE_SVG}</span><span class="um-plane-tag"><i class="um-live" aria-hidden="true"></i>${a.registration}</span>`;
           if (onSelect) {
             el.setAttribute("aria-label", a.registration);
             el.addEventListener("click", () => onSelect(a.aircraftId));

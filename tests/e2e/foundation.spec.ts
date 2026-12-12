@@ -4,6 +4,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { completeWelcome, latestLink, PASSWORD, signIn, unique } from "./support";
+import { FRENCH } from "./french";
 
 test("an owner sees their own aircraft on Home", async ({ page }) => {
   await signIn(page, "owner@jet.test");
@@ -54,7 +55,7 @@ test("an invited owner signs up, verifies their email, takes the welcome tour an
   const inviteUrl = latestLink(email);
 
   // The invitee, in a fresh browser, creates an account from the link.
-  const invitee = await (await browser.newContext()).newPage();
+  const invitee = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await invitee.goto(inviteUrl);
   await invitee.getByRole("link", { name: /Créer mon compte|Create my account/ }).click();
   await invitee.getByLabel(/Nom complet|Full name/).fill("Marie Gagnon");

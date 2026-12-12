@@ -5,6 +5,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { signIn, unique } from "./support";
+import { FRENCH } from "./french";
 
 const pdf = (title: string) =>
   Buffer.from(
@@ -33,7 +34,7 @@ test("an invoice with its PDF is issued, and only its owner can open the PDF", a
   await page.getByRole("button", { name: "Filtrer" }).click();
   const otherFile = await page.locator('a[href^="/files/"]').first().getAttribute("href");
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.goto("/invoices");
   const row = owner.getByRole("listitem").filter({ hasText: number });

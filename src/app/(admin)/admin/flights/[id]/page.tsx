@@ -64,18 +64,6 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
     <>
       <DetailHeader
         back={{ href: "/admin/flights", label: t("back") }}
-        media={
-          <span className="relative size-14 shrink-0 overflow-hidden rounded-full sm:size-16">
-            <Image
-              src={photoUrl ?? aircraftPhoto(flight.model)}
-              unoptimized={Boolean(photoUrl)}
-              alt=""
-              fill
-              sizes="64px"
-              className="object-cover"
-            />
-          </span>
-        }
         title={
           <>
             {flight.fromAirport} <span className="text-muted">→</span> {flight.toAirport}
@@ -125,7 +113,27 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
           )}
         </div>
 
-        <Card aria-labelledby="summary-title">
+        <Card aria-labelledby="summary-title" className="overflow-hidden">
+          {/* The aircraft flying it, big enough to recognise at a glance. */}
+          <Link
+            href={`/admin/aircraft/${flight.aircraftId}`}
+            className="group bg-surface-muted relative -mx-5 -mt-5 mb-5 block aspect-[16/9] overflow-hidden sm:-mx-6 sm:-mt-6 sm:mb-5"
+          >
+            <Image
+              src={photoUrl ?? aircraftPhoto(flight.model)}
+              unoptimized={Boolean(photoUrl)}
+              alt={flight.model}
+              fill
+              priority
+              sizes="340px"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
+            <span className="absolute inset-x-0 bottom-0 p-4 text-white">
+              <span className="block text-lg leading-tight font-semibold">{flight.registration}</span>
+              <span className="block truncate text-[13px] text-white/80">{flight.model}</span>
+            </span>
+          </Link>
           <CardHeader id="summary-title" title={t("summary")} />
           <dl className="divide-border border-border divide-y border-t text-sm">
             <Fact icon={<PlaneTakeoff className="size-4" />} label={t("departure")}>

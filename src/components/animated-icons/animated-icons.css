@@ -39,8 +39,12 @@
     :is(.ic--inbox, .ic--mail, .ic--home, .ic--chat, .ic--wallet) {
     animation: ic-hop 0.5s var(--ic-ease);
   }
-  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) :is(.ic--plane, .ic--planeTakeoff) {
+  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--planeTakeoff {
     animation: ic-fly 0.6s var(--ic-ease);
+  }
+  /* The plane seen from above climbs straight ahead, out the top and back in from below. */
+  :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible) .ic--plane {
+    animation: ic-climb 0.6s var(--ic-ease);
   }
   :is(a, button, summary, label, .hov, .ai-trigger):is(:hover, :focus-visible)
     :is(.ic--key, .ic--wrench, .ic--phone, .ic--search) {
@@ -154,6 +158,19 @@
 @keyframes ic-nudge {
   50% {
     transform: translateX(3px);
+  }
+}
+@keyframes ic-climb {
+  45% {
+    transform: translateY(-3px) scale(0.94);
+    opacity: 0.3;
+  }
+  46% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
   }
 }
 @keyframes ic-fly-up {

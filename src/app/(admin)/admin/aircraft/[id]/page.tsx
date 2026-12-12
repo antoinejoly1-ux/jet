@@ -143,19 +143,30 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
   const photoUrl = aircraftPhotoUrl(plane.id, plane.photoFileId);
 
   const upcomingCount = flights.filter((f) => f.departsAt >= now && f.status === "scheduled").length;
-  // A small round-cornered thumbnail beside the name: no photo bands inside the app.
-  const thumb = (
-    <span className="bg-surface-muted border-border relative size-14 shrink-0 overflow-hidden rounded-xl border sm:size-16">
+  // The aircraft itself, full width: the first thing on its page is what it looks like.
+  const hero = (
+    <figure className="animate-rise border-border bg-surface-muted relative -mt-2 mb-6 aspect-[16/7] overflow-hidden rounded-xl border sm:mb-8 sm:aspect-[16/5]">
       <Image
         src={photoUrl ?? aircraftPhoto(plane.model)}
         unoptimized={Boolean(photoUrl)}
-        alt=""
+        alt={plane.model}
         fill
         priority
-        sizes="64px"
+        sizes="(min-width: 1024px) 1120px, 100vw"
         className="object-cover"
       />
-    </span>
+      <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden />
+      <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white sm:p-6">
+        <span className="min-w-0">
+          <span className="block truncate text-[22px] leading-tight font-semibold tracking-[-0.02em] sm:text-[32px]">
+            {plane.model}
+          </span>
+          <span className="mt-1 block truncate text-[13px] text-white/80 sm:text-sm">
+            {[plane.registration, plane.homeBase].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
   );
   const rowLink = "hover:bg-surface-sunken -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors";
 
@@ -163,7 +174,6 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
     <>
       <DetailHeader
         back={{ href: "/admin/aircraft", label: th("back") }}
-        media={thumb}
         title={plane.registration}
         badges={<Badge tone={STATUS_TONE[status]}>{t(`statuses.${status}`)}</Badge>}
         meta={[plane.model, plane.homeBase, company?.company.legalName].filter(Boolean).join(" · ")}
@@ -184,6 +194,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
           ) : null
         }
       />
+      {hero}
 
       <div className="flex flex-col gap-6 sm:gap-8">
         <InstrumentStrip>

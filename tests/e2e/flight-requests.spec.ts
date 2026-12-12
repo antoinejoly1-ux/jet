@@ -4,6 +4,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support";
+import { FRENCH } from "./french";
 
 test("an owner requests a flight and dispatch plans it from the card", async ({ page, browser }, testInfo) => {
   // Each project gets its own date and destination so runs never collide.
@@ -12,7 +13,7 @@ test("an owner requests a flight and dispatch plans it from the card", async ({ 
   const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const [search, code] = testInfo.project.name === "phone" ? ["Boston", "KBOS"] : ["Teterboro", "KTEB"];
 
-  const owner = await (await browser.newContext()).newPage();
+  const owner = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await signIn(owner, "owner@jet.test");
   await owner.getByRole("button", { name: "Demander un vol" }).first().click();
   const sheet = owner.getByRole("dialog", { name: "Demander un vol" });

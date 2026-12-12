@@ -81,30 +81,31 @@ export default async function AdminMaintenancePage() {
     const photo = aircraftPhotoUrl(r.aircraftId, r.photoFileId);
     return (
       <>
-        <div className="flex items-start gap-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="text-muted truncate text-xs">
-              {r.registration} · {t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type}
-            </p>
-            <p className="mt-0.5 text-sm leading-snug font-medium">{r.title}</p>
-          </div>
-          <Link
-            href={`/admin/aircraft/${r.aircraftId}#maintenance`}
-            className="border-border relative size-8 shrink-0 overflow-hidden rounded-md border"
-            aria-label={r.registration}
+        {/* The aircraft first, as a photograph across the card: which plane this is, at a glance. */}
+        <Link
+          href={`/admin/aircraft/${r.aircraftId}#maintenance`}
+          className="group/photo relative -mx-3 -mt-3 mb-3 block aspect-[2/1] overflow-hidden rounded-t-[8px]"
+          aria-label={`${r.registration} · ${r.model}`}
+          draggable={false}
+        >
+          <Image
+            src={photo ?? aircraftPhoto(r.model)}
+            unoptimized={Boolean(photo)}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 280px, 90vw"
+            className="object-cover transition-transform duration-500 group-hover/photo:scale-[1.03]"
             draggable={false}
-          >
-            <Image
-              src={photo ?? aircraftPhoto(r.model)}
-              unoptimized={Boolean(photo)}
-              alt=""
-              fill
-              sizes="32px"
-              className="object-cover"
-              draggable={false}
-            />
-          </Link>
-        </div>
+          />
+          <span className="theme-dark absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/75 to-transparent px-3 pt-8 pb-2">
+            <span className="min-w-0">
+              <span className="block text-[13px] font-semibold tracking-wide text-white">{r.registration}</span>
+              <span className="block truncate text-[11px] text-white/75">{r.model}</span>
+            </span>
+          </span>
+        </Link>
+        <p className="text-muted text-xs">{t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type}</p>
+        <p className="mt-0.5 text-sm leading-snug font-medium">{r.title}</p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span className="border-border text-muted inline-flex min-h-6 items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs leading-4">
             <CalendarDays className="size-3 shrink-0" aria-hidden />
