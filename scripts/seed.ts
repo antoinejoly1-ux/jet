@@ -343,7 +343,8 @@ async function main() {
     for (let month = 0; month <= today.getMonth(); month++) {
       for (let k = 0; k < (share.percentageBp >= 5000 ? 2 : 1); k++) {
         const departs = new Date(Date.UTC(year, month, 3 + Math.floor(rand() * 24), 12 + Math.floor(rand() * 8)));
-        if (departs >= today) continue;
+        // Only flights that have landed (they last up to 3 h): none still in the air when seeded.
+        if (departs.getTime() + 3 * 3_600_000 >= today.getTime()) continue;
         const from = pick(airports);
         let to = pick(airports);
         while (to === from) to = pick(airports);
@@ -637,7 +638,7 @@ async function main() {
   ]);
 
   // A working day spread from dawn to evening, and the next two, so the dashboard's timeline
-  // looks like a real operation: Québec times, done if already landed, flying if under way.
+  // looks like a real operation: Québec times, done if already landed, scheduled if not yet left.
   const dayAt = (offset: number, hm: string) => {
     const [y, m, dd] = zonedDay(new Date(now)).split("-").map(Number) as [number, number, number];
     const d = new Date(Date.UTC(y, m - 1, dd + offset));
@@ -663,6 +664,9 @@ async function main() {
     const departsAt = dayAt(day, hm);
     const arrivesAt = new Date(departsAt.getTime() + minutes * 60_000);
     const landed = arrivesAt.getTime() < now;
+    // Nothing from this schedule is in the air at seeding time: the fleet's live state stays the
+    // fixed two flights above whatever the hour (the e2e suite counts on it). They take off later.
+    if (!landed && departsAt.getTime() <= now) continue;
     await db.insert(s.flights).values({
       aircraftId: fleet[a]!.id,
       shareId: a === 0 ? jeanShare.id : null,
