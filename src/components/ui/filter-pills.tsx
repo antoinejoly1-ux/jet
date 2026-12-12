@@ -35,9 +35,7 @@ export function FilterPills({
               )}
             >
               {item.label}
-              {item.count != null ? (
-                <span className={cn("tabular text-xs", item.active ? "text-muted" : "text-faint")}>{item.count}</span>
-              ) : null}
+              {item.count != null ? <span className={cn("tabular text-xs", "text-muted")}>{item.count}</span> : null}
             </Link>
           </li>
         ))}
