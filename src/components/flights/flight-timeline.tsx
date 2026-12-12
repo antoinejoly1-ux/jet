@@ -27,11 +27,13 @@ export type TimelineFlight = {
   ownerName: string | null;
 };
 
-const ROW_H = 42;
-const ROW_GAP = 12;
+const ROW_H = 38;
+const ROW_GAP = 8;
+/** Room above the first row and below the last. */
+const TRACK_PAD = 10;
 /** Room for the photo and the words: a short flight's label runs past its bar. */
 const TAG_W = 150;
-const RULER_H = 52;
+const RULER_H = 40;
 const MIN_ROWS = 2;
 
 /**
@@ -198,8 +200,9 @@ export function FlightTimeline({
     });
 
   const onDay = flights.filter((f) => f.departs < dayStarts[day + 1]! && f.lands > dayStarts[day]!);
+  const flying = onDay.filter((f) => f.shown === "in_flight").length;
   const width = days * dayW;
-  const trackH = count * ROW_H + (count - 1) * ROW_GAP + 24;
+  const trackH = count * ROW_H + (count - 1) * ROW_GAP + TRACK_PAD * 2;
   const showNow = now >= dayStarts[0]! && now < dayStarts[days]!;
   const hourEvery = dayW / 24 >= 44 ? 1 : dayW / 24 >= 22 ? 3 : 6;
 
@@ -222,25 +225,20 @@ export function FlightTimeline({
 
   return (
     <section aria-labelledby="timeline-title" className="bg-surface border-border shadow-card rounded-xl border">
-      <header className="flex flex-wrap items-end justify-between gap-3 px-5 pt-5 pb-4 sm:px-6">
-        <div className="min-w-0">
-          <p className="text-muted text-[13px]">{day === todayIndex ? t("today") : t("schedule")}</p>
-          <h2
-            id="timeline-title"
-            className="mt-0.5 text-[22px] leading-8 font-normal tracking-[-0.01em] first-letter:uppercase"
-          >
-            {dayLabel(day, "long")}
-          </h2>
-          <p className="text-muted mt-0.5 text-[13px]" aria-live="polite">
-            {t("count", { count: onDay.length })}
-            {onDay.some((f) => f.shown === "in_flight") ? (
-              <span className="text-live ml-2 inline-flex items-center gap-1.5">
-                <LiveDot className="size-2" />
-                {t("flying", { count: onDay.filter((f) => f.shown === "in_flight").length })}
-              </span>
-            ) : null}
-          </p>
-        </div>
+      {/* One line: the day, then the arrows. The counts are for screen readers; the fleet beside says who's flying. */}
+      <header className="flex items-center justify-between gap-3 py-2.5 pr-2.5 pl-4 sm:pl-5">
+        <h2 id="timeline-title" className="min-w-0 truncate text-[15px] leading-6 font-medium first-letter:uppercase">
+          {day === todayIndex ? (
+            <>
+              {t("today")} <span className="text-faint">·</span>{" "}
+            </>
+          ) : null}
+          <span className={cn(day === todayIndex && "text-muted font-normal")}>{dayLabel(day, "short")}</span>
+        </h2>
+        <p className="sr-only" aria-live="polite">
+          {dayLabel(day, "long")}, {t("count", { count: onDay.length })}
+          {flying ? `, ${t("flying", { count: flying })}` : ""}
+        </p>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -275,6 +273,7 @@ export function FlightTimeline({
         ref={scroller}
         role="region"
         aria-label={t("region")}
+        aria-describedby="timeline-hint"
         tabIndex={0}
         onScroll={onScroll}
         onPointerDown={onPointerDown}
@@ -311,7 +310,7 @@ export function FlightTimeline({
                   <li
                     key={f.id}
                     className="absolute"
-                    style={{ left, top: 14 + rows.get(f.id)! * (ROW_H + ROW_GAP), height: ROW_H }}
+                    style={{ left, top: TRACK_PAD + rows.get(f.id)! * (ROW_H + ROW_GAP), height: ROW_H }}
                   >
                     <Link
                       href={`/admin/flights/${f.id}`}
@@ -331,13 +330,13 @@ export function FlightTimeline({
                       />
                       {/* The aircraft at the start, then where it's going and for how long. */}
                       <span className="relative flex items-center gap-2 py-[3px] pl-[3px] whitespace-nowrap">
-                        <span className="bg-surface-muted ring-background relative size-9 shrink-0 overflow-hidden rounded-full ring-2">
+                        <span className="bg-surface-muted ring-background relative size-8 shrink-0 overflow-hidden rounded-full ring-2">
                           <Image
                             src={f.photo}
                             unoptimized={f.uploaded}
                             alt=""
                             fill
-                            sizes="36px"
+                            sizes="32px"
                             className="object-cover"
                             draggable={false}
                           />
@@ -377,7 +376,7 @@ export function FlightTimeline({
                     return (
                       <span
                         key={`${d}-0`}
-                        className="text-text absolute top-[22px] pl-2 text-[11px] font-semibold whitespace-nowrap first-letter:uppercase"
+                        className="text-text absolute top-[18px] pl-2 text-[11px] font-semibold whitespace-nowrap first-letter:uppercase"
                         style={{ left: d * dayW }}
                       >
                         {dayLabel(d, "short")}
@@ -387,7 +386,7 @@ export function FlightTimeline({
                   return (
                     <span
                       key={`${d}-${h}`}
-                      className="tabular text-muted absolute top-[22px] -translate-x-1/2 text-[11px] whitespace-nowrap"
+                      className="tabular text-muted absolute top-[18px] -translate-x-1/2 text-[11px] whitespace-nowrap"
                       style={{ left: d * dayW + (h / 24) * dayW }}
                     >
                       {hourLabel(dayStarts[d]! + h * 3_600_000)}
@@ -406,10 +405,12 @@ export function FlightTimeline({
             ) : null}
           </div>
         ) : (
-          <div style={{ height: 14 + MIN_ROWS * ROW_H + ROW_GAP + 28 + RULER_H }} />
+          <div style={{ height: TRACK_PAD * 2 + MIN_ROWS * ROW_H + (MIN_ROWS - 1) * ROW_GAP + RULER_H }} />
         )}
       </div>
-      <p className="text-muted border-border border-t px-5 py-2.5 text-[12px] sm:px-6">{t("hint")}</p>
+      <p id="timeline-hint" className="sr-only">
+        {t("hint")}
+      </p>
     </section>
   );
 }

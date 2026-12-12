@@ -7,7 +7,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, isNotNull, lt, ne, or, sql, sum, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "@/lib/db";
-import { aircraft, budgetCategories, hourLedger, owners, shares, transactions, user } from "@/lib/db/schema";
+import { aircraft, budgetCategories, hourLedger, invoices, owners, shares, transactions, user } from "@/lib/db/schema";
 import { authorize, type Actor } from "@/lib/auth/policy";
 import { hoursInput, transactionInput, type HoursInput, type TransactionInput } from "@/lib/validation/finance";
 import { recordAudit } from "./audit";
@@ -50,7 +50,12 @@ export async function listTransactions(
       reversesId: transactions.reversesId,
       reversedById: reversal.id,
       source: transactions.source,
+      externalId: transactions.externalId,
       createdByName: user.name,
+      createdAt: transactions.createdAt,
+      /** Where the entry came from, when the portal made it: the invoice it was posted from. */
+      invoiceId: transactions.invoiceId,
+      invoiceNumber: invoices.number,
     })
     .from(transactions)
     .innerJoin(shares, eq(shares.id, transactions.shareId))
@@ -59,6 +64,7 @@ export async function listTransactions(
     .leftJoin(budgetCategories, eq(budgetCategories.id, transactions.categoryId))
     .leftJoin(user, eq(user.id, transactions.createdByUserId))
     .leftJoin(reversal, eq(reversal.reversesId, transactions.id))
+    .leftJoin(invoices, eq(invoices.id, transactions.invoiceId))
     .where(filters.length ? and(...filters) : undefined)
     .orderBy(desc(transactions.occurredOn), desc(transactions.createdAt))
     .limit(TRANSACTIONS_SHOWN);

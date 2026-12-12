@@ -441,11 +441,7 @@
     "pendingInvitations": "Pending invitations",
     "accountsWaiting": "Accounts created, no access",
     "flightsToday": "Flights today",
-    "flightsThisWeek": "Flights this week",
-    "inMaintenance": "Aircraft in maintenance",
     "ownersWithoutAccess": "Owners never invited",
-    "inTheAir": "Aircraft in the air",
-    "ofFleet": "of {total} aircraft",
     "queue": {
       "title": "To do",
       "empty": "Nothing to do right now. Have a good day.",
@@ -459,11 +455,8 @@
       "flightReports": "{count, plural, one {flight report to check} other {flight reports to check}}",
       "toInvoice": "{count, plural, one {approved flight to invoice} other {approved flights to invoice}}",
       "overdueInvoices": "{count, plural, one {invoice past due} other {invoices past due}}",
-      "summary": "{count, plural, one {# item} other {# items}}",
-      "urgentCount": "{count} urgent",
       "urgent": "Urgent"
     },
-    "atAGlance": "The fleet in numbers",
     "greeting": "Hey {name},",
     "greetingEvening": "Evening, {name},",
     "greetingRest": "here's everything for today."
@@ -840,6 +833,11 @@
       "operationsBody": "Its base, its status and its transponder for live tracking.",
       "ownership": "Ownership",
       "ownershipBody": "The company that owns the aircraft and invoices its owners."
+    },
+    "layout": {
+      "label": "Layout",
+      "list": "List",
+      "grid": "Grid"
     }
   },
   "team": {
@@ -1153,6 +1151,16 @@
       "count": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
       "entries": "Entries shown",
       "truncated": "Most recent only"
+    },
+    "openInvoice": "{label}, open invoice {number}",
+    "openDetails": "{label}, details",
+    "closeDetails": "Close",
+    "detail": {
+      "source": "Source",
+      "manual": "Entered by hand",
+      "importedRef": "Imported · {ref}",
+      "by": "Entered by",
+      "status": "Status"
     }
   },
   "budgets": {
@@ -2874,7 +2882,6 @@
     "region": "Flights, midnight to midnight",
     "flightLabel": "{from} → {to}, {registration}, {departs} to {lands}, {status}",
     "hint": "Slide the strip: it rolls from one day into the next like a dial.",
-    "schedule": "Schedule",
     "flying": "{count} in the air"
   },
   "localeToggle": {
