@@ -8,7 +8,7 @@ import type { AircraftLive } from "@/lib/services/tracking";
 
 /**
  * The MapLibre map itself: OpenFreeMap vector tiles tinted to Univair's paper
- * and bronze, a plane marker per aircraft turned to its heading, and the
+ * and the accent colour, a plane marker per aircraft turned to its heading, and the
  * route as a great-circle arc (flown part solid, the rest dashed). Between
  * polls each airborne plane keeps moving along its heading at its speed.
  * Loaded only where a map is shown (next/dynamic), so other pages never pay
@@ -27,7 +27,7 @@ const PLANE_SVG = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Warm the base map to the brand: paper land, soft water, quiet labels in the viewer's language. */
+/** Quiet the base map to the portal's neutral greys, with labels in the viewer's language. */
 function tint(map: MapLibreMap, dark: boolean, locale: string) {
   for (const layer of map.getStyle().layers ?? []) {
     if (layer.type === "symbol" && layer.layout?.["text-field"] && !layer.id.startsWith("route-"))
@@ -37,11 +37,11 @@ function tint(map: MapLibreMap, dark: boolean, locale: string) {
         ["get", "name:latin"],
         ["get", "name"],
       ]);
-    if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", dark ? "#11100e" : "#f3f1ed");
+    if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", dark ? "#141416" : "#f4f4f6");
     else if (layer.type === "fill" && layer.id.includes("water"))
-      map.setPaintProperty(layer.id, "fill-color", dark ? "#070706" : "#dfe2e0");
+      map.setPaintProperty(layer.id, "fill-color", dark ? "#0c0c0f" : "#e2e5ec");
     else if (layer.type === "fill" && /park|wood|glacier|ice/.test(layer.id))
-      map.setPaintProperty(layer.id, "fill-color", dark ? "#1a1917" : "#ebe8e1");
+      map.setPaintProperty(layer.id, "fill-color", dark ? "#19191d" : "#ececf0");
     else if (layer.type === "raster") map.setLayoutProperty(layer.id, "visibility", "none");
   }
 }
@@ -165,7 +165,7 @@ export default function MapCanvas({
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
-    const bronze = css("--bronze") || "#9c7247";
+    const bronze = css("--accent") || "#5266eb";
     map.on("load", () => {
       tint(map, dark, locale);
       map.addSource("route", { type: "geojson", data: routeData(data.current, Date.now()) });
@@ -191,7 +191,7 @@ export default function MapCanvas({
         filter: ["==", ["get", "part"], "airport"],
         paint: {
           "circle-radius": 5,
-          "circle-color": dark ? "#121110" : "#ffffff",
+          "circle-color": dark ? "#18181b" : "#ffffff",
           "circle-stroke-color": bronze,
           "circle-stroke-width": 2,
         },
@@ -209,8 +209,8 @@ export default function MapCanvas({
           "text-letter-spacing": 0.08,
         },
         paint: {
-          "text-color": dark ? "#f3f1ed" : "#171615",
-          "text-halo-color": dark ? "#121110" : "#ffffff",
+          "text-color": dark ? "#ededf0" : "#1b1b1f",
+          "text-halo-color": dark ? "#18181b" : "#ffffff",
           "text-halo-width": 1.5,
         },
       });

@@ -21,7 +21,7 @@
   --accent: #8593ff;
   --accent-foreground: #0d0f24;
   --accent-soft: rgb(133 147 255 / 0.14);
-  --bronze: #b8895a;
+  --bronze: var(--accent);
   --success: #4cc489;
   --warning: #f0b458;
   --danger: #ff8a7d;
@@ -57,7 +57,7 @@
   --accent: #5266eb;
   --accent-foreground: #ffffff;
   --accent-soft: rgb(82 102 235 / 0.1);
-  --bronze: #9c7247;
+  --bronze: var(--accent);
   --success: #12804a;
   --warning: #a35a00;
   --danger: #c93a2c;
@@ -90,7 +90,7 @@
     --accent: #5266eb;
     --accent-foreground: #ffffff;
     --accent-soft: rgb(82 102 235 / 0.1);
-    --bronze: #9c7247;
+    --bronze: var(--accent);
     --success: #12804a;
     --warning: #a35a00;
     --danger: #c93a2c;
@@ -174,7 +174,7 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--bronze);
+    background: var(--accent);
     color: #fff;
   }
   h1,
@@ -319,9 +319,6 @@
   border: 0;
   padding: 0;
 }
-:root .um-plane {
-  color: #7a5530;
-}
 .um-plane-icon {
   position: relative;
   display: block;
@@ -332,13 +329,13 @@
   position: absolute;
   inset: 4px;
   border-radius: 999px;
-  background: rgb(156 114 71 / 0.25);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .um-plane[data-state="in_flight"] .um-plane-halo {
   animation: live-ping 2.2s ease-out infinite;
 }
 .um-plane:not([data-state="in_flight"]) .um-plane-halo {
-  background: rgb(156 114 71 / 0.15);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .um-plane-tag {
   position: absolute;
@@ -390,32 +387,34 @@
 
 /* Always-dark islands (photo heroes, the live map) keep the cinematic look in the light theme too. */
 .theme-dark {
-  --background: #0c0b0a;
-  --surface: #141311;
-  --surface-muted: #1b1a17;
-  --surface-sunken: #080807;
-  --text: #f2ede4;
-  --text-muted: #a8a196;
-  --border: #2a2723;
-  --primary: #f2ede4;
-  --primary-foreground: #0c0b0a;
-  /* Champagne: readable as text on the dark surfaces and on its own tint. --bronze is for lines and marks. */
-  --accent: #d2b48c;
-  --accent-foreground: #0c0b0a;
-  --bronze: #b8895a;
-  --success: #7fcf9f;
-  --warning: #e6b866;
-  --danger: #f0918a;
-  --live: #7fcf9f;
-  --ring: #d2b48c;
-  --glass: rgb(16 15 13 / 0.55);
-  --glass-strong: rgb(16 15 13 / 0.78);
+  --background: #111113;
+  --sidebar: #141416;
+  --surface: #18181b;
+  --surface-muted: #232327;
+  --surface-sunken: #1d1d21;
+  --text: #ededf0;
+  --text-muted: #9b9ba6;
+  --text-faint: #6e6e78;
+  --border: #2a2a30;
+  --primary: #ededf0;
+  --primary-foreground: #111113;
+  --accent: #8593ff;
+  --accent-foreground: #0d0f24;
+  --accent-soft: rgb(133 147 255 / 0.14);
+  --bronze: var(--accent);
+  --success: #4cc489;
+  --warning: #f0b458;
+  --danger: #ff8a7d;
+  --live: #4cc489;
+  --ring: #8593ff;
+  --glass: rgb(17 17 19 / 0.6);
+  --glass-strong: rgb(17 17 19 / 0.8);
   --glass-line: rgb(255 255 255 / 0.12);
   --shadow-card: none;
   --shadow-float: 0 24px 60px -20px rgb(0 0 0 / 0.75);
-  --card-border: #2a2723;
-  --map-water: #0a0a09;
-  --map-land: #141311;
+  --card-border: #2a2a30;
+  --map-water: #0e0f12;
+  --map-land: #18181b;
   color-scheme: dark;
   color: var(--text);
 }

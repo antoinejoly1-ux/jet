@@ -29,7 +29,7 @@ export function TeamInviteDialog() {
       <dialog
         ref={dialog}
         aria-labelledby="team-invite-title"
-        className="bg-surface text-text border-border m-auto w-[calc(100%-2rem)] max-w-md rounded-[24px] border p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+        className="bg-surface text-text border-border shadow-float m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current?.close();
         }}
@@ -37,7 +37,7 @@ export function TeamInviteDialog() {
         <div className="flex flex-col gap-5 p-6 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="team-invite-title" className="text-2xl font-light tracking-tight">
+              <h2 id="team-invite-title" className="text-xl font-normal tracking-[-0.01em]">
                 {ti("title")}
               </h2>
               <p className="text-muted mt-1 text-sm">{ti("body")}</p>
@@ -46,7 +46,7 @@ export function TeamInviteDialog() {
               type="button"
               onClick={() => dialog.current?.close()}
               aria-label={ti("close")}
-              className="text-muted hover:text-text hover:bg-surface-muted -mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full"
+              className="text-muted hover:text-text hover:bg-surface-muted -mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full"
             >
               <X className="size-5" strokeWidth={1.5} aria-hidden />
             </button>

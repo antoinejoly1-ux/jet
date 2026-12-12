@@ -40,16 +40,3 @@ export function CardHeader({
     </div>
   );
 }
-
-/** Frosted dark glass, for panels that sit on top of photography or the map. */
-export function GlassPanel({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "bg-glass border-glass-line rounded-xl border text-white backdrop-blur-xl backdrop-saturate-150",
-        className,
-      )}
-      {...props}
-    />
-  );
-}

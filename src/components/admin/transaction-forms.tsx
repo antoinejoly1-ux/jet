@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { idle, submitted, type FormState } from "@/lib/forms";
 
 type Option = { id: string; label: string };
@@ -140,7 +142,7 @@ export function ReverseButton({ action }: { action: (s: FormState, d: FormData) 
         name="reason"
         autoFocus
         placeholder={t("reverseReason")}
-        className="border-border bg-surface h-9 w-48 rounded-md border px-2 text-sm"
+        className={cn(fieldClass, "h-9 w-48")}
       />
       <Button type="submit" size="sm" variant="danger" disabled={pending}>
         {t("reverse")}

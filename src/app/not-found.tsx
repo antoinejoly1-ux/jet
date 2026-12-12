@@ -16,8 +16,8 @@ export default async function NotFound() {
     <AuthFrame>
       <div className="flex flex-col gap-6">
         <div>
-          <p className="eyebrow">{t("eyebrow")}</p>
-          <h1 className="mt-3 text-[2rem] leading-tight font-light tracking-tight">{t("title")}</h1>
+          <p className="text-accent text-[13px] font-medium">{t("eyebrow")}</p>
+          <h1 className="mt-2 text-[28px] leading-9 font-normal tracking-[-0.01em]">{t("title")}</h1>
           <p className="text-muted mt-3 text-[15px] leading-relaxed">{t("body")}</p>
         </div>
         <Button asChild size="lg" className="self-start">
