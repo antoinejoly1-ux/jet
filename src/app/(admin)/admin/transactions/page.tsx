@@ -92,7 +92,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
         }
       />
 
-      <InstrumentStrip className="mb-8">
+      <InstrumentStrip className="mb-8 max-[399px]:grid-cols-1">
         {KINDS.map((k) => (
           <Instrument
             key={k}
