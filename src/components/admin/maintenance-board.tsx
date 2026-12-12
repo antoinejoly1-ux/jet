@@ -410,7 +410,7 @@ export function MaintenanceBoard({
                     {t("columnEmpty")}
                   </p>
                 ) : (
-                  <ul className={cn("flex flex-col gap-2 transition-opacity", explain && "opacity-30")}>
+                  <ul className={cn("flex flex-col gap-2 transition-opacity", explain && "opacity-0")}>
                     {rows.map((r) => {
                       const draggable = canWrite && r.status !== "done";
                       return (
@@ -445,7 +445,7 @@ export function MaintenanceBoard({
               className={cn(
                 "pointer-events-none fixed z-[70] cursor-grabbing transition-opacity",
                 // Over a column that refuses the card, the ghost fades so the column's explanation reads.
-                over && over !== drag.from && dragRefusal(drag.from, over, dragged.awaitingOther) && "opacity-40",
+                over && over !== drag.from && dragRefusal(drag.from, over, dragged.awaitingOther) && "opacity-25",
               )}
               style={{ left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, width: drag.width }}
             >
