@@ -26,6 +26,7 @@ import { isMonth, monthRange } from "@/lib/availability-days";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { getAircraftLive } from "@/lib/services/tracking";
 import { formatHours, formatMoney } from "@/lib/format";
 import { getAircraft } from "@/lib/services/aircraft";
 import { getAvailability } from "@/lib/services/availability";
@@ -91,6 +92,9 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
     assignedBp,
     history,
   } = await getAircraft(db, viewer, id).catch((e) => (e instanceof NotFoundError ? notFound() : Promise.reject(e)));
+  // Airborne right now (from tracking, as on the dashboard and the fleet list).
+  const live = await getAircraftLive(db, viewer, id).catch(() => null);
+  const status = plane.status === "available" && live?.state === "in_flight" ? "flying" : plane.status;
   const canWrite = can(viewer, "fleet:write");
   const canOperate = can(viewer, "operations:write");
   const seesMoney = can(viewer, "finance:read");
@@ -161,7 +165,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
         back={{ href: "/admin/aircraft", label: th("back") }}
         media={thumb}
         title={plane.registration}
-        badges={<Badge tone={STATUS_TONE[plane.status]}>{t(`statuses.${plane.status}`)}</Badge>}
+        badges={<Badge tone={STATUS_TONE[status]}>{t(`statuses.${status}`)}</Badge>}
         meta={[plane.model, plane.homeBase, company?.company.legalName].filter(Boolean).join(" · ")}
         actions={
           canWrite ? (

@@ -11,7 +11,7 @@ export async function NotificationsPage({ viewer, staff = false }: { viewer: Vie
   const items = await listNotifications(db, viewer);
   if (!viewer.viewingAs && items.some((n) => !n.readAt)) await markAllNotificationsRead(db, viewer);
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col">
+    <div className="flex w-full max-w-3xl flex-col">
       <PageHeader title={t("title")} description={t("subtitle")} />
       <NotificationList items={items} staff={staff} />
     </div>

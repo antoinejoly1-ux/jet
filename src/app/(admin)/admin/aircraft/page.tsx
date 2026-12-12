@@ -15,6 +15,7 @@ import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { getFleetLive } from "@/lib/services/tracking";
 import { listFleetCards } from "@/lib/services/aircraft";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,13 @@ export default async function AircraftListPage() {
   const viewer = await requireStaff();
   const t = await getTranslations("aircraft");
   const format = await getFormatter();
-  const rows = await listFleetCards(db, viewer);
+  const [cards, live] = await Promise.all([listFleetCards(db, viewer), getFleetLive(db, viewer)]);
+  // The stored status says what the aircraft is for; whether it is airborne right now comes from
+  // tracking, as on the dashboard, so both pages agree.
+  const airborne = new Set(live.filter((a) => a.state === "in_flight").map((a) => a.aircraftId));
+  const rows = cards.map((a) =>
+    a.status === "available" && airborne.has(a.id) ? { ...a, status: "flying" as const } : a,
+  );
 
   const count = (status: (typeof rows)[number]["status"]) => rows.filter((a) => a.status === status).length;
   const incomplete = rows.filter((a) => a.assignedBp !== 10_000).length;
