@@ -19,7 +19,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { lang } from "@/lib/locale";
-import { listCategories, listTransactions, TRANSACTIONS_SHOWN } from "@/lib/services/ledger";
+import { ledgerTotals, listCategories, listTransactions, TRANSACTIONS_SHOWN } from "@/lib/services/ledger";
 import { cn } from "@/lib/utils";
 import { addTransactionAction, reverseTransactionAction } from "./actions";
 
@@ -54,17 +54,15 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
   const thisYear = new Date().getFullYear();
   const year = Number(str("year")) || thisYear;
 
-  const [rows, shares, categories] = await Promise.all([
+  const [rows, totals, shares, categories] = await Promise.all([
     listTransactions(db, viewer, { shareId: shareId || undefined, year, kind }),
+    ledgerTotals(db, viewer, { shareId: shareId || undefined, year, kind }),
     shareOptions(viewer, { includeEnded: true }),
     listCategories(db),
   ]);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
   const canWrite = can(viewer, "finance:write");
   const truncated = rows.length >= TRANSACTIONS_SHOWN;
-  // Totals in CAD; a reversal is a negative entry, so it cancels what it reverses.
-  const total = (k: string) =>
-    rows.filter((r) => r.kind === k && r.currency === "CAD").reduce((s, r) => s + r.amountCents, 0);
   const scope = shareId ? (shares.find((s) => s.id === shareId)?.label ?? "") : t("allShares");
   const query = (patch: Record<string, string>) => {
     const params = new URLSearchParams({
@@ -97,8 +95,8 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
           <Instrument
             key={k}
             label={t(`totals.${k}`, { year })}
-            value={<Money cents={total(k)} locale={locale} />}
-            caption={t("totals.count", { count: rows.filter((r) => r.kind === k).length })}
+            value={<Money cents={totals[k].cents} locale={locale} />}
+            caption={t("totals.count", { count: totals[k].count })}
           />
         ))}
         <Instrument

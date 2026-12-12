@@ -30,7 +30,7 @@ export type BoardItem = {
 
 type MoveAction = (id: string, status: BoardColumn, prev: FormState) => Promise<FormState>;
 
-const DOT = { planned: "bg-accent", in_progress: "bg-warning", review: "bg-bronze", done: "bg-success" } as const;
+const DOT = { planned: "bg-accent", in_progress: "bg-warning", review: "bg-muted", done: "bg-success" } as const;
 /** A touch has to rest this long on a card before it lifts, so a swipe still scrolls the board. */
 const LONG_PRESS_MS = 250;
 /** How far a mouse moves before a press becomes a drag (a shorter move is a click). */

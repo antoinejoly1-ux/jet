@@ -64,6 +64,36 @@ export async function listTransactions(
     .limit(TRANSACTIONS_SHOWN);
 }
 
+/**
+ * Totals per kind over every entry matching the filters, not only the entries a list shows:
+ * Canadian-dollar amounts summed (a reversal is negative, so it cancels what it reverses), and a count.
+ */
+export async function ledgerTotals(
+  db: Db,
+  actor: Actor,
+  opts: { shareId?: string; year?: number; kind?: string } = {},
+) {
+  authorize(actor, "finance:read");
+  const filters: SQL[] = [];
+  if (opts.shareId) filters.push(eq(transactions.shareId, opts.shareId));
+  if (opts.year) filters.push(...yearRange(opts.year));
+  if (opts.kind === "cost" || opts.kind === "revenue" || opts.kind === "payment")
+    filters.push(eq(transactions.kind, opts.kind));
+  const rows = await db
+    .select({
+      kind: transactions.kind,
+      cents: sql<string>`coalesce(sum(${transactions.amountCents}) filter (where ${transactions.currency} = 'CAD'), 0)`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(transactions)
+    .where(filters.length ? and(...filters) : undefined)
+    .groupBy(transactions.kind);
+  const totals = { cost: { cents: 0, count: 0 }, revenue: { cents: 0, count: 0 }, payment: { cents: 0, count: 0 } };
+  for (const r of rows)
+    if (r.kind in totals) totals[r.kind as keyof typeof totals] = { cents: Number(r.cents), count: r.count };
+  return totals;
+}
+
 export async function addTransaction(
   db: Db,
   actor: Actor,
