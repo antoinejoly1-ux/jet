@@ -25,11 +25,11 @@ export const NOTIFICATION_TYPES = {
   "maintenance.planned": { audience: "owner", optionalEmail: true, href: () => "/aircraft" },
   "message.from_dispatch": { audience: "owner", optionalEmail: true, href: () => "/messages" },
   "flight.confirmed": { audience: "owner", optionalEmail: true, href: flightHref },
+  "flight.declined": { audience: "owner", optionalEmail: true, href: () => "/flights" },
   "flight.scheduled": { audience: "owner", optionalEmail: true, href: flightHref },
   "flight.changed": { audience: "owner", optionalEmail: true, href: flightHref },
   // Nobody should learn at the FBO that their flight is off: this email can't be turned off.
   "flight.cancelled": { audience: "owner", optionalEmail: false, href: flightHref },
-  "flight.declined": { audience: "owner", optionalEmail: true, href: () => "/flights" },
   "message.from_owner": {
     audience: "staff",
     optionalEmail: false,
