@@ -63,7 +63,6 @@
   },
   "auth": {
     "signInTitle": "Sign in",
-    "signInSubtitle": "Welcome back. Sign in to follow your aircraft, flights and invoices.",
     "or": "or",
     "email": "Email",
     "password": "Password",
@@ -76,7 +75,6 @@
     "createAccount": "Create my account",
     "magicLinkSent": "A sign-in link was sent to {email}.",
     "signUpTitle": "Create your account",
-    "signUpSubtitle": "The portal is for Univair's owners and team.",
     "name": "Full name",
     "passwordHint": "At least 10 characters.",
     "creating": "Creating…",
@@ -108,12 +106,7 @@
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "magicLinkHint": "No password to remember: we email you a link that signs you in with one click.",
-    "signUpSubtitleInvited": "Choose a password. Your invitation will be linked to this account as soon as you confirm your email.",
-    "inviteOnlyTitle": "Access is by invitation",
-    "inviteOnlyBody": "Use the email your invitation was sent to. Without one, your account waits until the team links it to your aircraft.",
     "emailHint": "The same email as your invitation.",
-    "callTeam": "Call the team · {phone}",
     "resetInvalidTitle": "This link no longer works",
     "resetInvalidBody": "Reset links expire after an hour and work only once. Ask for a new one: it only takes a second.",
     "requestNewLink": "Ask for a new link",
@@ -121,7 +114,17 @@
     "wrongAddress": "Wrong address?",
     "startOver": "Start over",
     "continueWith": "Continue with {provider}",
-    "providerSoon": "Signing in with {provider} is coming soon. For now, use your email."
+    "providerSoon": "Signing in with {provider} is coming soon. For now, use your email.",
+    "signInLead": "Welcome back.",
+    "signInStrong": "Your aircraft awaits.",
+    "signUpLead": "Welcome aboard.",
+    "signUpStrong": "Join the portal.",
+    "continueWithEmail": "Continue with email",
+    "continue": "Continue",
+    "emailPlaceholder": "you@example.com",
+    "finePrintSignIn": "By continuing, you agree to our <privacy>privacy policy</privacy>. The portal is for Univair's owners and team, by invitation.",
+    "finePrintSignUp": "By continuing, you agree to our <privacy>privacy policy</privacy>. Access is by invitation: use the email your invitation was sent to, and the team links your account to your aircraft.",
+    "finePrintInvited": "By continuing, you agree to our <privacy>privacy policy</privacy>. Your invitation is linked to this account as soon as you confirm your email."
   },
   "twoFactor": {
     "invalidCode": "Invalid code. Try again.",
@@ -1967,19 +1970,7 @@
     "admin": "Administration"
   },
   "authFrame": {
-    "footer": "Univair · Saint-Hubert Airport, Québec",
-    "help": "Need help? {phone}",
-    "privacy": "Privacy",
-    "signIn": {
-      "eyebrow": "Univair Management",
-      "light": "Your aircraft,",
-      "strong": "wherever it is."
-    },
-    "signUp": {
-      "eyebrow": "Welcome aboard",
-      "light": "Everything about your aircraft,",
-      "strong": "in one place."
-    },
+    "footer": "Univair · Montréal Metropolitan Airport, Saint-Hubert",
     "invite": {
       "eyebrow": "Invitation",
       "light": "Your seat",
@@ -1999,7 +1990,23 @@
       "eyebrow": "Your access",
       "light": "Almost there.",
       "strong": "We'll take care of the rest."
-    }
+    },
+    "pill": "By invitation",
+    "story": {
+      "hangar": {
+        "title": "Cared for between every flight.",
+        "body": "Inspections, maintenance and the next due date of each aircraft, tracked by the Univair team at Saint-Hubert."
+      },
+      "live": {
+        "title": "Know where it is. Right now.",
+        "body": "Follow every flight live on the map, from engine start to shutdown."
+      },
+      "finances": {
+        "title": "Fly. We handle the rest.",
+        "body": "Statements, reserves and every expense, explained month after month."
+      }
+    },
+    "callTeam": "Call the team"
   },
   "welcome": {
     "metaTitle": "Welcome",

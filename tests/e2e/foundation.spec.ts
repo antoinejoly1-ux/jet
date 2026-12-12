@@ -3,7 +3,7 @@
  * (pnpm db:seed). Email links are read from the local outbox file.
  */
 import { expect, test } from "@playwright/test";
-import { completeWelcome, latestLink, PASSWORD, signIn, unique } from "./support";
+import { completeWelcome, continueWithEmail, latestLink, PASSWORD, signIn, unique } from "./support";
 import { FRENCH } from "./french";
 
 test("an owner sees their own aircraft on Home", async ({ page }) => {
@@ -87,8 +87,8 @@ test("an invited owner signs up, verifies their email, takes the welcome tour an
 test("someone who signs up without an invitation waits on the pending screen", async ({ page }) => {
   const email = `stranger-${unique()}@example.com`;
   await page.goto("/sign-up");
+  await continueWithEmail(page, email);
   await page.getByLabel(/Nom complet|Full name/).fill("Sam Stranger");
-  await page.getByLabel(/^(Courriel|Email)$/).fill(email);
   await page.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
   await page.getByRole("button", { name: /Créer mon compte|Create my account/ }).click();
   await expect(page.getByRole("heading", { name: /Vérifiez vos courriels|Check your email/ })).toBeVisible();

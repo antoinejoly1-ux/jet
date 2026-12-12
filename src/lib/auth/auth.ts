@@ -19,6 +19,8 @@ const asLocale = (value: unknown) => (value === "en" ? "en" : "fr");
 export const auth = betterAuth({
   appName: "Univair Management",
   baseURL: env.BETTER_AUTH_URL,
+  // Apple answers with a form POST from its own origin.
+  trustedOrigins: socialConfigured.apple ? ["https://appleid.apple.com"] : [],
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -79,13 +81,13 @@ export const auth = betterAuth({
           },
         }
       : {}),
-    ...(socialConfigured.facebook
-      ? { facebook: { clientId: env.FACEBOOK_CLIENT_ID, clientSecret: env.FACEBOOK_CLIENT_SECRET } }
+    ...(socialConfigured.apple
+      ? { apple: { clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET } }
       : {}),
   },
   account: {
     // Signing in with Google using the same verified email lands in the same account. Microsoft and
-    // Facebook link only when the provider says the email is verified: a work tenant can set any address.
+    // Apple link only when the provider says the email is verified: a work tenant can set any address.
     accountLinking: { enabled: true, trustedProviders: ["google", "email-password"] },
   },
   rateLimit: {

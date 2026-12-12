@@ -4,14 +4,24 @@
  * Runs with REQUIRE_STAFF_2FA=true against the seeded demo data.
  */
 import { expect, test } from "@playwright/test";
-import { DEMO_BACKUP_CODES, latestLink, PASSWORD, rawFromBase32, signIn, totp, typeCode, unique } from "./support";
+import {
+  continueWithEmail,
+  DEMO_BACKUP_CODES,
+  latestLink,
+  PASSWORD,
+  rawFromBase32,
+  signIn,
+  totp,
+  typeCode,
+  unique,
+} from "./support";
 import { FRENCH } from "./french";
 
 const CODE_SCREEN = /Vérification en deux étapes|Two-step verification/;
 
 async function passwordStep(page: import("@playwright/test").Page, email: string) {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill(email);
+  await continueWithEmail(page, email);
   await page.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
   await page.getByRole("button", { name: /^(Se connecter|Sign in)$/ }).click();
 }
@@ -34,7 +44,7 @@ test("a wrong code is refused and the user can simply type again", async ({ page
 
 test("a magic link does not skip the code", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill("dispatch@jet.test");
+  await continueWithEmail(page, "dispatch@jet.test");
   await page.getByRole("button", { name: /lien de connexion|sign-in link/ }).click();
   await expect(page.getByRole("status")).toBeVisible();
 

@@ -15,9 +15,12 @@ const schema = z.object({
   /** Microsoft accounts (Outlook, Hotmail, Microsoft 365), from an Entra app registration. */
   MICROSOFT_CLIENT_ID: z.string().optional().default(""),
   MICROSOFT_CLIENT_SECRET: z.string().optional().default(""),
-  /** Facebook (Meta) login, from a Meta for Developers app. */
-  FACEBOOK_CLIENT_ID: z.string().optional().default(""),
-  FACEBOOK_CLIENT_SECRET: z.string().optional().default(""),
+  /**
+   * Sign in with Apple: the Services ID, and the client secret, a JWT signed with the
+   * team's .p8 key. Apple caps that JWT at six months, so it is renewed twice a year.
+   */
+  APPLE_CLIENT_ID: z.string().optional().default(""),
+  APPLE_CLIENT_SECRET: z.string().optional().default(""),
   /** Comma-separated emails allowed to switch between the demo roles from inside the portal. */
   ROLE_SWITCHER_EMAILS: z.string().optional().default(""),
   RESEND_API_KEY: z.string().optional().default(""),
@@ -66,12 +69,12 @@ export const env = schema.parse(process.env);
 export const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 /** The sign-in providers offered next to email, and whether each has its keys. */
-export const SOCIAL_PROVIDERS = ["google", "microsoft", "facebook"] as const;
+export const SOCIAL_PROVIDERS = ["google", "microsoft", "apple"] as const;
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number];
 export const socialConfigured: Record<SocialProvider, boolean> = {
   google: googleEnabled,
   microsoft: Boolean(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
-  facebook: Boolean(env.FACEBOOK_CLIENT_ID && env.FACEBOOK_CLIENT_SECRET),
+  apple: Boolean(env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET),
 };
 
 /** Production on Vercel. Previews, local work and tests are not. */

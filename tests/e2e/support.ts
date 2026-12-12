@@ -38,10 +38,26 @@ export async function typeCode(page: Page, code: string) {
   await page.getByLabel(/^Code$/).fill(code);
 }
 
+/**
+ * On sign-in or sign-up, takes the email way in: opens the field under the providers,
+ * types the address and goes on to the next fields. A browser that signed in by email
+ * before finds the field already open, so it is only opened when it isn't.
+ */
+export async function continueWithEmail(page: Page, email: string) {
+  const field = page.getByLabel(/^(Courriel|Email)$/);
+  const open = page.getByRole("button", { name: /^(Continuer avec un courriel|Continue with email)$/ });
+  await expect(async () => {
+    if (!(await field.isVisible())) await open.click({ timeout: 1000 });
+    await expect(field).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await field.fill(email);
+  await page.getByRole("button", { name: /^(Continuer|Continue)$/ }).click();
+}
+
 /** Signs in with a password; for 2FA accounts, also enters the demo code. */
 export async function signIn(page: Page, email: string, { secondFactor = true } = {}) {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill(email);
+  await continueWithEmail(page, email);
   await page.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
   await page.getByRole("button", { name: /^(Se connecter|Sign in)$/ }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"));

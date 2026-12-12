@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatedIcon } from "@/components/animated-icons/AnimatedIcon";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth/auth-client";
+import { AuthHeading, EmailEntry, FinePrint, OrDivider } from "./email-entry";
 import { SocialButtons, type SocialButton } from "./social-buttons";
 import { PasswordField } from "./password-field";
 
@@ -15,14 +16,11 @@ export function SignUpForm({
   next,
   social,
   defaultEmail,
-  call,
 }: {
   next: string;
-  /** Google, Microsoft, Facebook: the ones this deployment offers. */
+  /** Google, Microsoft (Outlook), Apple: the ones this deployment offers. */
   social: SocialButton[];
   defaultEmail?: string;
-  /** The team's phone, to ask for an invitation. */
-  call: { href: string; label: string } | null;
 }) {
   const t = useTranslations("auth");
   const [error, setError] = useState<string | null>(null);
@@ -32,12 +30,30 @@ export function SignUpForm({
   const [typed, setTyped] = useState({ name: "", email: defaultEmail ?? "" });
   const [pending, setPending] = useState(false);
   const invited = Boolean(defaultEmail);
+  /** Providers first; email opens into an address field, then asks for a name and a password. */
+  const [step, setStep] = useState<"choose" | "email" | "details">(invited ? "details" : "choose");
+  const emailInput = useRef<HTMLInputElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (step === "email") emailInput.current?.focus();
+    if (step === "details" && !invited) nameInput.current?.focus();
+  }, [step, invited]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const email = typed.email.trim();
+    if (step !== "details") {
+      if (!email.includes("@")) {
+        setError(t("errors.emailRequired"));
+        emailInput.current?.focus();
+        return;
+      }
+      setError(null);
+      setStep("details");
+      return;
+    }
     const form = new FormData(e.currentTarget);
     const name = String(form.get("name") ?? "").trim();
-    const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     setTyped({ name, email });
     if (!name || !email) {
@@ -80,71 +96,76 @@ export function SignUpForm({
   }
 
   return (
-    <div className="flex flex-col gap-7">
-      <div>
-        <h1 className="text-[28px] leading-tight font-normal tracking-[-0.01em]">{t("signUpTitle")}</h1>
-        <p className="text-muted mt-2 text-[15px] leading-relaxed">
-          {invited ? t("signUpSubtitleInvited") : t("signUpSubtitle")}
-        </p>
-      </div>
-      {invited ? null : (
-        <div className="border-border bg-surface rounded-xl border px-4 py-3.5 text-sm leading-relaxed">
-          <p className="font-medium">{t("inviteOnlyTitle")}</p>
-          <p className="text-muted mt-1">{t("inviteOnlyBody")}</p>
-          {call ? (
-            <a href={call.href} className="ai-trigger text-accent mt-2 inline-flex items-center gap-2 font-semibold">
-              <AnimatedIcon name="phone" size={16} />
-              {call.label}
-            </a>
-          ) : null}
+    <div>
+      <AuthHeading lead={t("signUpLead")} strong={t("signUpStrong")} />
+      {error ? (
+        <div className="mb-5">
+          <Alert tone="danger">{error}</Alert>
         </div>
-      )}
-      {error ? <Alert tone="danger">{error}</Alert> : null}
-      <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-        <Field id="name" name="name" autoComplete="name" label={t("name")} defaultValue={typed.name} required />
-        <Field
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          label={t("email")}
-          defaultValue={typed.email}
-          hint={invited ? undefined : t("emailHint")}
-          required
-        />
-        <PasswordField
-          id="password"
-          name="password"
-          autoComplete="new-password"
-          label={t("password")}
-          hint={t("passwordHint")}
-          error={tooShort ? t("errors.passwordTooShort") : undefined}
-          required
-        />
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? t("creating") : t("createAccount")}
-        </Button>
-      </form>
-      {social.length ? (
-        <>
-          <div className="text-muted flex items-center gap-3 text-xs">
-            <span className="bg-border h-px flex-1" />
-            {t("or")}
-            <span className="bg-border h-px flex-1" />
-          </div>
-          <SocialButtons buttons={social} callbackURL={next} />
-        </>
       ) : null}
-      <p className="border-border text-muted border-t pt-6 text-sm">
-        {t("haveAccount")}{" "}
-        <Link
-          href={`/sign-in?next=${encodeURIComponent(next)}`}
-          className="text-accent -my-3 inline-block py-3 font-semibold hover:underline"
-        >
-          {t("signIn")}
-        </Link>
-      </p>
+      <div className="flex flex-col gap-3.5">
+        {invited ? null : (
+          <>
+            <SocialButtons buttons={social} callbackURL={next} />
+            {social.length ? <OrDivider /> : null}
+          </>
+        )}
+        <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
+          <EmailEntry
+            open={step !== "choose"}
+            onOpen={() => setStep("email")}
+            value={typed.email}
+            onChange={(email) => setTyped((was) => ({ ...was, email }))}
+            inputRef={emailInput}
+            arrow={step === "email"}
+          />
+          {step === "details" ? (
+            <div className="animate-rise flex flex-col gap-5">
+              <Field
+                id="name"
+                name="name"
+                autoComplete="name"
+                label={t("name")}
+                ref={nameInput}
+                defaultValue={typed.name}
+                required
+              />
+              <PasswordField
+                id="password"
+                name="password"
+                autoComplete="new-password"
+                label={t("password")}
+                hint={t("passwordHint")}
+                error={tooShort ? t("errors.passwordTooShort") : undefined}
+                required
+              />
+              <Button type="submit" size="lg" disabled={pending}>
+                {pending ? t("creating") : t("createAccount")}
+              </Button>
+            </div>
+          ) : null}
+        </form>
+      </div>
+      <FinePrint>
+        <p>
+          {t.rich(invited ? "finePrintInvited" : "finePrintSignUp", {
+            privacy: (chunks) => (
+              <Link href="/privacy" className="hover:text-text underline underline-offset-2">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+        <p>
+          {t("haveAccount")}{" "}
+          <Link
+            href={`/sign-in?next=${encodeURIComponent(next)}`}
+            className="text-accent -my-3 inline-block py-3 font-semibold hover:underline"
+          >
+            {t("signIn")}
+          </Link>
+        </p>
+      </FinePrint>
     </div>
   );
 }

@@ -551,3 +551,18 @@
   background-color: var(--track);
   box-shadow: inset 0 0 0 1px var(--border);
 }
+
+/* ---------- Sign-in ---------- */
+
+/* The progress bar of the photograph on show; its length is set inline to the slide's. */
+@keyframes story-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@utility animate-story-fill {
+  animation: story-fill linear both;
+}

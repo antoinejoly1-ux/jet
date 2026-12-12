@@ -63,7 +63,6 @@
   },
   "auth": {
     "signInTitle": "Connexion",
-    "signInSubtitle": "Content de vous revoir. Connectez-vous pour suivre votre appareil, vos vols et vos factures.",
     "or": "ou",
     "email": "Courriel",
     "password": "Mot de passe",
@@ -76,7 +75,6 @@
     "createAccount": "Créer mon compte",
     "magicLinkSent": "Un lien de connexion a été envoyé à {email}.",
     "signUpTitle": "Créer votre compte",
-    "signUpSubtitle": "Le portail est réservé aux propriétaires et à l'équipe d'Univair.",
     "name": "Nom complet",
     "passwordHint": "Au moins 10 caractères.",
     "creating": "Création…",
@@ -108,12 +106,7 @@
     },
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
-    "magicLinkHint": "Pas de mot de passe à retenir : on vous envoie un lien qui vous connecte d'un clic.",
-    "signUpSubtitleInvited": "Choisissez un mot de passe. Votre invitation sera liée à ce compte dès que vous aurez confirmé votre courriel.",
-    "inviteOnlyTitle": "L'accès se fait sur invitation",
-    "inviteOnlyBody": "Utilisez le courriel où vous avez reçu votre invitation. Sans invitation, votre compte attendra que l'équipe le relie à votre appareil.",
     "emailHint": "Le même courriel que votre invitation.",
-    "callTeam": "Appeler l'équipe · {phone}",
     "resetInvalidTitle": "Ce lien ne fonctionne plus",
     "resetInvalidBody": "Les liens de réinitialisation expirent après une heure et ne servent qu'une fois. Demandez-en un nouveau : ça prend une seconde.",
     "requestNewLink": "Demander un nouveau lien",
@@ -121,7 +114,17 @@
     "wrongAddress": "Mauvaise adresse?",
     "startOver": "Recommencer",
     "continueWith": "Continuer avec {provider}",
-    "providerSoon": "La connexion avec {provider} arrive bientôt. Pour l'instant, utilisez votre courriel."
+    "providerSoon": "La connexion avec {provider} arrive bientôt. Pour l'instant, utilisez votre courriel.",
+    "signInLead": "Content de vous revoir.",
+    "signInStrong": "Votre avion vous attend.",
+    "signUpLead": "Bienvenue à bord.",
+    "signUpStrong": "Rejoignez le portail.",
+    "continueWithEmail": "Continuer avec un courriel",
+    "continue": "Continuer",
+    "emailPlaceholder": "vous@exemple.com",
+    "finePrintSignIn": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Le portail est réservé aux propriétaires et à l'équipe d'Univair, sur invitation.",
+    "finePrintSignUp": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. L'accès se fait sur invitation : utilisez le courriel qui l'a reçue, et l'équipe relie votre compte à votre avion.",
+    "finePrintInvited": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Votre invitation est reliée à ce compte dès que vous confirmez votre courriel."
   },
   "twoFactor": {
     "invalidCode": "Code invalide. Réessayez.",
@@ -1967,19 +1970,7 @@
     "admin": "Administration"
   },
   "authFrame": {
-    "footer": "Univair · Aéroport de Saint-Hubert, Québec",
-    "help": "Besoin d'aide? {phone}",
-    "privacy": "Confidentialité",
-    "signIn": {
-      "eyebrow": "Univair Management",
-      "light": "Votre appareil,",
-      "strong": "où qu'il soit."
-    },
-    "signUp": {
-      "eyebrow": "Bienvenue à bord",
-      "light": "Tout ce qui touche votre appareil,",
-      "strong": "en un seul endroit."
-    },
+    "footer": "Univair · Aéroport Montréal Métropolitain, Saint-Hubert",
     "invite": {
       "eyebrow": "Invitation",
       "light": "Votre place",
@@ -1999,7 +1990,23 @@
       "eyebrow": "Votre accès",
       "light": "Presque prêt.",
       "strong": "On s'occupe du reste."
-    }
+    },
+    "pill": "Sur invitation",
+    "story": {
+      "hangar": {
+        "title": "Entretenu entre chaque vol.",
+        "body": "Inspections, entretien et prochaine échéance de chaque avion, suivis par l'équipe Univair à Saint-Hubert."
+      },
+      "live": {
+        "title": "Savoir où il est. Maintenant.",
+        "body": "Suivez chaque vol en direct sur la carte, du démarrage à l'arrêt des moteurs."
+      },
+      "finances": {
+        "title": "Volez. On s'occupe du reste.",
+        "body": "Relevés, réserves et chaque dépense, expliqués mois après mois."
+      }
+    },
+    "callTeam": "Appeler l'équipe"
   },
   "welcome": {
     "metaTitle": "Bienvenue",
