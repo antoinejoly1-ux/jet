@@ -84,8 +84,8 @@ export async function checkRequestDatesAction(q: {
     if (other)
       return {
         tone: "warning",
-        text: other.ownerName
-          ? t("bookedBy", { range: span(other, day), name: other.ownerName })
+        text: other.ownerName?.trim()
+          ? t("bookedBy", { range: span(other, day), name: other.ownerName.trim() })
           : t("booked", { range: span(other, day) }),
       };
     const mine = c.periods.find((p) => p.mine);
