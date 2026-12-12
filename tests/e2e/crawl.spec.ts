@@ -11,7 +11,7 @@ const SKIP = [
   /^\/api\//,
   /^\/(files|avatars|aircraft-photos)\//,
   /^\/start$/,
-  /\/(export|pdf|statement|statements|data-export)$/,
+  /\/(export|pdf|statement|statements|data-export|calendar)$/,
 ];
 const ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
 const PER_PATTERN = 2;

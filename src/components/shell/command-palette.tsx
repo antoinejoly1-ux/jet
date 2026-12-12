@@ -162,7 +162,7 @@ export function CommandPalette() {
       >
         <AnimatedIcon name="search" size={16} />
         <span className="flex-1 truncate text-left">{t("open")}</span>
-        <kbd className="border-border bg-surface text-faint hidden rounded-md border px-1.5 font-sans text-[11px] leading-5 md:inline">
+        <kbd className="border-border bg-surface text-muted hidden rounded-md border px-1.5 font-sans text-[11px] leading-5 md:inline">
           ⌘K
         </kbd>
       </button>

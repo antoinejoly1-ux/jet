@@ -133,7 +133,10 @@ export function FlightForm({
       {requestId ? <input type="hidden" name="requestId" value={requestId} /> : null}
       {requestId && leg ? <input type="hidden" name="leg" value={leg} /> : null}
       {/* The clashes shown are the ones the dispatcher saw: saving keeps the flight as planned. */}
-      {conflicts.length ? <input type="hidden" name="conflictsSeen" value="1" /> : null}
+      {/* Saving again keeps the flight: the clash was shown, either live below or by the last save. */}
+      {conflicts.length || (state.status === "error" && state.code === "schedule_conflict") ? (
+        <input type="hidden" name="conflictsSeen" value="1" />
+      ) : null}
       <FormSection title={t("formSections.aircraft")} description={t("formSections.aircraftBody")}>
         <FieldRow>
           <SelectField

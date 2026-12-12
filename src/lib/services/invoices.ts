@@ -123,8 +123,9 @@ export async function listInvoicesPage(db: Db, actor: Actor, opts: ListOpts & { 
       .where(where),
   ]);
   const t = totals ?? { count: 0, receivableCents: 0, receivableCount: 0, overdueCents: 0, overdueCount: 0 };
-  // The payments of the rows that have any, for finance to see and correct them from the list.
-  const withPayments = rows.filter((r) => r.paidCents !== 0 || r.status === "paid").map((r) => r.id);
+  // The payments of the page's rows, cancelled ones included (they net to zero but stay on record),
+  // for finance to see and correct them from the list.
+  const withPayments = rows.map((r) => r.id);
   const payments = withPayments.length ? await paymentsOf(db, withPayments) : [];
   return {
     rows: rows.map((r) => ({

@@ -38,7 +38,7 @@ test("an owner requests a flight and dispatch plans it from the Requests queue",
   await owner.goto("/flights");
   const mine = owner.locator("#requests li").filter({ hasText: `CYHU → ${code}` });
   await expect(mine.first()).toBeVisible();
-  await expect(mine.first().getByText("Demandé", { exact: true }).first()).toBeVisible();
+  await expect(mine.first().getByText("Demandé", { exact: true }).filter({ visible: true })).toBeVisible();
 
   await signIn(page, "dispatch@jet.test");
   await page.goto("/admin/flights");

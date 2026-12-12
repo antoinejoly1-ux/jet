@@ -266,7 +266,12 @@ function PaymentDialog({
     if (next.status === "success") setRecorded(Number(String(d.get("amountCents") ?? "0")));
     return next;
   }, idle);
-  const [reverseState, reverseAction, reversing] = useActionState(reversePayment, idle);
+  // Once a payment is cancelled, the "recorded" note above would be out of date: it goes.
+  const [reverseState, reverseAction, reversing] = useActionState(async (s: FormState, d: FormData) => {
+    const next = await reversePayment(s, d);
+    if (next.status === "success") setRecorded(null);
+    return next;
+  }, idle);
   const tf = useTranslations("formErrors");
   const [amount, setAmount] = useState(((balance > 0 ? balance : 0) / 100).toFixed(2));
   // After a part payment the amount starts again from what's left.
