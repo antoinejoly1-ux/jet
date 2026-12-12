@@ -143,6 +143,14 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
                     <AreaChart
                       label={t("byMonth")}
                       values={s.months.map((m) => m.costCents)}
+                      points={s.months.map((m) => ({
+                        label: format.dateTime(new Date(Date.UTC(year, m.month - 1, 15)), {
+                          month: "long",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        }),
+                        value: money(m.costCents, s.currency),
+                      }))}
                       height={150}
                       className="block"
                     />

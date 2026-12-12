@@ -3,10 +3,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { LiveDot } from "@/components/ui/live-dot";
 import type { FlightDisplayStatus } from "@/lib/flight-status";
+import { formatHours } from "@/lib/format";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -26,26 +27,23 @@ export type TimelineFlight = {
   ownerName: string | null;
 };
 
-const ROW_H = 52;
-const ROW_GAP = 10;
-/** The tag pinned at take-off: photo, registration, route. */
-const TAG_W = 156;
+const ROW_H = 42;
+const ROW_GAP = 12;
+/** Room for the photo and the words: a short flight's label runs past its bar. */
+const TAG_W = 150;
 const RULER_H = 52;
 const MIN_ROWS = 2;
 
-const TAG: Record<FlightDisplayStatus, string> = {
-  in_flight: "border-live/45 bg-live/10",
-  scheduled: "border-border bg-surface-muted",
-  to_close: "border-warning/50 bg-warning/10",
-  completed: "border-border bg-surface-sunken text-muted",
+/**
+ * Each flight is a translucent bar from take-off to landing, so its length is
+ * how long it flies; the status tints it.
+ */
+const BAR: Record<FlightDisplayStatus, string> = {
+  in_flight: "border-live/60 bg-live/20",
+  scheduled: "border-accent/55 bg-accent/20",
+  to_close: "border-warning/60 bg-warning/20",
+  completed: "border-faint/35 bg-faint/15",
   cancelled: "border-border border-dashed bg-transparent opacity-60",
-};
-const LINE: Record<FlightDisplayStatus, string> = {
-  in_flight: "bg-live",
-  scheduled: "bg-accent",
-  to_close: "bg-warning",
-  completed: "bg-faint/50",
-  cancelled: "bg-border",
 };
 
 /**
@@ -57,7 +55,7 @@ function pack(flights: TimelineFlight[], x: (ms: number) => number) {
   const rows = new Map<string, number>();
   for (const f of [...flights].sort((a, b) => a.departs - b.departs)) {
     const start = x(f.departs);
-    const end = Math.max(x(f.lands), start + TAG_W) + 8;
+    const end = Math.max(x(f.lands), start + TAG_W) + 10;
     let row = ends.findIndex((e) => e <= start);
     if (row === -1) row = ends.push(0) - 1;
     ends[row] = end;
@@ -88,6 +86,7 @@ export function FlightTimeline({
   const t = useTranslations("timeline");
   const tf = useTranslations("flights.statuses");
   const format = useFormatter();
+  const locale = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const [dayW, setDayW] = useState(0);
   const [day, setDay] = useState(todayIndex);
@@ -121,31 +120,35 @@ export function FlightTimeline({
     scroller.current?.scrollTo({ left: target * dayW, behavior: reduceMotion() ? "auto" : "smooth" });
   };
 
-  // A mouse drags the strip like a dial and lets it coast; touch and trackpads scroll natively.
+  // The strip moves a whole day at a time, like a dial clicking into place: touch and trackpads
+  // snap natively (one day per swipe); a mouse drags it and, on release, it settles on the day
+  // the drag was heading for.
   const drag = useRef<{ x: number; left: number; moved: boolean; v: number; at: number } | null>(null);
-  const coast = useRef(0);
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || !scroller.current) return;
-    cancelAnimationFrame(coast.current);
-    drag.current = { x: e.clientX, left: scroller.current.scrollLeft, moved: false, v: 0, at: e.timeStamp };
+    const el = scroller.current;
+    if (e.pointerType !== "mouse" || e.button !== 0 || !el) return;
+    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false, v: 0, at: e.timeStamp };
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     const el = scroller.current;
     if (!d || !el) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
+    if (!d.moved && Math.abs(dx) > 4) {
+      d.moved = true;
+      el.style.scrollSnapType = "none";
+    }
     if (!d.moved) return;
     const next = d.left - dx;
-    const dt = Math.max(1, e.timeStamp - d.at);
-    d.v = (el.scrollLeft - next) / dt;
+    d.v = (next - el.scrollLeft) / Math.max(1, e.timeStamp - d.at);
     d.at = e.timeStamp;
     el.scrollLeft = next;
   };
   const endDrag = () => {
     const d = drag.current;
+    const el = scroller.current;
     drag.current = null;
-    if (!d?.moved) return;
+    if (!d?.moved || !el || !dayW) return;
     // The click that ends a drag doesn't open a flight.
     const swallow = (ev: MouseEvent) => {
       ev.preventDefault();
@@ -153,16 +156,17 @@ export function FlightTimeline({
     };
     window.addEventListener("click", swallow, { capture: true, once: true });
     setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
-    if (reduceMotion()) return;
-    let v = -d.v * 16;
-    const step = () => {
-      const el = scroller.current;
-      if (!el || Math.abs(v) < 0.5) return;
-      el.scrollLeft += v;
-      v *= 0.94;
-      coast.current = requestAnimationFrame(step);
+    const from = Math.round(d.left / dayW);
+    const moved = el.scrollLeft - d.left;
+    // A short flick or a fifth of a day is enough to click over to the next day.
+    const step = Math.abs(moved) > dayW * 0.2 || Math.abs(d.v) > 0.35 ? Math.sign(moved || d.v) : 0;
+    const target = Math.min(days - 1, Math.max(0, from + step));
+    el.scrollTo({ left: target * dayW, behavior: reduceMotion() ? "auto" : "smooth" });
+    const restore = () => {
+      el.style.scrollSnapType = "";
     };
-    coast.current = requestAnimationFrame(step);
+    if ("onscrollend" in el) el.addEventListener("scrollend", restore, { once: true });
+    else setTimeout(restore, 500);
   };
 
   /** Where a moment sits on the strip, in pixels from the first midnight. */
@@ -177,6 +181,11 @@ export function FlightTimeline({
   };
   const { rows, count } = pack(flights, x);
 
+  /** How long it flies: « 55 min » under an hour, else hours and minutes as everywhere else. */
+  const duration = (ms: number) => {
+    const minutes = Math.round(ms / 60_000);
+    return minutes < 60 ? `${minutes}${locale.startsWith("fr") ? " min" : "m"}` : formatHours(minutes, locale);
+  };
   const time = (ms: number) =>
     format.dateTime(new Date(ms), { hour: "numeric", minute: "2-digit", timeZone: OPERATOR_TIME_ZONE });
   const hourLabel = (ms: number) => format.dateTime(new Date(ms), { hour: "numeric", timeZone: OPERATOR_TIME_ZONE });
@@ -272,10 +281,19 @@ export function FlightTimeline({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
-        className="relative cursor-grab [scrollbar-width:none] overflow-x-auto overscroll-x-contain select-none focus-visible:outline-offset-[-2px] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+        className="relative cursor-grab snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain select-none focus-visible:outline-offset-[-2px] active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
       >
         {dayW ? (
           <div className="relative" style={{ width }}>
+            {/* One stop per day: the strip always comes to rest on a whole day. */}
+            {Array.from({ length: days }, (_, d) => (
+              <span
+                key={d}
+                aria-hidden
+                className="pointer-events-none absolute top-0 h-px w-px snap-start snap-always"
+                style={{ left: d * dayW }}
+              />
+            ))}
             {/* The flights, stacked only where they overlap. */}
             <ol className="relative" style={{ height: trackH }}>
               {flights.map((f) => {
@@ -300,41 +318,41 @@ export function FlightTimeline({
                       aria-label={label}
                       title={label}
                       draggable={false}
-                      className="group flex flex-col gap-1.5"
+                      className="group relative flex h-full items-center"
                     >
-                      {/* The tag at take-off. */}
+                      {/* The flight itself, take-off to landing, to scale. */}
                       <span
+                        aria-hidden
                         className={cn(
-                          "flex h-[38px] items-center gap-2 overflow-hidden rounded-full border p-[3px] pr-3 transition-[filter] group-hover:brightness-125",
-                          TAG[f.shown],
+                          "absolute inset-y-0 left-0 rounded-full border transition-[filter] group-hover:brightness-150",
+                          BAR[f.shown],
                         )}
-                        style={{ width: TAG_W }}
-                      >
-                        <span className="bg-surface-muted relative h-full w-11 shrink-0 overflow-hidden rounded-full">
+                        style={{ width: Math.max(w, ROW_H) }}
+                      />
+                      {/* The aircraft at the start, then where it's going and for how long. */}
+                      <span className="relative flex items-center gap-2 py-[3px] pl-[3px] whitespace-nowrap">
+                        <span className="bg-surface-muted ring-background relative size-9 shrink-0 overflow-hidden rounded-full ring-2">
                           <Image
                             src={f.photo}
                             unoptimized={f.uploaded}
                             alt=""
                             fill
-                            sizes="44px"
+                            sizes="36px"
                             className="object-cover"
                             draggable={false}
                           />
                         </span>
-                        <span className="min-w-0 leading-tight">
+                        <span className="leading-tight">
                           <span className="flex items-center gap-1.5 text-[12px] font-semibold">
                             {f.shown === "in_flight" ? <LiveDot className="size-1.5" /> : null}
-                            <span className={cn("truncate", f.shown === "cancelled" && "line-through")}>
-                              {f.registration}
-                            </span>
+                            <span className={cn(f.shown === "cancelled" && "line-through")}>{f.registration}</span>
                           </span>
-                          <span className="text-muted tabular block truncate text-[11px]">
-                            {f.from} → {f.to}
+                          <span className="text-text/85 tabular block text-[11px]">
+                            {f.from} → <span className="text-text font-semibold">{f.to}</span> ·{" "}
+                            {duration(f.lands - f.departs)}
                           </span>
                         </span>
                       </span>
-                      {/* The flight itself: take-off to landing, to scale. */}
-                      <span className={cn("block h-1 rounded-full", LINE[f.shown])} style={{ width: w }} />
                     </Link>
                   </li>
                 );

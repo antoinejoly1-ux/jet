@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProductMark } from "@/components/brand/logo";
+import { LogoHorizontal } from "@/components/brand/logo";
 
 /** Pages anyone can read, signed in or not: a calm single column under the wordmark. */
 export default function PublicLayout({ children }: { children: ReactNode }) {
@@ -9,7 +9,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header className="border-border border-b">
         <div className="mx-auto flex h-16 max-w-2xl items-center px-5 sm:px-6">
           <Link href="/" className="-m-1 p-1">
-            <ProductMark />
+            <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
           </Link>
         </div>
       </header>

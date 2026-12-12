@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { Star } from "@/components/brand/logo";
+import { LogoHorizontal } from "@/components/brand/logo";
 import { UserMenu } from "@/components/shell/user-menu";
 import { LocaleToggle } from "@/components/shell/locale-toggle";
 import { Toast } from "@/components/ui/toast";
@@ -22,12 +22,9 @@ export default async function PilotLayout({ children }: { children: ReactNode })
       <header className="border-border bg-background/85 sticky top-0 z-30 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 w-full max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/pilot" aria-label="Univair Management" className="text-text flex min-w-0 items-center gap-2.5">
-            <span aria-hidden className="bg-text text-background grid size-7 shrink-0 place-items-center rounded-lg">
-              <Star className="h-3 w-auto" />
-            </span>
-            <span aria-hidden className="flex min-w-0 flex-col leading-tight">
-              <span className="font-brand truncate text-[14px] font-medium tracking-[0.18em] uppercase">Univair</span>
-              <span className="text-faint truncate text-[11px]">{t("side")}</span>
+            <LogoHorizontal title="Univair" className="h-[17px] w-auto" />
+            <span aria-hidden className="text-faint border-border truncate border-l pl-2.5 text-[12px]">
+              {t("side")}
             </span>
           </Link>
           <div className="flex items-center gap-2">

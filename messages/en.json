@@ -16,7 +16,7 @@
       "invoices": "Invoices",
       "aircraft": "Fleet",
       "messages": "Messages",
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "maintenance": "Maintenance",
       "owners": "Owners",
       "invitations": "Invitations",
@@ -29,7 +29,7 @@
       "billing": "Billing"
     },
     "tabs": {
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "availability": "Calendar",
       "request": "Request",
       "owners": "Clients"
@@ -430,7 +430,7 @@
     "enable": "Turn on"
   },
   "adminDashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "subtitle": "The fleet and clients at a glance.",
     "owners": "Owners",
     "aircraft": "Aircraft",

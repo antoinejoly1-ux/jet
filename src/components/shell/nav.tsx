@@ -55,7 +55,7 @@ const ADMIN: Group[] = [
   {
     key: "operations",
     items: [
-      { href: "/admin", key: "dashboard", icon: "gauge", mobile: true },
+      { href: "/admin", key: "dashboard", icon: "home", mobile: true },
       { href: "/admin/aircraft", key: "aircraft", icon: "plane" },
       { href: "/admin/flights", key: "flights", icon: "planeTakeoff", mobile: true },
       { href: "/admin/maintenance", key: "maintenance", icon: "wrench" },

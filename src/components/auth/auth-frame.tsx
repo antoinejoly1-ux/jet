@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Logo } from "@/components/brand/logo";
+import { LogoHorizontal } from "@/components/brand/logo";
 import { env } from "@/lib/env";
 import { AuthPhoto } from "./auth-backdrop";
 import { LocaleToggle } from "@/components/shell/locale-toggle";
@@ -20,7 +20,7 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
       <div className="flex min-h-dvh flex-col px-5 py-5 sm:px-10 lg:px-14 xl:px-20">
         <header className="flex min-h-11 items-center justify-between gap-4">
           <Link href="/" className="text-text -m-1 inline-flex items-center p-1">
-            <Logo className="h-5 w-auto" title="Univair Management" />
+            <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
           </Link>
           <div className="flex items-center gap-3">
             <LocaleToggle />

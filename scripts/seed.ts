@@ -645,20 +645,15 @@ async function main() {
     return zonedLocalToUtc(`${d.toISOString().slice(0, 10)}T${hm}`)!;
   };
   const schedule: [number, number, string, string, string, number][] = [
-    // [aircraft, day, departs, from, to, minutes]
+    // [aircraft, day, departs, from, to, minutes]: a few a day across the five, never crowded.
     [2, 0, "06:10", "CYQB", "CYUL", 55],
-    [3, 0, "07:40", "CYHU", "CYOW", 50],
-    [2, 0, "10:00", "CYUL", "KBOS", 95],
-    [3, 0, "13:30", "CYOW", "CYYZ", 70],
-    [2, 0, "16:45", "KBOS", "CYQB", 105],
-    [3, 0, "19:15", "CYYZ", "CYHU", 85],
+    [3, 0, "09:30", "CYHU", "CYOW", 50],
+    [2, 0, "15:45", "CYUL", "KBOS", 95],
     [4, 1, "08:00", "KTEB", "CYUL", 80],
-    [2, 1, "09:30", "CYQB", "CYYZ", 100],
     [0, 1, "11:00", "KPBI", "CYHU", 205],
-    [3, 1, "14:00", "CYHU", "CYQB", 60],
-    [4, 1, "17:30", "CYUL", "TNCM", 270],
-    [2, 2, "07:15", "CYYZ", "CYUL", 75],
-    [3, 2, "12:45", "CYQB", "CYHU", 60],
+    [3, 1, "16:30", "CYHU", "CYQB", 60],
+    [2, 2, "07:15", "CYQB", "CYYZ", 100],
+    [3, 2, "13:45", "CYQB", "CYHU", 60],
   ];
   for (const [a, day, hm, from, to, minutes] of schedule) {
     const departsAt = dayAt(day, hm);
@@ -824,7 +819,7 @@ async function main() {
   const dispatch = await createLogin("dispatch@jet.test", "Danielle Morin", "dispatcher", staff2fa, tour);
   await createLogin("finance@jet.test", "Frédérique Dubé", "finance", false, tour);
   // The product owner's own way in: the full team view, with the role switcher to see every other account.
-  await createLogin("demo@jet.test", "Gabriel Fortier", "admin", staff2fa);
+  await createLogin("demo@jet.test", "Jordan Fortier", "admin", staff2fa);
   const owner = await createLogin("owner@jet.test", "Jean Tremblay", null);
   await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: owner.id, role: "owner" });
   // A brand-new owner (Hélène Fortin, King Air), to show the welcome tour on first sign-in.

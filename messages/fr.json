@@ -16,7 +16,7 @@
       "invoices": "Factures",
       "aircraft": "Nos avions",
       "messages": "Messages",
-      "dashboard": "Tableau de bord",
+      "dashboard": "Accueil",
       "maintenance": "Maintenance",
       "owners": "Propriétaires",
       "invitations": "Invitations",
@@ -29,7 +29,7 @@
       "billing": "Facturation"
     },
     "tabs": {
-      "dashboard": "Tableau",
+      "dashboard": "Accueil",
       "availability": "Calendrier",
       "request": "Demander",
       "owners": "Clients"
@@ -430,7 +430,7 @@
     "enable": "Activer"
   },
   "adminDashboard": {
-    "title": "Tableau de bord",
+    "title": "Accueil",
     "subtitle": "La flotte et les clients en un coup d'œil.",
     "owners": "Propriétaires",
     "aircraft": "Appareils",

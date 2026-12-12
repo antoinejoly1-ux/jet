@@ -10,7 +10,7 @@ import { unreadMessageCount } from "@/lib/services/messages";
 import { unreadNotificationCount } from "@/lib/services/notification-center";
 import { countReportsWaiting } from "@/lib/services/flight-reports";
 import { NotificationBell } from "./bell";
-import { Star } from "@/components/brand/logo";
+import { LogoHorizontal, Star } from "@/components/brand/logo";
 import { TeamReach } from "@/components/brand/team";
 import { env } from "@/lib/env";
 import { LocaleToggle } from "./locale-toggle";
@@ -25,22 +25,22 @@ import { Toast } from "@/components/ui/toast";
 const FINANCE_PAGES = ["finances", "invoices"];
 const OWNER_PAGES = ["home", "availability", "flights", "messages", "aircraft"];
 
-/** Univair's star in a dark rounded square, then the name: Mercury's company row. */
+/** The Univair horizontal lock-up (star, then UNIVAIR), in the text colour. */
 function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
   return (
     <Link
       href={side === "admin" ? "/admin" : "/"}
       aria-label="Univair Management"
-      className="text-text flex min-w-0 items-center gap-2.5 rounded-lg"
+      className="text-text flex min-w-0 items-center rounded-lg px-1"
     >
-      <span aria-hidden className="bg-text text-background grid size-7 shrink-0 place-items-center rounded-lg">
-        <Star className="h-3 w-auto" />
-      </span>
-      {compact ? null : (
-        <span aria-hidden className="flex min-w-0 flex-col leading-tight">
-          <span className="font-brand truncate text-[14px] font-medium tracking-[0.18em] uppercase">Univair</span>
-          <span className="text-muted truncate text-[11px]">Management</span>
-        </span>
+      {compact ? (
+        <>
+          {/* Narrow phones keep only the star: the top bar's actions need the room. */}
+          <Star title="Univair" className="h-3 w-auto min-[400px]:hidden" />
+          <LogoHorizontal title="Univair" className="hidden h-[15px] w-auto min-[400px]:block" />
+        </>
+      ) : (
+        <LogoHorizontal title="Univair" className="h-[22px] w-auto" />
       )}
     </Link>
   );

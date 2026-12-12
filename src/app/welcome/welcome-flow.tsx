@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { finishWelcomeAction, saveProfileAction } from "@/app/actions/profile";
 import { AvatarPicker } from "@/components/account/avatar-picker";
-import { Logo } from "@/components/brand/logo";
+import { LogoHorizontal } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { WelcomeAudience } from "@/lib/auth/welcome";
@@ -181,7 +181,7 @@ export function WelcomeFlow({
 
       <div className="flex flex-1 flex-col px-5 py-5 sm:px-10 lg:min-h-dvh lg:px-14 xl:px-20">
         <header className="hidden min-h-11 items-center lg:flex">
-          <Logo className="text-text h-5 w-auto" title="Univair Management" />
+          <LogoHorizontal className="text-text h-[18px] w-auto" title="Univair Management" />
         </header>
         {/* Progress: the step in words, thin segments, and "Passer" straight to the end. */}
         <div className="mx-auto flex w-full max-w-md items-center gap-4 lg:mt-10">
