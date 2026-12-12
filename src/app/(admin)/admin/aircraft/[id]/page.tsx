@@ -246,7 +246,7 @@ export default async function AircraftDetailPage({ params, searchParams }: PageP
                   <span className="tabular order-2 w-16 shrink-0 text-right text-xl font-normal tracking-[-0.01em] sm:order-3">
                     {pct(s.percentageBp)}
                   </span>
-                  <div className="order-3 -ml-2 flex basis-full flex-wrap items-center gap-1.5 pl-[52px] has-[form]:basis-full sm:order-2 sm:ml-0 sm:basis-auto sm:justify-end sm:pl-0">
+                  <div className="order-3 flex basis-full flex-wrap items-center gap-1.5 has-[form]:basis-full sm:order-2 sm:basis-auto sm:justify-end">
                     {s.logins === 0 && can(viewer, "owners:invite") ? (
                       <Button asChild size="sm" variant="secondary">
                         <Link href={`/admin/invitations?owner=${s.ownerId}`}>
