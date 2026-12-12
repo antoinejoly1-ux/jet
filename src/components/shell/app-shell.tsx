@@ -18,7 +18,7 @@ import { BottomTabs, FloatingAction, Sidebar, type Fab, type Side } from "./nav"
 import { CommandPalette } from "./command-palette";
 import { SideToggle } from "./side-toggle";
 import { UserMenu } from "./user-menu";
-import { readFlash } from "@/lib/flash";
+import { CONFIRM_FLASHES, readFlash } from "@/lib/flash";
 import { telHref } from "@/lib/phone";
 import { Toast } from "@/components/ui/toast";
 
@@ -153,7 +153,15 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
             {children}
           </main>
         </div>
-        {toast ? <Toast id={toast} message={tToast(toast)} closeLabel={tToast("close")} /> : null}
+        {toast ? (
+          <Toast
+            key={toast}
+            id={toast}
+            message={tToast(toast)}
+            closeLabel={tToast("close")}
+            variant={CONFIRM_FLASHES.includes(toast) ? "confirm" : "toast"}
+          />
+        ) : null}
         <BottomTabs side={side} badges={badges} hidden={hidden} footer={side === "client" ? <TeamReach /> : null} />
       </div>
     </>

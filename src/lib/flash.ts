@@ -27,6 +27,9 @@ export const FLASHES = [
 ] as const;
 export type Flash = (typeof FLASHES)[number];
 
+/** Decisive actions get the centred confirmation with a check, not the quiet line at the bottom. */
+export const CONFIRM_FLASHES: readonly Flash[] = ["reportApproved", "reportReturned", "invoiceIssued"];
+
 export async function flash(key: Flash) {
   (await cookies()).set(FLASH_COOKIE, key, { path: "/", maxAge: 30, sameSite: "lax" });
 }

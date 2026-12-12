@@ -6,11 +6,10 @@ import { FlightTimeline, type TimelineFlight } from "@/components/flights/flight
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { FleetLive } from "@/components/tracking/fleet-live";
 import { AnimatedIcon, type AnimatedIconName } from "@/components/animated-icons/AnimatedIcon";
-import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { dayStart } from "@/lib/availability-days";
-import { getAdminQueue, getAdminStats, type QueueKey } from "@/lib/services/dashboard";
+import { getAdminQueue, type QueueKey } from "@/lib/services/dashboard";
 import { listFlights } from "@/lib/services/flights";
 import { getFleetLive } from "@/lib/services/tracking";
 import { OPERATOR_TIME_ZONE, zonedDay } from "@/lib/time";
@@ -30,13 +29,11 @@ export default async function AdminDashboardPage() {
   const dayStarts = Array.from({ length: DAYS_BEFORE + DAYS_AFTER + 2 }, (_, i) =>
     dayStart(shiftDay(today, i - DAYS_BEFORE)),
   );
-  const [stats, fleet, flights, queue] = await Promise.all([
-    getAdminStats(db, viewer, dayStarts[DAYS_BEFORE]!),
+  const [fleet, flights, queue] = await Promise.all([
     getFleetLive(db, viewer),
     listFlights(db, viewer, { from: new Date(dayStarts[0]!.getTime() - 86_400_000), to: dayStarts.at(-1)! }),
     getAdminQueue(db, viewer),
   ]);
-  const airborne = fleet.filter((a) => a.state === "in_flight").length;
   const firstName = viewer.name.split(" ")[0] ?? "";
   const hour = Number(
     new Intl.DateTimeFormat("en-CA", { hour: "numeric", hourCycle: "h23", timeZone: OPERATOR_TIME_ZONE }).format(now),
@@ -62,10 +59,12 @@ export default async function AdminDashboardPage() {
     };
   });
 
+  // One screen, no scrolling on a desktop: the queue, the map with the fleet beside it and the
+  // day's timeline. The map takes whatever height the rest leaves (never less than it needs).
   return (
-    <div className="flex flex-col gap-8 sm:gap-10">
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-10rem)] lg:min-h-[680px]">
       <header className="animate-rise">
-        <h1 className="text-[28px] leading-9 font-normal tracking-[-0.015em] text-balance sm:text-[32px] sm:leading-10">
+        <h1 className="text-[26px] leading-9 font-normal tracking-[-0.015em] text-balance sm:text-[28px]">
           {t(hour >= 18 ? "greetingEvening" : "greeting", { name: firstName })}{" "}
           <span className="text-muted">{t("greetingRest")}</span>
         </h1>
@@ -73,7 +72,7 @@ export default async function AdminDashboardPage() {
 
       <Queue rows={queue} />
 
-      <FleetLive initial={fleet} />
+      <FleetLive initial={fleet} className="lg:min-h-0 lg:flex-1" />
 
       <FlightTimeline
         flights={timeline}
@@ -81,17 +80,6 @@ export default async function AdminDashboardPage() {
         todayIndex={DAYS_BEFORE}
         now={now.getTime()}
       />
-
-      <section aria-labelledby="glance-title">
-        <h2 id="glance-title" className="sr-only">
-          {t("atAGlance")}
-        </h2>
-        <InstrumentStrip className="lg:grid-cols-3 [&>:last-child]:col-span-2 lg:[&>:last-child]:col-span-1">
-          <Instrument label={t("inTheAir")} value={airborne} caption={t("ofFleet", { total: fleet.length })} />
-          <Instrument label={t("flightsThisWeek")} value={stats.flightsThisWeek} href="/admin/flights" />
-          <Instrument label={t("inMaintenance")} value={stats.inMaintenance} href="/admin/maintenance" />
-        </InstrumentStrip>
-      </section>
     </div>
   );
 }
@@ -146,22 +134,13 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
   const t = await getTranslations("adminDashboard.queue");
   const order = { urgent: 0, todo: 1, later: 2 } as const;
   const sorted = [...rows].sort((a, b) => order[QUEUE_LEVEL[a.key]] - order[QUEUE_LEVEL[b.key]]);
-  const urgent = rows.filter((r) => QUEUE_LEVEL[r.key] === "urgent").length;
   return (
     <section aria-labelledby="queue-title">
-      <div className="mb-2.5 flex items-baseline gap-3">
-        <h2 id="queue-title" className="text-[15px] leading-6 font-medium">
-          {t("title")}
-        </h2>
-        {rows.length ? (
-          <p className="text-muted text-[13px]">
-            {t("summary", { count: rows.length })}
-            {urgent ? <span className="text-danger"> · {t("urgentCount", { count: urgent })}</span> : null}
-          </p>
-        ) : null}
-      </div>
+      <h2 id="queue-title" className="sr-only">
+        {t("title")}
+      </h2>
       {rows.length === 0 ? (
-        <p className="bg-surface border-border shadow-card text-muted flex items-center gap-3 rounded-xl border px-5 py-4 text-sm">
+        <p className="bg-surface border-border shadow-card text-muted flex items-center gap-3 rounded-lg border px-3 py-1.5 text-sm">
           <span className="bg-success/12 text-success flex size-8 items-center justify-center rounded-md">
             <CheckCircle2 className="size-4" strokeWidth={1.75} aria-hidden />
           </span>
@@ -176,7 +155,7 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
                 <Link
                   href={href as Route}
                   className={cn(
-                    "group ai-trigger bg-surface hover:bg-surface-sunken flex h-full items-center gap-3 rounded-lg border py-2 pr-2.5 pl-2 transition-colors",
+                    "group ai-trigger bg-surface hover:bg-surface-sunken flex h-full items-center gap-3 rounded-lg border py-1.5 pr-2.5 pl-1.5 transition-colors",
                     level === "urgent" ? "border-danger/35" : "border-border",
                   )}
                 >
@@ -185,7 +164,10 @@ async function Queue({ rows }: { rows: { key: QueueKey; count: number; href: str
                   >
                     <AnimatedIcon name={QUEUE_ICON[key]} size={16} />
                   </span>
-                  <span className="min-w-0 flex-1 text-[13px] leading-snug">
+                  <span
+                    className="min-w-0 flex-1 truncate text-[13px] leading-snug"
+                    title={`${count} ${t(key, { count })}`}
+                  >
                     <span className="tabular text-text font-semibold">{count}</span>{" "}
                     <span className="text-muted">{t(key, { count })}</span>
                     {level === "urgent" ? <span className="sr-only"> ({t("urgent")})</span> : null}

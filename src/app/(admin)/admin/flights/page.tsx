@@ -1,9 +1,11 @@
 import { ChevronRight, Clock, PlaneTakeoff, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AircraftFilter, ScrollIntoView } from "@/components/admin/flight-filters";
 import { FlightRowActions } from "@/components/admin/flight-row-actions";
+import { RouteCodes } from "@/components/flights/route-codes";
 import { FilterPills, Toolbar } from "@/components/admin/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { formatHours } from "@/lib/format";
+import { airport } from "@/lib/airports";
 import { listAircraft } from "@/lib/services/aircraft";
 import { listFlights } from "@/lib/services/flights";
 import { type FlightDisplayStatus, FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
@@ -220,6 +223,21 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
                     statusLabel={t(`statuses.${shown(f)}`)}
                     synced={f.source === "sync" ? t("synced") : null}
                     planned={planned(f)}
+                    route={
+                      // What's been flown reads as a boarding pass: codes, cities, time in the air.
+                      view === "past" ? (
+                        <RouteCodes
+                          from={f.fromAirport}
+                          to={f.toAirport}
+                          fromCity={airport(f.fromAirport)?.city}
+                          toCity={airport(f.toAirport)?.city}
+                          duration={
+                            f.flightMinutes || planned(f) ? formatHours(f.flightMinutes ?? planned(f)!, locale) : null
+                          }
+                          muted={f.status === "cancelled"}
+                        />
+                      ) : undefined
+                    }
                   />
                 ))}
               </ul>
@@ -306,6 +324,7 @@ function FlightRow({
   statusLabel,
   synced,
   planned,
+  route,
   wideTime = false,
 }: {
   f: Row;
@@ -318,6 +337,8 @@ function FlightRow({
   statusLabel: string;
   synced: string | null;
   planned: number | null;
+  /** Drawn in place of « CYHU → KTEB » (which stays as the link's words for screen readers). */
+  route?: ReactNode;
   wideTime?: boolean;
 }) {
   const departed = status === "in_flight" || status === "to_close";
@@ -339,15 +360,33 @@ function FlightRow({
       >
         {time}
       </span>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1",
+          // The boarding-pass route needs the row's width on a phone: it gets a line of its own.
+          route && "order-last basis-full lg:order-none lg:basis-auto",
+        )}
+      >
         <Link
           href={`/admin/flights/${f.id}`}
           className={cn(
             "font-medium whitespace-nowrap after:absolute after:inset-0",
+            route && "block max-w-[264px] min-w-0 flex-1 font-normal sm:max-w-[340px]",
             f.status === "cancelled" && "text-muted line-through",
           )}
         >
-          {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
+          {route ? (
+            <>
+              <span className="sr-only">
+                {f.fromAirport} → {f.toAirport}
+              </span>
+              {route}
+            </>
+          ) : (
+            <>
+              {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
+            </>
+          )}
         </Link>
         <Badge tone={FLIGHT_STATUS_TONE[status]}>{statusLabel}</Badge>
         {synced ? <Badge>{synced}</Badge> : null}
@@ -361,7 +400,13 @@ function FlightRow({
         <span className="block truncate text-sm">{owner}</span>
         {flown ? <span className="text-muted block truncate text-xs">{flown}</span> : null}
       </span>
-      <div className={cn("relative z-10 flex shrink-0 justify-end lg:min-w-44", canWrite ? "" : "lg:w-44")}>
+      <div
+        className={cn(
+          "relative z-10 flex shrink-0 justify-end lg:min-w-44",
+          canWrite ? "" : "lg:w-44",
+          route && "ml-auto lg:ml-0",
+        )}
+      >
         {canWrite ? (
           <FlightRowActions
             id={f.id}

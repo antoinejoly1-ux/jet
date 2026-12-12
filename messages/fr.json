@@ -440,11 +440,7 @@
     "pendingInvitations": "Invitations en attente",
     "accountsWaiting": "Comptes créés, sans accès",
     "flightsToday": "Vols aujourd'hui",
-    "flightsThisWeek": "Vols cette semaine",
-    "inMaintenance": "Appareils en maintenance",
     "ownersWithoutAccess": "Propriétaires jamais invités",
-    "inTheAir": "Appareils en vol",
-    "ofFleet": "sur {total} appareils",
     "queue": {
       "title": "À traiter",
       "empty": "Rien à traiter pour l'instant. Belle journée.",
@@ -458,11 +454,8 @@
       "flightReports": "{count, plural, one {rapport de vol à vérifier} other {rapports de vol à vérifier}}",
       "toInvoice": "{count, plural, one {vol approuvé à facturer} other {vols approuvés à facturer}}",
       "overdueInvoices": "{count, plural, one {facture en retard de paiement} other {factures en retard de paiement}}",
-      "summary": "{count, plural, one {# sujet} other {# sujets}}",
-      "urgentCount": "{count, plural, one {# urgent} other {# urgents}}",
       "urgent": "Urgent"
     },
-    "atAGlance": "La flotte en chiffres",
     "greeting": "Bonjour {name},",
     "greetingEvening": "Bonsoir {name},",
     "greetingRest": "voici tout ce qui se passe aujourd'hui."
@@ -838,6 +831,11 @@
       "operationsBody": "Sa base, son statut et son transpondeur pour le suivi en vol.",
       "ownership": "Propriété",
       "ownershipBody": "La société qui détient l’appareil et facture ses propriétaires."
+    },
+    "layout": {
+      "label": "Affichage",
+      "list": "Liste",
+      "grid": "Grille"
     }
   },
   "team": {
@@ -1151,6 +1149,16 @@
       "count": "{count, plural, =0 {Aucune entrée} one {# entrée} other {# entrées}}",
       "entries": "Entrées affichées",
       "truncated": "Les plus récentes seulement"
+    },
+    "openInvoice": "{label}, ouvrir la facture {number}",
+    "openDetails": "{label}, détails",
+    "closeDetails": "Fermer",
+    "detail": {
+      "source": "Origine",
+      "manual": "Saisie manuelle",
+      "importedRef": "Importée · {ref}",
+      "by": "Saisie par",
+      "status": "Statut"
     }
   },
   "budgets": {
@@ -2869,7 +2877,6 @@
     "region": "Les vols, de minuit à minuit",
     "flightLabel": "{from} → {to}, {registration}, {departs} à {lands}, {status}",
     "hint": "Faites glisser la frise : elle passe d'un jour à l'autre comme un cadran.",
-    "schedule": "Programme",
     "flying": "{count, plural, one {# en vol} other {# en vol}}"
   },
   "localeToggle": {

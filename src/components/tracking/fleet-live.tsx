@@ -20,7 +20,7 @@ const POLL_MS = 20_000;
  * The back office's live view: the map with every aircraft where it is now,
  * and beside it the fleet, what's flying first, each with its photo.
  */
-export function FleetLive({ initial }: { initial: AircraftLive[] }) {
+export function FleetLive({ initial, className }: { initial: AircraftLive[]; className?: string }) {
   const t = useTranslations("live");
   const locale = lang(useLocale());
   const router = useRouter();
@@ -48,8 +48,11 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
   );
 
   return (
-    <section aria-labelledby="fleet-live" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="border-border bg-surface-sunken shadow-card relative h-64 overflow-hidden rounded-xl border sm:h-80 lg:h-[440px]">
+    <section
+      aria-labelledby="fleet-live"
+      className={cn("grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]", className)}
+    >
+      <div className="border-border bg-surface-sunken shadow-card relative h-64 overflow-hidden rounded-xl border sm:h-80 lg:h-full">
         <MapCanvas
           aircraft={fleet}
           locale={locale}
@@ -57,7 +60,7 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
           onSelect={(id) => router.push(`/admin/aircraft/${id}`)}
         />
       </div>
-      <div className="border-border bg-surface shadow-card flex flex-col rounded-xl border p-5 lg:h-[440px]">
+      <div className="border-border bg-surface shadow-card flex flex-col rounded-xl border p-4 lg:h-full lg:min-h-0">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="fleet-live" className="text-[15px] leading-6 font-medium">
             {t("fleetTitle")}
@@ -67,12 +70,12 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
             {t("airborneCount", { count: airborne, total: fleet.length })}
           </p>
         </div>
-        <ul className="mt-3 flex min-h-0 flex-col gap-1 overflow-y-auto">
+        <ul className="-mx-1 mt-2 flex min-h-0 flex-col gap-0.5 overflow-y-auto px-1">
           {sorted.map((a) => (
             <li key={a.aircraftId}>
               <Link
                 href={`/admin/aircraft/${a.aircraftId}`}
-                className="group hover:bg-surface-sunken -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors"
+                className="group hover:bg-surface-sunken -mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors"
               >
                 <span className="bg-surface-muted relative size-10 shrink-0 overflow-hidden rounded-lg">
                   <Image
@@ -98,7 +101,7 @@ export function FleetLive({ initial }: { initial: AircraftLive[] }) {
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium">
+                  <span className="block truncate text-sm font-medium">
                     {a.registration} <span className="text-muted font-normal">· {a.model}</span>
                   </span>
                   {a.state === "in_flight" ? (

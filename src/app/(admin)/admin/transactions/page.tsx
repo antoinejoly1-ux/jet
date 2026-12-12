@@ -1,8 +1,10 @@
 import { ClipboardList } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { shareOptions } from "@/components/admin/share-options";
 import { AddTransactionForm, ReverseButton } from "@/components/admin/transaction-forms";
+import { TransactionDetail } from "@/components/admin/transaction-detail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -168,19 +170,57 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
               <ul className="divide-border divide-y">
                 {rows.map((r) => {
                   const category = r.categoryFr ? (locale === "en" ? r.categoryEn : r.categoryFr) : null;
+                  const label = r.description ?? category ?? t(`kinds.${r.kind}`);
+                  const amount = formatMoney(r.amountCents, r.currency, locale);
                   return (
                     <li
                       key={r.id}
-                      className="hover:bg-surface-sunken grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors last:rounded-b-xl md:grid-cols-[96px_minmax(0,1fr)_minmax(0,0.8fr)_120px_112px] md:px-5"
+                      className="hover:bg-surface-sunken relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors last:rounded-b-xl md:grid-cols-[96px_minmax(0,1fr)_minmax(0,0.8fr)_120px_112px] md:px-5"
                     >
                       <span className="text-muted tabular hidden text-[13px] md:block">{day(r.occurredOn)}</span>
                       <div className="min-w-0">
-                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
-                          <span className="min-w-0 truncate">{r.description ?? category ?? t(`kinds.${r.kind}`)}</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                          {/* The whole row opens where the entry came from: its invoice, else its details. */}
+                          {r.invoiceId ? (
+                            <Link
+                              href={`/admin/invoices/${r.invoiceId}`}
+                              aria-label={t("openInvoice", { label, number: r.invoiceNumber ?? "" })}
+                              className="row-link min-w-0 truncate"
+                            >
+                              {label}
+                            </Link>
+                          ) : (
+                            <TransactionDetail
+                              label={label}
+                              title={label}
+                              amount={amount}
+                              openLabel={t("openDetails", { label })}
+                              closeLabel={t("closeDetails")}
+                              facts={[
+                                { term: t("date"), value: day(r.occurredOn) },
+                                { term: t("kind"), value: t(`kinds.${r.kind}`) },
+                                ...(category ? [{ term: t("category"), value: category }] : []),
+                                { term: t("share"), value: `${r.registration} · ${r.ownerName}` },
+                                {
+                                  term: t("detail.source"),
+                                  value:
+                                    r.source === "import"
+                                      ? r.externalId
+                                        ? t("detail.importedRef", { ref: r.externalId })
+                                        : t("imported")
+                                      : t("detail.manual"),
+                                },
+                                ...(r.createdByName ? [{ term: t("detail.by"), value: r.createdByName }] : []),
+                                ...(r.reversesId || r.reversedById
+                                  ? [{ term: t("detail.status"), value: t(r.reversesId ? "reversal" : "reversed") }]
+                                  : []),
+                              ]}
+                            />
+                          )}
                           {r.source === "import" ? <Badge>{t("imported")}</Badge> : null}
                           {r.reversesId ? <Badge tone="warning">{t("reversal")}</Badge> : null}
                           {r.reversedById ? <Badge>{t("reversed")}</Badge> : null}
-                        </p>
+                        </div>
                         <p className="text-muted mt-0.5 truncate text-[13px]">
                           <span className="md:hidden">{day(r.occurredOn)} · </span>
                           {t(`kinds.${r.kind}`)}
@@ -202,10 +242,10 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/adm
                           r.reversedById && "text-faint line-through",
                         )}
                       >
-                        {formatMoney(r.amountCents, r.currency, locale)}
+                        {amount}
                       </span>
                       {canWrite && !r.reversesId && !r.reversedById ? (
-                        <div className="[&>button]:text-muted [&>button:hover]:text-text col-span-2 -my-1 flex justify-end has-[form]:justify-start md:col-span-1 md:has-[form]:col-span-5 md:has-[form]:justify-end">
+                        <div className="[&>button]:text-muted [&>button:hover]:text-text pointer-events-none relative z-10 col-span-2 -my-1 flex justify-end has-[form]:justify-start md:col-span-1 md:has-[form]:col-span-5 md:has-[form]:justify-end [&>*]:pointer-events-auto">
                           <ReverseButton action={reverseTransactionAction.bind(null, r.id)} />
                         </div>
                       ) : null}

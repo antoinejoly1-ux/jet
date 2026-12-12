@@ -331,6 +331,59 @@
   }
 }
 
+/*
+ * A whole row that opens something: the link (or button) inside stretches over its
+ * nearest positioned ancestor, the row; other controls in the row sit above it (relative z-10).
+ */
+@utility row-link {
+  cursor: pointer;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::after {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: 0.75rem;
+  }
+}
+
+/* A confirmation card: it settles in with a slight scale, its check draws itself, then it fades. */
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+@utility animate-confirm-in {
+  animation: confirm-in 0.32s var(--ease-out) both;
+}
+@keyframes confirm-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@utility animate-confirm-out {
+  animation: confirm-out 0.24s ease-in both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@utility animate-check-draw {
+  stroke-dasharray: 1;
+  animation: check-draw 0.42s 0.14s var(--ease-out) both;
+}
+
 /* A live dot: a solid centre and a ring that keeps breathing. */
 @keyframes live-ping {
   0% {
