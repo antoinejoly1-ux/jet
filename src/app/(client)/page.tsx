@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { TeamFaces } from "@/components/brand/team";
 import { ContactButtons } from "@/components/common/contact-buttons";
 import { DateLeaf } from "@/components/flights/date-leaf";
+import { OwnerRequestRows } from "@/components/flights/owner-requests";
 import { RouteLabel } from "@/components/flights/route-label";
 import { RequestFlightButton } from "@/components/flights/request-flight";
 import { DAY_DOT, DAY_FILL } from "@/components/operations/day-status";
@@ -159,7 +160,7 @@ export default async function HomePage() {
 
       {/* Mercury's widgets: two columns of cards, the wide one on the left. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <UpcomingFlights flights={flights.upcoming.slice(0, 4)} requests={requests} />
+        <UpcomingFlights flights={flights.upcoming.slice(0, 4)} requests={requests.slice(0, 3)} />
         {money.length ? (
           <>
             {money.map((x) => (
@@ -543,7 +544,6 @@ async function UpcomingFlights({
   requests: Awaited<ReturnType<typeof listOpenFlightRequests>>;
 }) {
   const t = await getTranslations("home");
-  const tr = await getTranslations("requestFlight");
   const format = await getFormatter();
   const now = new Date();
   const month = (d: Date) => format.dateTime(d, { month: "short" }).replace(".", "");
@@ -557,25 +557,7 @@ async function UpcomingFlights({
       ) : (
         <ul className="divide-border -mx-2 -mb-2 divide-y">
           {/* Asked for, not yet confirmed: shown first so the owner knows it was heard. */}
-          {requests.map((r) => {
-            const d = new Date(`${r.date}T12:00:00`);
-            return (
-              <li key={r.id} className="flex items-center gap-4 px-2 py-3">
-                <DateLeaf month={month(d)} day={format.dateTime(d, { day: "numeric" })} pending />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">
-                    <RouteLabel from={r.from} to={r.to} />
-                  </p>
-                  <p className="text-muted mt-0.5 text-[13px]">
-                    {tr("pendingHint")} · <span className="whitespace-nowrap">{r.registration}</span>
-                  </p>
-                </div>
-                <Badge tone="warning" className="hidden sm:inline-flex">
-                  {tr("pending")}
-                </Badge>
-              </li>
-            );
-          })}
+          <OwnerRequestRows requests={requests} compact />
           {flights.map((f) => {
             const flying = f.status === "scheduled" && f.departsAt <= now;
             return (
@@ -650,6 +632,7 @@ const NOTICE_ICON: Record<string, AnimatedIconName> = {
   "maintenance.planned": "wrench",
   "message.from_dispatch": "chat",
   "flight.confirmed": "planeTakeoff",
+  "flight.declined": "planeTakeoff",
 };
 
 /** "Activité": what happened lately, as quiet rows in a card (Mercury's recent transactions). */

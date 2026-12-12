@@ -5,6 +5,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { LiveDot } from "@/components/ui/live-dot";
 import { DateLeaf } from "@/components/flights/date-leaf";
+import { OwnerRequestRows } from "@/components/flights/owner-requests";
 import { RequestFlightButton } from "@/components/flights/request-flight";
 import { RouteLabel } from "@/components/flights/route-label";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,7 +16,7 @@ import { db } from "@/lib/db";
 import { formatHours } from "@/lib/format";
 import { listOpenFlightRequests } from "@/lib/services/flight-requests";
 import { listOwnerFlights } from "@/lib/services/flights";
-import { OPERATOR_TIME_ZONE, zonedLocalToUtc } from "@/lib/time";
+import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -62,10 +63,10 @@ export default async function OwnerFlightsPage() {
   const monthTitle = (key: string) =>
     format.dateTime(new Date(`${key}-15T12:00:00Z`), { month: "long", year: "numeric", timeZone: "UTC" });
 
-  const monthHeader = (title: string, count: number) => (
+  const monthHeader = (title: string, count: number, counted = t("count", { count })) => (
     <div className="bg-sidebar border-border flex h-10 items-center justify-between border-b px-5 text-[13px]">
       <span className="font-medium first-letter:uppercase">{title}</span>
-      <span className="text-muted">{t("count", { count })}</span>
+      <span className="text-muted">{counted}</span>
     </div>
   );
 
@@ -151,33 +152,13 @@ export default async function OwnerFlightsPage() {
             {t("upcoming")}
           </h2>
           {requests.length ? (
-            <div className="bg-surface border-border shadow-card overflow-hidden rounded-xl border">
-              {monthHeader(t("requestsTitle"), requests.length)}
+            <div
+              id="requests"
+              className="bg-surface border-border shadow-card scroll-mt-28 overflow-hidden rounded-xl border"
+            >
+              {monthHeader(t("requestsTitle"), requests.length, tr("count", { count: requests.length }))}
               <ul className="divide-border divide-y">
-                {requests.map((r) => {
-                  const d = new Date(`${r.date}T12:00:00`);
-                  return (
-                    <li
-                      key={r.id}
-                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-3.5"
-                    >
-                      <DateLeaf month={leafMonth(d)} day={format.dateTime(d, { day: "numeric" })} pending />
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium">
-                          <RouteLabel from={r.from} to={r.to} />
-                        </p>
-                        <p className="text-muted mt-0.5 text-[13px] first-letter:uppercase">
-                          {format.dateTime(d, { weekday: "long", day: "numeric", month: "long" })}
-                          {r.time
-                            ? ` · ${format.dateTime(zonedLocalToUtc(`${r.date}T${r.time}`)!, { hour: "numeric", minute: "2-digit" })}`
-                            : ""}{" "}
-                          · <span className="whitespace-nowrap">{r.registration}</span>
-                        </p>
-                      </div>
-                      <Badge tone="warning">{tr("pending")}</Badge>
-                    </li>
-                  );
-                })}
+                <OwnerRequestRows requests={requests} />
               </ul>
             </div>
           ) : null}

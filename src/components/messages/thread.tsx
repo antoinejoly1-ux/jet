@@ -38,38 +38,64 @@ async function FlightRequestCard({
   const format = await getFormatter();
   const date = (d: string) =>
     format.dateTime(new Date(`${d}T12:00:00`), { weekday: "short", day: "numeric", month: "long" });
-  const scheduled = meta.status === "scheduled";
+  const at = (d: string, time: string | null | undefined) =>
+    time ? format.dateTime(zonedLocalToUtc(`${d}T${time}`)!, { hour: "numeric", minute: "2-digit" }) : null;
+  const stage =
+    meta.status === "requested" && meta.flightId
+      ? "outboundPlanned"
+      : meta.status === "requested"
+        ? "requested"
+        : meta.status;
+  const tone = {
+    requested: "warning",
+    outboundPlanned: "accent",
+    scheduled: "success",
+    declined: "danger",
+    withdrawn: "neutral",
+  } as const;
+  const open = meta.status === "requested";
   return (
     <div className="border-border bg-surface shadow-card w-72 max-w-full rounded-xl border p-4 text-left sm:w-80">
       <p className="text-muted flex items-center gap-2 text-[13px]">
         <PlaneTakeoff className="size-3.5" strokeWidth={1.75} aria-hidden />
         {t("title")} · {meta.registration}
       </p>
-      <p className="mt-2.5 text-xl leading-7 tracking-[-0.01em]">
+      <p
+        className={cn(
+          "mt-2.5 text-xl leading-7 tracking-[-0.01em]",
+          (meta.status === "withdrawn" || meta.status === "declined") && "text-muted line-through",
+        )}
+      >
         {meta.from} <span className="text-muted">→</span> {meta.to}
       </p>
       <p className="text-muted mt-2 flex items-center gap-2 text-sm">
         <CalendarClock className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
         <span className="first-letter:uppercase">
-          {date(meta.date)} ·{" "}
-          {meta.time
-            ? format.dateTime(zonedLocalToUtc(`${meta.date}T${meta.time}`)!, { hour: "numeric", minute: "2-digit" })
-            : t("flexible")}
+          {date(meta.date)} · {at(meta.date, meta.time) ?? t("flexible")}
         </span>
       </p>
       {meta.returnDate ? (
-        <p className="text-muted mt-1 pl-5.5 text-sm">{t("return", { date: date(meta.returnDate) })}</p>
+        <p className="text-muted mt-1 pl-5.5 text-sm">
+          {t("return", {
+            date: [date(meta.returnDate), at(meta.returnDate, meta.returnTime)].filter(Boolean).join(" · "),
+          })}
+        </p>
       ) : null}
       <p className="text-muted mt-1 flex items-center gap-2 text-sm">
         <Users className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
         {t("passengers", { count: meta.passengers })}
       </p>
       {meta.notes ? <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap">{meta.notes}</p> : null}
+      {meta.status === "declined" && meta.declineReason ? (
+        <p className="bg-danger/8 mt-3 rounded-lg px-3 py-2 text-sm leading-relaxed">
+          {t("reason", { reason: meta.declineReason })}
+        </p>
+      ) : null}
       <div className="border-border mt-4 flex items-center justify-between gap-3 border-t pt-3">
-        <Badge tone={scheduled ? "success" : "warning"}>{scheduled ? t("scheduled") : t("requested")}</Badge>
-        {perspective === "staff" && !scheduled ? (
+        <Badge tone={tone[stage]}>{t(stage === "outboundPlanned" ? "outboundPlanned" : stage)}</Badge>
+        {perspective === "staff" && open ? (
           <Button asChild size="sm">
-            <Link href={`/admin/flights/new?request=${messageId}`}>{t("plan")}</Link>
+            <Link href={`/admin/flights/new?request=${messageId}`}>{meta.flightId ? t("planReturn") : t("plan")}</Link>
           </Button>
         ) : null}
       </div>

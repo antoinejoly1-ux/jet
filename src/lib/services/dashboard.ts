@@ -405,7 +405,7 @@ export async function getAdminQueue(db: Db, actor: Actor, now = new Date()) {
     { key: "toInvoice", count: toInvoice, href: "/admin/flight-reports#to-invoice" },
     { key: "overdueInvoices", count: overdueInvoices!.n, href: "/admin/invoices?status=issued" },
     { key: "flightsToClose", count: toClose!.n, href: "/admin/flights#to-close" },
-    { key: "flightRequests", count: requests!.n, href: "/admin/messages" },
+    { key: "flightRequests", count: requests!.n, href: "/admin/flights#requests" },
     { key: "awaitingReply", count: awaiting!.n, href: "/admin/messages" },
     { key: "maintenanceOverdue", count: overdue!.n, href: "/admin/maintenance" },
     { key: "maintenanceSoon", count: soon!.n, href: "/admin/maintenance" },

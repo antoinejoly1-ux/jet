@@ -19,7 +19,7 @@ import { recordAudit } from "./audit";
 import { emit } from "./outbox";
 import { alertIfHoursLow } from "./hour-alerts";
 import { notifyOwnerMembers, sendPendingEmails, type PendingEmail } from "./owner-notifications";
-import { markFlightRequestScheduled } from "./flight-requests";
+import { markFlightRequestScheduled, type RequestLeg } from "./flight-requests";
 import { localeTag } from "@/lib/locale";
 import { OPERATOR_TIME_ZONE } from "@/lib/time";
 import { ConflictError, NotFoundError } from "./errors";
@@ -126,10 +126,16 @@ async function assertAircraftAndShare(tx: Tx, aircraftId: string, shareId: strin
 }
 
 /**
- * Puts a flight on the schedule. Planned from an owner's request, it closes
- * that request and tells the owner's logins their flight is confirmed.
+ * Puts a flight on the schedule. Planned from an owner's request, it plans
+ * one leg of that request (closing it once every leg is planned) and tells
+ * the owner's logins this flight is confirmed.
  */
-export async function scheduleFlight(db: Db, actor: Actor, raw: FlightInput, opts: { requestId?: string } = {}) {
+export async function scheduleFlight(
+  db: Db,
+  actor: Actor,
+  raw: FlightInput,
+  opts: { requestId?: string; leg?: RequestLeg } = {},
+) {
   authorize(actor, "operations:write");
   const input = flightInput.parse(raw);
   const { row, emails } = await db.transaction(async (tx) => {
@@ -140,12 +146,12 @@ export async function scheduleFlight(db: Db, actor: Actor, raw: FlightInput, opt
       action: "flight.schedule",
       entityType: "flight",
       entityId: row.id,
-      after: { ...input, requestId: opts.requestId },
+      after: { ...input, requestId: opts.requestId, leg: opts.requestId ? (opts.leg ?? "outbound") : undefined },
     });
     await emit(tx, "flight.scheduled", flightPayload(row));
     const emails: PendingEmail[] = [];
     if (opts.requestId) {
-      await markFlightRequestScheduled(tx, opts.requestId, row.id);
+      await markFlightRequestScheduled(tx, opts.requestId, row, opts.leg);
       const [share] = input.shareId
         ? await tx.select({ ownerId: shares.ownerId }).from(shares).where(eq(shares.id, input.shareId))
         : [];

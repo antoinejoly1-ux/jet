@@ -70,7 +70,12 @@ export const conversations = pgTable(
 /** A flight an owner asked for from the portal; dispatch plans it from the card. */
 export type FlightRequestMeta = {
   kind: "flight_request";
-  status: "requested" | "scheduled";
+  /**
+   * requested: waiting for dispatch (also while only the outbound leg is planned);
+   * scheduled: every leg is planned; declined: dispatch can't do it (see declineReason);
+   * withdrawn: the owner took it back.
+   */
+  status: "requested" | "scheduled" | "declined" | "withdrawn";
   shareId: string;
   aircraftId: string;
   registration: string;
@@ -78,12 +83,20 @@ export type FlightRequestMeta = {
   to: string;
   /** "2026-11-05", in the operator's time zone. */
   date: string;
-  /** "08:30", or null when the owner is flexible. */
+  /** "08:30", local time at the departure airport, or null when the owner is flexible. */
   time: string | null;
   returnDate: string | null;
+  /** "17:30", local time at the destination (where the return leaves from), or null. */
+  returnTime?: string | null;
   passengers: number;
   notes: string | null;
+  /** The outbound leg's flight, once planned. */
   flightId?: string;
+  /** The return leg's flight, once planned. */
+  returnFlightId?: string;
+  declineReason?: string | null;
+  /** When dispatch scheduled, declined, or the owner withdrew it (ISO). */
+  closedAt?: string;
 };
 export type MessageMeta = FlightRequestMeta;
 

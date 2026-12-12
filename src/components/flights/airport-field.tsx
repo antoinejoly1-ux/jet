@@ -22,6 +22,7 @@ export function AirportField({
   placeholder,
   required,
   error,
+  onCodeChange,
 }: {
   name: string;
   label: string;
@@ -31,6 +32,8 @@ export function AirportField({
   placeholder?: string;
   required?: boolean;
   error?: string;
+  /** The chosen ICAO code, or "" while the text isn't one. */
+  onCodeChange?: (code: string) => void;
 }) {
   const id = useId();
   const [text, setText] = useState(defaultValue);
@@ -66,6 +69,7 @@ export function AirportField({
   const choose = (s: Suggestion) => {
     setText(s.icao);
     setCode(s.icao);
+    onCodeChange?.(s.icao);
     setChosen(airportLabel(s));
     setOpen(false);
   };
@@ -92,7 +96,9 @@ export function AirportField({
           const v = e.target.value;
           setText(v);
           // A typed 4-letter code counts as chosen until a suggestion replaces it.
-          setCode(/^[a-z0-9]{3,4}$/i.test(v.trim()) ? v.trim().toUpperCase() : "");
+          const typed = /^[a-z0-9]{3,4}$/i.test(v.trim()) ? v.trim().toUpperCase() : "";
+          setCode(typed);
+          onCodeChange?.(typed);
           setChosen("");
           search(v);
         }}

@@ -1078,6 +1078,48 @@ async function main() {
     { from: dispatch, at: minutesAgo(25), body: todayMessage, unread: true },
   ]);
 
+  // Two requests waiting for dispatch, so the Requests queue on admin Flights is never empty in a demo:
+  // Marie's ski weekend (a Saturday, back Sunday) and Mathieu's team trip (a Monday, back Wednesday).
+  const localDay = (offset: number) => zonedDay(new Date(now + offset * 86_400_000));
+  const weekdayIn = (min: number, weekday: number) => {
+    for (let d = min; ; d++) if (new Date(`${localDay(d)}T12:00:00Z`).getUTCDay() === weekday) return d;
+  };
+  const saturday = weekdayIn(8, 6);
+  const monday = weekdayIn(17, 1);
+  const marieShare = shareRows.find((sh) => sh.ownerId === ownerRows[1]!.id)!;
+  const mathieuShare = shareRows.find((sh) => sh.ownerId === ownerRows[12]!.id)!;
+  const challenger = fleet.find((a) => a.id === mathieuShare.aircraftId)!;
+  const tremblant: s.FlightRequestMeta = {
+    kind: "flight_request",
+    status: "requested",
+    shareId: marieShare.id,
+    aircraftId: marieShare.aircraftId,
+    registration: "C-GJTA",
+    from: "CYHU",
+    to: "CYTM",
+    date: localDay(saturday),
+    time: "09:00",
+    returnDate: localDay(saturday + 1),
+    returnTime: "16:00",
+    passengers: 2,
+    notes: "Avec nos deux paires de skis.",
+  };
+  const teamTrip: s.FlightRequestMeta = {
+    kind: "flight_request",
+    status: "requested",
+    shareId: mathieuShare.id,
+    aircraftId: challenger.id,
+    registration: challenger.registration,
+    from: challenger.homeBase ?? "CYUL",
+    to: "KTEB",
+    date: localDay(monday),
+    time: "07:30",
+    returnDate: localDay(monday + 2),
+    returnTime: "18:30",
+    passengers: 8,
+    notes: "Team trip, everyone with a carry-on and a garment bag.",
+  };
+
   const waiting = [
     await converse(1, dispatch, [
       {
@@ -1087,6 +1129,13 @@ async function main() {
         unread: true,
       },
       { from: marie, at: minutesAgo(18 * 60 + 10), body: "Et est-ce qu'on peut apporter nos skis?", unread: true },
+      {
+        from: marie,
+        at: minutesAgo(52),
+        body: `Demande de vol · C-GJTA · CYHU → CYTM · ${tremblant.date} 09:00, retour le ${tremblant.returnDate} 16:00 · 2 passagers\nAvec nos deux paires de skis.`,
+        meta: tremblant,
+        unread: true,
+      },
     ]),
     await converse(5, null, [
       {
@@ -1111,6 +1160,13 @@ async function main() {
         from: mathieu,
         at: minutesAgo(40),
         body: "Thinking of leaving on a Monday morning and coming back Wednesday night. Can you check what's open?",
+        unread: true,
+      },
+      {
+        from: mathieu,
+        at: minutesAgo(36),
+        body: `Flight request · ${teamTrip.registration} · ${teamTrip.from} → KTEB · ${teamTrip.date} 07:30, returning ${teamTrip.returnDate} 18:30 · 8 passengers\nTeam trip, everyone with a carry-on and a garment bag.`,
+        meta: teamTrip,
         unread: true,
       },
     ]),

@@ -371,6 +371,10 @@
         "confirmed": {
           "label": "Vols confirmés",
           "hint": "Quand l'équipe planifie un vol que vous avez demandé."
+        },
+        "declined": {
+          "label": "Demandes refusées",
+          "hint": "Quand l'équipe ne peut pas planifier un vol que vous avez demandé."
         }
       }
     },
@@ -698,7 +702,9 @@
       "category": "Choisissez un type.",
       "target": "Montant invalide (ex. 200 000).",
       "component": "Choisissez une réserve.",
-      "usdRate": "Entrez le taux, par exemple 1,3850."
+      "usdRate": "Entrez le taux, par exemple 1,3850.",
+      "returnTime": "Le retour doit partir après l'aller.",
+      "reason": "Dites pourquoi, en quelques mots."
     },
     "file_type_not_allowed": "Ce type de fichier n'est pas accepté.",
     "file_too_large": "Le fichier est trop volumineux.",
@@ -761,7 +767,13 @@
     "flight_already_invoiced": "Ce vol a déjà une facture en vigueur : annulez-la avant d'en émettre une autre.",
     "invoice_paid": "Une facture payée ne s'annule pas : émettez plutôt un crédit ou un remboursement.",
     "paid_in_future": "La date du paiement ne peut pas être dans le futur.",
-    "reserve_insufficient": "La réserve ne contient pas ce montant. Vérifiez le montant ou cochez « Payer quand même »."
+    "reserve_insufficient": "La réserve ne contient pas ce montant. Vérifiez le montant ou cochez « Payer quand même ».",
+    "duplicate_request": "Vous avez déjà demandé ce vol. Vous le retrouverez dans Vols, où vous pouvez le modifier.",
+    "aircraft_in_maintenance": "L'appareil est en maintenance ce jour-là. Choisissez un autre jour.",
+    "request_not_open": "Cette demande a déjà reçu une réponse.",
+    "request_already_scheduled": "Ce vol de la demande est déjà planifié.",
+    "request_share_mismatch": "Facturez ce vol au propriétaire qui l'a demandé.",
+    "request_leg_not_ready": "Planifiez d'abord l'aller."
   },
   "aircraft": {
     "title": "Appareils",
@@ -988,7 +1000,10 @@
       "webhook_create": "a créé un webhook",
       "webhook_disable": "a désactivé un webhook",
       "webhook_enable": "a activé un webhook",
-      "auth_switch_role": "a changé de rôle (démo)"
+      "auth_switch_role": "a changé de rôle (démo)",
+      "flight_request_update": "a modifié une demande de vol",
+      "flight_request_withdraw": "a retiré une demande de vol",
+      "flight_request_decline": "a refusé une demande de vol"
     },
     "entities": {
       "aircraft": "appareil",
@@ -1356,8 +1371,8 @@
     "edit": "Modifier",
     "exportCsv": "Exporter (CSV)",
     "flown": "{hours} de vol",
-    "planRequestTitle": "Planifier la demande · {registration}",
-    "planRequestSubtitle": "Tout ce que le propriétaire a demandé est déjà inscrit. À l'enregistrement, la demande est fermée et le propriétaire reçoit la confirmation.",
+    "planRequestTitle": "Planifier la demande de {owner}",
+    "planRequestSubtitle": "Tout ce que le propriétaire a demandé est déjà rempli. Enregistrer lui envoie une confirmation.",
     "moreActions": "Autres actions",
     "flightTimeRead": "= {hours}",
     "flightTimeReadOwner": "= {hours} · débité à {owner}",
@@ -1382,6 +1397,40 @@
       "route": "Trajet",
       "aircraft": "Appareil",
       "billedTo": "Facturé à"
+    },
+    "planReturnTitle": "Planifier le retour · {owner}",
+    "planReturnSubtitle": "L'aller est planifié. Enregistrer ce vol ferme la demande et la confirme au propriétaire.",
+    "saveOutboundOnly": "Enregistrer l'aller seulement",
+    "requests": {
+      "title": "Demandes",
+      "body": "Des propriétaires attendent une réponse. On leur dit que l'équipe répond habituellement en moins d'une heure.",
+      "schedule": "Planifier",
+      "planReturn": "Planifier le retour",
+      "decline": "Refuser",
+      "declineReason": "Raison que le propriétaire lira",
+      "declinePlaceholder": "ex. l'appareil est réservé ce jour-là; le 21 est libre",
+      "declineConfirm": "Refuser la demande",
+      "declining": "Refus…",
+      "close": "Fermer",
+      "needsAnswer": "Réponse attendue",
+      "outboundPlanned": "Aller planifié",
+      "roundTrip": "Aller-retour",
+      "returning": "retour {when}",
+      "passengers": "{count, plural, one {# passager} other {# passagers}}",
+      "asked": "demandé {ago}",
+      "flexible": "heure flexible",
+      "thread": "Ouvrir la conversation",
+      "summaryTitle": "La demande",
+      "requestedBy": "De {owner}, {ago}",
+      "localAt": "{time}, heure locale à {code}",
+      "closed": "Cette demande n'est plus en attente ({status}). Enregistrer planifie un vol sans la modifier.",
+      "status": {
+        "scheduled": "déjà planifiée",
+        "declined": "refusée",
+        "withdrawn": "retirée par le propriétaire"
+      },
+      "legOutbound": "Aller",
+      "legReturn": "Retour"
     }
   },
   "maintenance": {
@@ -1517,7 +1566,7 @@
     "exportCsv": "Télécharger pour Excel",
     "inFlight": "En vol",
     "count": "{count, plural, one {# vol} other {# vols}}",
-    "requestsTitle": "Demandes en cours"
+    "requestsTitle": "Vos demandes"
   },
   "ownerAircraft": {
     "title": "Votre appareil",
@@ -1649,7 +1698,8 @@
         "request": "Demande Loi 25 de {email} ({kind})"
       },
       "flight": {
-        "confirmed": "Vol confirmé : {route} sur {aircraft}, le {when}"
+        "confirmed": "Vol confirmé : {route} sur {aircraft}, le {when}",
+        "declined": "Demande de vol refusée : {route}, le {when}. {reason}"
       }
     },
     "emptyBodyStaff": "Les messages des propriétaires, les demandes de vol et les alertes apparaîtront ici.",
@@ -2267,6 +2317,11 @@
         "subject": "Votre vol {route} est planifié",
         "body": "Votre vol {route} du {when} sur {aircraft} est planifié. Vous le retrouverez dans vos prochains vols.",
         "cta": "Voir mes vols"
+      },
+      "flightDeclined": {
+        "subject": "Nous ne pouvons pas planifier votre vol {route}",
+        "body": "Nous sommes désolés : votre demande de vol {route} du {when} sur {aircraft} ne peut pas être planifiée. {reason} Écrivez-nous dans Messages et nous trouverons une autre option.",
+        "cta": "Voir mes vols"
       }
     },
     "greetingName": "Bonjour {name},"
@@ -2274,15 +2329,14 @@
   "requestFlight": {
     "open": "Demander un vol",
     "title": "Demander un vol",
-    "body": "Dites-nous où et quand : l'équipe confirme le vol et vous écrit dans Messages.",
+    "body": "Dites-nous où et quand. L'équipe confirme le vol, habituellement en moins d'une heure, ici et par courriel.",
     "aircraft": "Appareil",
     "from": "Départ",
     "to": "Destination",
     "toPlaceholder": "Ville ou code, ex. Teterboro",
     "date": "Date",
     "time": "Heure souhaitée",
-    "timeHint": "Laissez vide si vous êtes flexible.",
-    "returnTrip": "Aller-retour",
+    "timeHint": "Laissez l'heure vide si vous êtes flexible.",
     "returnDate": "Date du retour",
     "passengers": "Passagers",
     "notes": "Précisions (facultatif)",
@@ -2290,12 +2344,8 @@
     "send": "Envoyer la demande",
     "sending": "Envoi…",
     "cancel": "Annuler",
-    "sentTitle": "Demande envoyée",
-    "sentBody": "L'équipe vous confirme le vol sous peu, ici et par courriel. Un imprévu? Appelez-nous.",
-    "sentMessages": "Voir dans Messages",
     "close": "Fermer",
-    "pending": "Demande envoyée",
-    "pendingHint": "En attente de confirmation",
+    "pending": "Demandé",
     "card": {
       "title": "Demande de vol",
       "return": "Retour le {date}",
@@ -2304,10 +2354,58 @@
       "plan": "Planifier ce vol",
       "scheduled": "Vol planifié",
       "viewFlight": "Voir le vol",
-      "requested": "Demande envoyée"
+      "requested": "Demandé",
+      "declined": "Refusée",
+      "withdrawn": "Retirée",
+      "outboundPlanned": "Aller planifié",
+      "planReturn": "Planifier le retour",
+      "reason": "Raison : {reason}"
     },
     "fewer": "Un passager de moins",
-    "more": "Un passager de plus"
+    "more": "Un passager de plus",
+    "editTitle": "Modifier votre demande",
+    "editBody": "L'équipe ne l'a pas encore planifiée : vous pouvez encore tout changer.",
+    "saveChanges": "Enregistrer les modifications",
+    "tripType": "Trajet",
+    "oneWay": "Aller simple",
+    "roundTrip": "Aller-retour",
+    "departure": "Départ",
+    "outbound": "Aller",
+    "return": "Retour",
+    "localTimeAt": "Heures locales à {code}.",
+    "localTime": "Heures locales à l'aéroport de départ.",
+    "count": "{count, plural, one {# demande} other {# demandes}}",
+    "answersSoon": "l'équipe répond habituellement en moins d'une heure",
+    "answersSoonLong": "Demandé · l'équipe répond habituellement en moins d'une heure.",
+    "returning": "retour {when}",
+    "change": "Modifier",
+    "withdraw": "Retirer",
+    "withdrawQuestion": "Retirer cette demande?",
+    "withdrawConfirm": "Retirer",
+    "withdrawing": "Retrait…",
+    "keep": "La garder",
+    "askAgain": "Demander une autre date",
+    "stages": {
+      "requested": "Demandé",
+      "outboundPlanned": "En planification",
+      "declined": "Refusée"
+    },
+    "statusLine": {
+      "requested": "Demandé · l'équipe répond habituellement en moins d'une heure.",
+      "outboundPlanned": "Aller confirmé · l'équipe planifie le retour.",
+      "declined": "L'équipe n'a pas pu planifier ce vol.",
+      "declinedWhy": "Refusée : {reason}"
+    },
+    "calendar": {
+      "free": "L'appareil est libre ce jour-là.",
+      "booked": "Réservé {range} par un autre propriétaire. Vous pouvez quand même demander : l'équipe vous proposera d'autres options.",
+      "bookedBy": "Réservé {range} par {name}. Vous pouvez quand même demander : l'équipe vous proposera d'autres options.",
+      "maintenance": "L'appareil est en maintenance {range} ce jour-là. Vous pouvez quand même demander : l'équipe vous dira ce qui est possible.",
+      "maintenanceBlocking": "L'appareil est en maintenance à ce moment-là. Choisissez un autre jour.",
+      "mine": "Vous volez déjà ce jour-là : {route} à {time}.",
+      "range": "de {from} à {to}",
+      "until": "jusqu'au {date}"
+    }
   },
   "toasts": {
     "flightScheduled": "Vol enregistré.",
@@ -2326,7 +2424,11 @@
     "reportReturned": "Rapport renvoyé au pilote.",
     "rateSaved": "Tarif enregistré.",
     "invoiceIssued": "Facture émise et envoyée au propriétaire.",
-    "billingSaved": "Profil de facturation enregistré."
+    "billingSaved": "Profil de facturation enregistré.",
+    "flightRequested": "Demande envoyée. L'équipe répond habituellement en moins d'une heure.",
+    "requestUpdated": "Demande modifiée.",
+    "requestWithdrawn": "Demande retirée.",
+    "requestDeclined": "Demande refusée. Le propriétaire a été avisé."
   },
   "search": {
     "open": "Rechercher",

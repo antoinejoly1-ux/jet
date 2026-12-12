@@ -28,6 +28,8 @@ export function FlightForm({
   shares,
   defaults,
   requestId,
+  leg,
+  returnFirst = false,
   allowReturn = false,
 }: {
   action: (s: FormState, d: FormData) => Promise<FormState>;
@@ -36,6 +38,10 @@ export function FlightForm({
   defaults?: FlightDefaults;
   /** Planning an owner's request: saving closes it and tells the owner. */
   requestId?: string;
+  /** Which leg of the request this flight is. */
+  leg?: "outbound" | "return";
+  /** A round-trip request: planning the return next is the main action. */
+  returnFirst?: boolean;
   /** New flights offer "Enregistrer et planifier le retour". */
   allowReturn?: boolean;
 }) {
@@ -74,6 +80,7 @@ export function FlightForm({
     >
       <FormAlert state={state} />
       {requestId ? <input type="hidden" name="requestId" value={requestId} /> : null}
+      {requestId && leg ? <input type="hidden" name="leg" value={leg} /> : null}
       <FormSection title={t("formSections.aircraft")} description={t("formSections.aircraftBody")}>
         <FieldRow>
           <SelectField
@@ -161,15 +168,28 @@ export function FlightForm({
         </FieldRow>
       </FormSection>
       <FormActions>
-        <Button type="submit" disabled={pending}>
-          {pending ? t("saving") : t("save")}
-        </Button>
-        {/* Most trips come back: save this leg and open the return, reversed and ready. */}
-        {allowReturn ? (
-          <Button type="submit" name="then" value="return" variant="secondary" disabled={pending}>
-            {t("saveAndReturn")}
-          </Button>
-        ) : null}
+        {returnFirst ? (
+          <>
+            <Button type="submit" name="then" value="return" disabled={pending}>
+              {t("saveAndReturn")}
+            </Button>
+            <Button type="submit" variant="secondary" disabled={pending}>
+              {t("saveOutboundOnly")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button type="submit" disabled={pending}>
+              {pending ? t("saving") : t("save")}
+            </Button>
+            {/* Most trips come back: save this leg and open the return, reversed and ready. */}
+            {allowReturn ? (
+              <Button type="submit" name="then" value="return" variant="secondary" disabled={pending}>
+                {t("saveAndReturn")}
+              </Button>
+            ) : null}
+          </>
+        )}
         <Button asChild variant="ghost">
           <Link href="/admin/flights">{t("cancel")}</Link>
         </Button>

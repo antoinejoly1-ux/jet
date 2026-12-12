@@ -1,10 +1,11 @@
-import { ChevronRight, Clock, PlaneTakeoff, Plus } from "lucide-react";
+import { ChevronRight, Clock, Inbox, PlaneTakeoff, Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AircraftFilter, ScrollIntoView } from "@/components/admin/flight-filters";
 import { FlightRowActions } from "@/components/admin/flight-row-actions";
+import { RequestQueueActions } from "@/components/admin/request-queue-actions";
 import { RouteCodes } from "@/components/flights/route-codes";
 import { FilterPills, Toolbar } from "@/components/admin/page-parts";
 import { Badge } from "@/components/ui/badge";
@@ -19,11 +20,12 @@ import { db } from "@/lib/db";
 import { formatHours } from "@/lib/format";
 import { airport } from "@/lib/airports";
 import { listAircraft } from "@/lib/services/aircraft";
+import { listPendingFlightRequests } from "@/lib/services/flight-requests";
 import { listFlights } from "@/lib/services/flights";
 import { type FlightDisplayStatus, FLIGHT_STATUS_TONE, flightDisplayStatus } from "@/lib/flight-status";
-import { zonedDay } from "@/lib/time";
+import { zonedDay, zonedLocalToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { cancelFlightAction, completeFlightAction } from "./actions";
+import { cancelFlightAction, completeFlightAction, declineFlightRequestAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("flights") };
@@ -48,7 +50,8 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
   const now = new Date();
   const today = dayStart(zonedDay(now));
   const cursor = before && !Number.isNaN(before.getTime()) && before < now ? before : now;
-  const [fetched, fleet, recent] = await Promise.all([
+  const canWrite = can(viewer, "operations:write");
+  const [fetched, fleet, recent, requests] = await Promise.all([
     view === "upcoming"
       ? listFlights(db, viewer, {
           from: today,
@@ -71,6 +74,7 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
           status: "scheduled",
         })
       : Promise.resolve([]),
+    view === "upcoming" && canWrite ? listPendingFlightRequests(db, viewer) : Promise.resolve([]),
   ]);
   const shown = (f: (typeof fetched)[number]) => flightDisplayStatus(f, now);
   const toClose = recent.filter((f) => shown(f) === "to_close");
@@ -83,7 +87,6 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
   const rows =
     view === "upcoming" ? page.filter((f) => f.status !== "cancelled") : page.filter((f) => shown(f) !== "in_flight");
   const cancelled = view === "upcoming" ? page.filter((f) => f.status === "cancelled") : [];
-  const canWrite = can(viewer, "operations:write");
 
   const groups = new Map<string, typeof rows>();
   for (const r of rows) {
@@ -146,6 +149,8 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
           fleet={fleet.map(({ id, registration }) => ({ id, registration }))}
         />
       </Toolbar>
+
+      {requests.length ? <RequestQueue requests={requests} /> : null}
 
       {toClose.length && canWrite ? (
         <section
@@ -420,5 +425,92 @@ function FlightRow({
         ) : null}
       </div>
     </li>
+  );
+}
+
+/**
+ * Owners' requests, first thing on Flights: who, what, when, how many, how
+ * long ago, and the two answers. A date that has passed with no answer says so.
+ */
+async function RequestQueue({ requests }: { requests: Awaited<ReturnType<typeof listPendingFlightRequests>> }) {
+  const t = await getTranslations("flights.requests");
+  const format = await getFormatter();
+  const date = (d: string) =>
+    format.dateTime(new Date(`${d}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const when = (d: string, hm: string | null | undefined) =>
+    hm
+      ? `${date(d)}, ${format.dateTime(zonedLocalToUtc(`${d}T${hm}`)!, { hour: "numeric", minute: "2-digit" })}`
+      : `${date(d)} · ${t("flexible")}`;
+  return (
+    <section
+      id="requests"
+      aria-labelledby="requests-title"
+      className="bg-surface border-border shadow-card mb-6 scroll-mt-28 overflow-hidden rounded-xl border sm:mb-8"
+    >
+      <div className="bg-accent-soft/50 border-border flex items-start gap-3 border-b px-4 py-3.5 sm:px-5">
+        <span className="bg-accent-soft text-accent mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full">
+          <Inbox className="size-3.5" strokeWidth={2} aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h2 id="requests-title" className="text-[15px] leading-6 font-medium">
+            {t("title")} <span className="text-muted tabular font-normal">· {requests.length}</span>
+          </h2>
+          <p className="text-muted text-[13px]">{t("body")}</p>
+        </div>
+      </div>
+      <ul className="divide-border divide-y">
+        {requests.map((r) => (
+          <li
+            key={r.id}
+            id={`request-${r.id}`}
+            className="flex flex-col gap-3 px-4 py-4 sm:px-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="font-medium">
+                  {r.from} <span className="text-muted">→</span> {r.to}
+                  {r.returnDate ? (
+                    <>
+                      {" "}
+                      <span className="text-muted">→</span> {r.from}
+                    </>
+                  ) : null}
+                </p>
+                {r.overdue ? <Badge tone="danger">{t("needsAnswer")}</Badge> : null}
+                {r.flightId ? <Badge tone="accent">{t("outboundPlanned")}</Badge> : null}
+              </div>
+              <p className="text-muted mt-0.5 text-[13px] first-letter:uppercase">
+                {when(r.date, r.time)}
+                {r.returnDate ? ` · ${t("returning", { when: when(r.returnDate, r.returnTime) })}` : ""}
+              </p>
+              <p className="text-muted mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+                <span className="text-text font-medium">{r.ownerName}</span>
+                <span aria-hidden>·</span>
+                <span>{r.registration}</span>
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Users className="size-3.5" strokeWidth={1.75} aria-hidden />
+                  {t("passengers", { count: r.passengers })}
+                </span>
+                <span aria-hidden>·</span>
+                <span className="whitespace-nowrap">{t("asked", { ago: format.relativeTime(r.createdAt) })}</span>
+              </p>
+              {r.notes ? (
+                <p className="border-border mt-2 border-l-2 pl-3 text-[13px] leading-5 whitespace-pre-wrap">
+                  {r.notes}
+                </p>
+              ) : null}
+            </div>
+            <div className="flex shrink-0 justify-end">
+              <RequestQueueActions
+                id={r.id}
+                nextLeg={r.nextLeg}
+                decline={declineFlightRequestAction.bind(null, r.id)}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -371,6 +371,10 @@
         "confirmed": {
           "label": "Confirmed flights",
           "hint": "When the team schedules a flight you requested."
+        },
+        "declined": {
+          "label": "Declined requests",
+          "hint": "When the team can't schedule a flight you requested."
         }
       }
     },
@@ -698,7 +702,9 @@
       "category": "Choose a type.",
       "target": "Invalid amount (e.g. 200,000).",
       "component": "Choose a reserve.",
-      "usdRate": "Enter the rate, e.g. 1.3850."
+      "usdRate": "Enter the rate, e.g. 1.3850.",
+      "returnTime": "The return must leave after the outbound flight.",
+      "reason": "Say why, in a few words."
     },
     "file_type_not_allowed": "This file type isn't accepted.",
     "file_too_large": "The file is too large.",
@@ -761,7 +767,13 @@
     "flight_already_invoiced": "This flight already has a live invoice: void it before issuing another.",
     "invoice_paid": "A paid invoice can't be voided: issue a credit or a refund instead.",
     "paid_in_future": "The payment date can't be in the future.",
-    "reserve_insufficient": "The reserve doesn't hold that much. Check the amount or tick 'Pay anyway'."
+    "reserve_insufficient": "The reserve doesn't hold that much. Check the amount or tick 'Pay anyway'.",
+    "duplicate_request": "You've already asked for this flight. You'll find it under Flights, where you can change it.",
+    "aircraft_in_maintenance": "The aircraft is in maintenance on that day. Choose another day.",
+    "request_not_open": "This request has already been answered.",
+    "request_already_scheduled": "This leg of the request is already planned.",
+    "request_share_mismatch": "Bill this flight to the owner who asked for it.",
+    "request_leg_not_ready": "Plan the outbound flight first."
   },
   "aircraft": {
     "title": "Aircraft",
@@ -988,7 +1000,10 @@
       "webhook_create": "created a webhook",
       "webhook_disable": "disabled a webhook",
       "webhook_enable": "enabled a webhook",
-      "auth_switch_role": "switched role (demo)"
+      "auth_switch_role": "switched role (demo)",
+      "flight_request_update": "changed a flight request",
+      "flight_request_withdraw": "withdrew a flight request",
+      "flight_request_decline": "declined a flight request"
     },
     "entities": {
       "aircraft": "aircraft",
@@ -1356,8 +1371,8 @@
     "edit": "Edit",
     "exportCsv": "Export (CSV)",
     "flown": "{hours} flown",
-    "planRequestTitle": "Plan the request · {registration}",
-    "planRequestSubtitle": "Everything the owner asked for is filled in. Saving closes the request and sends the owner a confirmation.",
+    "planRequestTitle": "Plan {owner}'s request",
+    "planRequestSubtitle": "Everything the owner asked for is filled in. Saving sends the owner a confirmation.",
     "moreActions": "More actions",
     "flightTimeRead": "= {hours}",
     "flightTimeReadOwner": "= {hours} · charged to {owner}",
@@ -1382,6 +1397,40 @@
       "route": "Route",
       "aircraft": "Aircraft",
       "billedTo": "Billed to"
+    },
+    "planReturnTitle": "Plan the return · {owner}",
+    "planReturnSubtitle": "The outbound flight is planned. Saving this leg closes the request and confirms it to the owner.",
+    "saveOutboundOnly": "Save the outbound only",
+    "requests": {
+      "title": "Requests",
+      "body": "Owners waiting for an answer. They're told the team usually answers within the hour.",
+      "schedule": "Schedule",
+      "planReturn": "Plan the return",
+      "decline": "Decline",
+      "declineReason": "Reason the owner will read",
+      "declinePlaceholder": "e.g. the aircraft is booked that day; Dec 21 is open",
+      "declineConfirm": "Decline the request",
+      "declining": "Declining…",
+      "close": "Close",
+      "needsAnswer": "Needs an answer",
+      "outboundPlanned": "Outbound planned",
+      "roundTrip": "Round trip",
+      "returning": "return {when}",
+      "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+      "asked": "asked {ago}",
+      "flexible": "flexible time",
+      "thread": "Open the thread",
+      "summaryTitle": "The request",
+      "requestedBy": "From {owner}, {ago}",
+      "localAt": "{time} local time at {code}",
+      "closed": "This request is no longer waiting ({status}). Saving plans a flight without touching it.",
+      "status": {
+        "scheduled": "already scheduled",
+        "declined": "declined",
+        "withdrawn": "withdrawn by the owner"
+      },
+      "legOutbound": "Outbound",
+      "legReturn": "Return"
     }
   },
   "maintenance": {
@@ -1517,7 +1566,7 @@
     "exportCsv": "Download for Excel",
     "inFlight": "In flight",
     "count": "{count, plural, one {# flight} other {# flights}}",
-    "requestsTitle": "Requests in progress"
+    "requestsTitle": "Your requests"
   },
   "ownerAircraft": {
     "title": "Your aircraft",
@@ -1649,7 +1698,8 @@
         "request": "Privacy request from {email} ({kind})"
       },
       "flight": {
-        "confirmed": "Flight confirmed: {route} on {aircraft}, {when}"
+        "confirmed": "Flight confirmed: {route} on {aircraft}, {when}",
+        "declined": "Flight request declined: {route}, {when}. {reason}"
       }
     },
     "emptyBodyStaff": "Owners' messages, flight requests and alerts will appear here.",
@@ -2267,6 +2317,11 @@
         "subject": "Your flight {route} is scheduled",
         "body": "Your flight {route} on {when} aboard {aircraft} is scheduled. You'll find it in your upcoming flights.",
         "cta": "View my flights"
+      },
+      "flightDeclined": {
+        "subject": "We can't schedule your flight {route}",
+        "body": "We're sorry: your flight request {route} on {when} aboard {aircraft} can't be scheduled. {reason} Write to us in Messages and we'll find another option.",
+        "cta": "View my flights"
       }
     },
     "greetingName": "Hello {name},"
@@ -2274,15 +2329,14 @@
   "requestFlight": {
     "open": "Request a flight",
     "title": "Request a flight",
-    "body": "Tell us where and when: the team confirms the flight and writes to you in Messages.",
+    "body": "Tell us where and when. The team confirms the flight, usually within the hour, here and by email.",
     "aircraft": "Aircraft",
     "from": "From",
     "to": "To",
     "toPlaceholder": "City or code, e.g. Teterboro",
     "date": "Date",
     "time": "Preferred time",
-    "timeHint": "Leave empty if you're flexible.",
-    "returnTrip": "Round trip",
+    "timeHint": "Leave a time empty if you're flexible.",
     "returnDate": "Return date",
     "passengers": "Passengers",
     "notes": "Details (optional)",
@@ -2290,12 +2344,8 @@
     "send": "Send the request",
     "sending": "Sending…",
     "cancel": "Cancel",
-    "sentTitle": "Request sent",
-    "sentBody": "The team will confirm your flight shortly, here and by email. Something urgent? Call us.",
-    "sentMessages": "See it in Messages",
     "close": "Close",
-    "pending": "Request sent",
-    "pendingHint": "Waiting for confirmation",
+    "pending": "Requested",
     "card": {
       "title": "Flight request",
       "return": "Returning {date}",
@@ -2304,10 +2354,58 @@
       "plan": "Plan this flight",
       "scheduled": "Flight scheduled",
       "viewFlight": "View the flight",
-      "requested": "Request sent"
+      "requested": "Requested",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "outboundPlanned": "Outbound planned",
+      "planReturn": "Plan the return",
+      "reason": "Reason: {reason}"
     },
     "fewer": "One passenger fewer",
-    "more": "One more passenger"
+    "more": "One more passenger",
+    "editTitle": "Change your request",
+    "editBody": "The team hasn't planned it yet, so you can still change anything.",
+    "saveChanges": "Save changes",
+    "tripType": "Trip",
+    "oneWay": "One way",
+    "roundTrip": "Round trip",
+    "departure": "Departure",
+    "outbound": "Outbound",
+    "return": "Return",
+    "localTimeAt": "Times are local time at {code}.",
+    "localTime": "Times are local time at the departure airport.",
+    "count": "{count, plural, one {# request} other {# requests}}",
+    "answersSoon": "the team usually answers within the hour",
+    "answersSoonLong": "Requested · the team usually answers within the hour.",
+    "returning": "return {when}",
+    "change": "Change",
+    "withdraw": "Withdraw",
+    "withdrawQuestion": "Withdraw this request?",
+    "withdrawConfirm": "Withdraw",
+    "withdrawing": "Withdrawing…",
+    "keep": "Keep it",
+    "askAgain": "Ask for another date",
+    "stages": {
+      "requested": "Requested",
+      "outboundPlanned": "Being planned",
+      "declined": "Declined"
+    },
+    "statusLine": {
+      "requested": "Requested · the team usually answers within the hour.",
+      "outboundPlanned": "Outbound confirmed · the team is planning the return.",
+      "declined": "The team couldn't schedule this flight.",
+      "declinedWhy": "Declined: {reason}"
+    },
+    "calendar": {
+      "free": "The aircraft is free that day.",
+      "booked": "Booked {range} by another owner. You can still ask: the team will suggest alternatives.",
+      "bookedBy": "Booked {range} by {name}. You can still ask: the team will suggest alternatives.",
+      "maintenance": "The aircraft is in maintenance {range} that day. You can still ask: the team will tell you what's possible.",
+      "maintenanceBlocking": "The aircraft is in maintenance then. Choose another day.",
+      "mine": "You already fly that day: {route} at {time}.",
+      "range": "{from}–{to}",
+      "until": "until {date}"
+    }
   },
   "toasts": {
     "flightScheduled": "Flight saved.",
@@ -2326,7 +2424,11 @@
     "reportReturned": "Report sent back to the pilot.",
     "rateSaved": "Rate saved.",
     "invoiceIssued": "Invoice issued and sent to the owner.",
-    "billingSaved": "Billing profile saved."
+    "billingSaved": "Billing profile saved.",
+    "flightRequested": "Request sent. The team usually answers within the hour.",
+    "requestUpdated": "Request updated.",
+    "requestWithdrawn": "Request withdrawn.",
+    "requestDeclined": "Request declined. The owner has been told."
   },
   "search": {
     "open": "Search",

@@ -78,6 +78,7 @@ describe("email preferences", () => {
       "maintenance.planned",
       "message.from_dispatch",
       "flight.confirmed",
+      "flight.declined",
     ]);
 
     await planMaintenance(db, dispatcher, {

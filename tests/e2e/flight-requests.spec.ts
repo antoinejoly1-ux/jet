@@ -1,12 +1,16 @@
 /**
- * "Demander un vol": an owner asks from Home, dispatch plans it from the card
- * in the inbox with everything filled in, and the owner sees it confirmed.
+ * "Demander un vol": an owner asks from Home, dispatch plans it from the
+ * Requests queue on Flights with everything filled in, and the owner sees it
+ * confirmed.
  */
 import { expect, test } from "@playwright/test";
 import { signIn } from "./support";
 import { FRENCH } from "./french";
 
-test("an owner requests a flight and dispatch plans it from the card", async ({ page, browser }, testInfo) => {
+test("an owner requests a flight and dispatch plans it from the Requests queue", async ({
+  page,
+  browser,
+}, testInfo) => {
   // Each project gets its own date and destination so runs never collide.
   const days = testInfo.project.name === "phone" ? 40 : 30;
   const d = new Date(Date.now() + days * 86_400_000);
@@ -24,27 +28,32 @@ test("an owner requests a flight and dispatch plans it from the card", async ({ 
   await sheet.getByLabel("Heure souhaitée").fill("09:15");
   await sheet.getByRole("button", { name: "Un passager de plus" }).click();
   await sheet.getByRole("textbox", { name: "Précisions (facultatif)" }).fill("Deux valises par personne");
+  // The aircraft's calendar answers under the date (free, or booked with a warning).
+  await expect(sheet.getByText(/ce jour-là|Réservé/)).toBeVisible();
   await sheet.getByRole("button", { name: "Envoyer la demande" }).click();
-  await expect(owner.getByRole("heading", { name: "Demande envoyée" })).toBeVisible();
-  await owner.getByRole("button", { name: "Fermer" }).click();
-  // Heard, not yet confirmed.
+  // The sheet closes and a confirmation says what happens next.
+  await expect(owner.getByRole("status").filter({ hasText: "Demande envoyée" })).toBeVisible();
+  await expect(sheet).toBeHidden();
+  // Heard, not yet confirmed: visible on Flights with its status.
   await owner.goto("/flights");
-  await expect(owner.getByText(`CYHU → ${code}`).first()).toBeVisible();
-  await expect(owner.getByText("Demande envoyée").first()).toBeVisible();
+  const mine = owner.locator("#requests li").filter({ hasText: `CYHU → ${code}` });
+  await expect(mine.first()).toBeVisible();
+  await expect(mine.first().getByText("Demandé", { exact: true }).first()).toBeVisible();
 
   await signIn(page, "dispatch@jet.test");
-  await page.goto("/admin/messages");
-  await page
-    .getByRole("link", { name: /Jean Tremblay/ })
-    .first()
-    .click();
-  await page.getByRole("link", { name: "Planifier ce vol" }).last().click();
+  await page.goto("/admin/flights");
+  const queued = page
+    .locator("#requests li")
+    .filter({ hasText: `CYHU → ${code}` })
+    .filter({ hasText: "Jean Tremblay" });
+  await queued.first().getByRole("link", { name: "Planifier" }).click();
   await expect(page).toHaveURL(/\/admin\/flights\/new\?request=/);
+  await expect(page.getByText("Deux valises par personne")).toBeVisible();
   await expect(page.getByLabel("Départ", { exact: true })).toHaveValue("CYHU");
   await expect(page.getByLabel("Arrivée", { exact: true })).toHaveValue(code);
   await page.getByLabel("Heure d'arrivée (facultatif)").fill(`${date}T11:00`);
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
-  await expect(page).toHaveURL(/\/admin\/flights/);
+  await expect(page).toHaveURL(/\/admin\/flights\?/);
 
   await owner.goto("/flights");
   const upcoming = owner.getByRole("region", { name: "À venir" });

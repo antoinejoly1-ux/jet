@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { flash } from "@/lib/flash";
 import { formError, formValues, type FormState } from "@/lib/forms";
+import { declineFlightRequest } from "@/lib/services/flight-requests";
 import { cancelFlight, completeFlight, scheduleFlight, updateFlight } from "@/lib/services/flights";
 import type { CompleteFlightInput, FlightInput } from "@/lib/validation/operations";
 
@@ -31,18 +32,37 @@ export async function scheduleFlightAction(_prev: FormState, formData: FormData)
   const viewer = await requireStaff();
   const input = flightValues(formData);
   if (isState(input)) return input;
+  const requestId = String(formData.get("requestId") ?? "") || undefined;
+  const leg = formData.get("leg") === "return" ? "return" : "outbound";
   let flight: { id: string; departsAt: Date };
   try {
-    const requestId = String(formData.get("requestId") ?? "") || undefined;
-    flight = await scheduleFlight(db, viewer, input, { requestId });
+    flight = await scheduleFlight(db, viewer, input, { requestId, leg });
   } catch (err) {
     return formError(err, formValues(formData));
   }
   await flash("flightScheduled");
-  revalidatePath("/admin/flights");
-  // "Enregistrer et planifier le retour": the same form, reversed.
-  if (formData.get("then") === "return") redirect(`/admin/flights/new?returnOf=${flight.id}`);
+  revalidatePath("/admin", "layout");
+  // "Enregistrer et planifier le retour": the same form, reversed. From a request, its return leg comes next.
+  if (formData.get("then") === "return")
+    redirect(
+      requestId && leg === "outbound"
+        ? `/admin/flights/new?request=${requestId}`
+        : `/admin/flights/new?returnOf=${flight.id}`,
+    );
   landOn(flight);
+  return { status: "success" };
+}
+
+/** Dispatch can't do it: the owner reads why, in the app and by email. */
+export async function declineFlightRequestAction(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await requireStaff();
+  try {
+    await declineFlightRequest(db, viewer, id, { reason: String(formData.get("reason") ?? "") });
+  } catch (err) {
+    return formError(err, formValues(formData));
+  }
+  await flash("requestDeclined");
+  revalidatePath("/admin", "layout");
   return { status: "success" };
 }
 
