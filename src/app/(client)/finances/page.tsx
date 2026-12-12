@@ -55,7 +55,8 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
   const locale = lang(await getLocale());
   const format = await getFormatter();
   const { year: yearParam, all } = await searchParams;
-  const thisYear = new Date().getFullYear();
+  const now = new Date();
+  const thisYear = now.getFullYear();
   const year = Number(typeof yearParam === "string" ? yearParam : "") || thisYear;
   const showAll = all === "1";
   const [shares, reserves, companies, transactions] = await Promise.all([
@@ -79,7 +80,7 @@ export default async function FinancesPage({ searchParams }: PageProps<"/finance
       ? 1
       : year > thisYear
         ? 0
-        : (Date.now() - Date.UTC(year, 0, 1)) / (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1));
+        : (now.getTime() - Date.UTC(year, 0, 1)) / (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1));
 
   return (
     <>
