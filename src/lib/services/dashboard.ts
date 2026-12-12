@@ -248,11 +248,19 @@ export type ActivityItem =
  * limited to what their role may see) and the flights completed on their
  * shares, newest first.
  */
-export async function getOwnerActivity(db: Db, actor: Actor, { limit = 8 } = {}): Promise<ActivityItem[]> {
+/**
+ * The owner home's feed: this login's notifications plus the owners' completed flights.
+ * `viewingAs` (staff previewing an owner): notifications belong to the person signed in, not the owner, so leave them out.
+ */
+export async function getOwnerActivity(
+  db: Db,
+  actor: Actor & { viewingAs?: unknown },
+  { limit = 8 } = {},
+): Promise<ActivityItem[]> {
   if (actor.ownerIds.length === 0) return [];
   authorize(actor, "fleet:read", { ownerIds: actor.ownerIds });
   const [notices, flown] = await Promise.all([
-    listNotifications(db, actor, { limit }),
+    actor.viewingAs ? [] : listNotifications(db, actor, { limit }),
     db
       .select({
         id: flights.id,

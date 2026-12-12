@@ -10,7 +10,7 @@ test("the demo account switches between roles and comes back", async ({ page }) 
   await page.getByRole("menuitemradio", { name: /^Propriétaire/ }).click();
   await expect(page).toHaveURL("/");
   await expect(pill).toContainText("Propriétaire · Jean Tremblay");
-  await expect(page.getByText(/^(Bonjour|Bonsoir), Jean/)).toBeVisible();
+  await expect(page.getByText(/^(Bonjour|Bon après-midi|Bonsoir), Jean/)).toBeVisible();
 
   await pill.click();
   await page.getByRole("menuitemradio", { name: /^Pilote/ }).click();
