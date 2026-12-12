@@ -221,6 +221,7 @@
   --color-track: var(--track);
   --color-on-accent: var(--accent-fill-fg);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-brand: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -361,6 +362,24 @@
 }
 
 /* A confirmation card: it settles in with a slight scale, its check draws itself, then it fades. */
+/* A departure-board letter flapping into place; each tile sets its own delay. */
+@keyframes flap-in {
+  from {
+    transform: perspective(120px) rotateX(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-flap-in {
+  transform-origin: 50% 50%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: flap-in 0.42s var(--ease-out) both;
+  }
+}
+
 @keyframes confirm-in {
   from {
     opacity: 0;

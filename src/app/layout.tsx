@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter, Montserrat, Roboto_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -19,6 +19,14 @@ const montserrat = Montserrat({
   preload: false,
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// The departure-board tiles of airport codes (font-mono).
+const robotoMono = Roboto_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-roboto-mono",
+  display: "swap",
+  preload: false,
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -46,7 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang={localeTag(locale)}
       data-theme={theme}
       data-accent={accent}
-      className={`${montserrat.variable} ${inter.variable} h-full`}
+      className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} h-full`}
     >
       <body className="min-h-full">
         <NextIntlClientProvider>
