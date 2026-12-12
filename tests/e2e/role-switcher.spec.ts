@@ -4,7 +4,7 @@ import { signIn } from "./support";
 test("the demo account switches between roles and comes back", async ({ page }) => {
   await signIn(page, "demo@jet.test");
   const pill = page.getByRole("button", { name: /^Vue :/ });
-  await expect(pill).toContainText("Mon compte · Accès démo");
+  await expect(pill).toContainText("Mon compte · Gabriel Fortier");
 
   await pill.click();
   await page.getByRole("menuitemradio", { name: /^Propriétaire/ }).click();
@@ -20,7 +20,7 @@ test("the demo account switches between roles and comes back", async ({ page }) 
   await pill.click();
   await page.getByRole("menuitemradio", { name: /^Mon compte/ }).click();
   await expect(page).toHaveURL(/\/admin/);
-  await expect(pill).toContainText("Mon compte · Accès démo");
+  await expect(pill).toContainText("Mon compte · Gabriel Fortier");
 });
 
 test("nobody else sees the switcher or can use it", async ({ page }) => {

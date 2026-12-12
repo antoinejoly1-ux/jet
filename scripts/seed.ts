@@ -780,7 +780,7 @@ async function main() {
   const dispatch = await createLogin("dispatch@jet.test", "Danielle Morin", "dispatcher", staff2fa, tour);
   await createLogin("finance@jet.test", "Frédérique Dubé", "finance", false, tour);
   // The product owner's own way in: the full team view, with the role switcher to see every other account.
-  await createLogin("demo@jet.test", "Accès démo", "admin", staff2fa);
+  await createLogin("demo@jet.test", "Gabriel Fortier", "admin", staff2fa);
   const owner = await createLogin("owner@jet.test", "Jean Tremblay", null);
   await db.insert(s.ownerMembers).values({ id: uuidv7(), ownerId: ownerRows[0]!.id, userId: owner.id, role: "owner" });
   // A brand-new owner (Hélène Fortin, King Air), to show the welcome tour on first sign-in.

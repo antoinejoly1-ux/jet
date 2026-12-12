@@ -5,7 +5,7 @@
  *   pnpm build && pnpm db:seed && pnpm start   # in another terminal
  *   node scripts/capture-tour-shots.mjs [http://localhost:3000]
  *
- * Desktop screens at 1440×900, the pilot's at 390×844, in the light theme.
+ * Desktop screens at 1440×900, the pilot's at 390×844, in the dark theme (the default).
  */
 import { mkdirSync } from "node:fs";
 import { createOTP } from "@better-auth/utils/otp";
@@ -28,7 +28,7 @@ async function session(email, viewport) {
     isMobile: viewport === PHONE,
     hasTouch: viewport === PHONE,
   });
-  await ctx.addCookies([{ name: "theme", value: "light", url: BASE }]);
+  await ctx.addCookies([{ name: "theme", value: "dark", url: BASE }]);
   const page = await ctx.newPage();
   await page.goto(`${BASE}/sign-in`);
   await page.waitForLoadState("networkidle");
