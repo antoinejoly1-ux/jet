@@ -40,7 +40,7 @@ export default async function ConversationPage({ params, searchParams }: PagePro
       <AutoRefresh />
       <div className="bg-surface border-border shadow-card grid overflow-hidden rounded-xl border lg:h-[calc(100dvh-8rem)] lg:min-h-[32rem] lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="lg:border-border hidden min-h-0 lg:flex lg:flex-col lg:border-r">
-          <InboxList rows={rows} filter={filter} activeId={id} />
+          <InboxList rows={rows} filter={filter} activeId={id} viewerId={viewer.id} />
         </div>
         <section aria-label={t("conversationLabel")} className="flex min-h-[70dvh] min-w-0 flex-col lg:min-h-0">
           <header className="border-border flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5 sm:px-5">
@@ -51,7 +51,7 @@ export default async function ConversationPage({ params, searchParams }: PagePro
             >
               <ArrowLeft className="size-4" aria-hidden />
             </Link>
-            <Avatar name={conversation.ownerName} className="hidden size-9 sm:flex" />
+            <Avatar name={conversation.ownerName} image={conversation.ownerImage} className="hidden size-9 sm:flex" />
             <div className="min-w-0 flex-1">
               <Link
                 href={`/admin/owners/${conversation.ownerId}`}
@@ -82,7 +82,7 @@ export default async function ConversationPage({ params, searchParams }: PagePro
             tabIndex={0}
             className="focus-visible:ring-ring min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset"
           >
-            <Thread messages={messages} perspective="staff" empty={t("staffEmpty")} />
+            <Thread messages={messages} perspective="staff" viewerId={viewer.id} empty={t("staffEmpty")} />
           </div>
           <div className="border-border bg-surface border-t p-3 sm:px-5 sm:py-4">
             <Composer

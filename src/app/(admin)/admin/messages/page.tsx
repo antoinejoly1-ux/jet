@@ -30,9 +30,9 @@ export default async function AdminMessagesPage({ searchParams }: PageProps<"/ad
     <>
       <PageHeader title={t("inboxTitle")} description={t("inboxSubtitle")} />
       <AutoRefresh />
-      <div className="bg-surface border-border shadow-card grid overflow-hidden rounded-xl border lg:h-[calc(100dvh-17rem)] lg:min-h-[30rem] lg:grid-cols-[360px_minmax(0,1fr)]">
+      <div className="bg-surface border-border shadow-card grid grid-cols-1 overflow-hidden rounded-xl border lg:h-[calc(100dvh-17rem)] lg:min-h-[30rem] lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="lg:border-border flex min-h-0 flex-col lg:border-r">
-          <InboxList rows={rows} filter={filter} />
+          <InboxList rows={rows} filter={filter} viewerId={viewer.id} />
         </div>
         <div className="hidden flex-col items-center justify-center px-10 text-center lg:flex">
           <span className="bg-surface-muted text-muted mb-4 flex size-11 items-center justify-center rounded-full">

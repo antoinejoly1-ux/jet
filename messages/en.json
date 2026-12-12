@@ -545,6 +545,13 @@
       "contactBody": "For invoices, notices and the language we write in.",
       "team": "For the team",
       "teamBody": "Only the Univair team sees this."
+    },
+    "groups": {
+      "noShare": "No current share",
+      "summary": "{owners, plural, one {# owner} other {# owners}} · {accounts, plural, =0 {no accounts yet} other {# with an account}}",
+      "allocated": "{percent} allocated",
+      "faces": "Owners",
+      "members": "Co-owners"
     }
   },
   "invitations": {
@@ -1546,6 +1553,9 @@
     "responseHint": "The team usually replies within the hour.",
     "noOwner": "Messages will be available once your account is linked to an owner.",
     "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "previewBy": "{name}:",
     "dispatchName": "Dispatch · {name}",
     "team": "Team",
     "read": "Read",
