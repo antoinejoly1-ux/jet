@@ -306,7 +306,7 @@ export function FlightTimeline({
                               <span className="truncate">
                                 {f.from} → {f.to}
                                 {w > 150 ? (
-                                  <span className="text-muted tabular font-normal">
+                                  <span className="tabular font-normal">
                                     {" "}
                                     · {time(f.departs)}–{time(f.lands)}
                                   </span>
