@@ -33,10 +33,13 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
             {corner}
           </div>
         </header>
-        <main id="main" className="flex flex-1 justify-center px-5 pt-14 pb-12 sm:px-10 lg:pt-[max(6rem,15vh)]">
+        <main
+          id="main"
+          className="flex flex-1 items-center justify-center px-5 py-8 sm:px-10 lg:items-start lg:pt-[max(6rem,15vh)] lg:pb-12"
+        >
           <div className="animate-rise w-full max-w-[400px]">{children}</div>
         </main>
-        <footer className="text-muted flex flex-col-reverse items-center gap-4 px-5 pb-6 text-xs sm:flex-row sm:justify-between sm:px-10 lg:pb-8">
+        <footer className="text-muted flex flex-col-reverse items-center gap-3 px-5 pb-5 text-xs sm:flex-row sm:justify-between sm:px-10 lg:pb-8">
           <p className="text-center sm:text-left">{t("footer")}</p>
           {phone ? (
             <a
