@@ -3,17 +3,17 @@ import { NEXT_STATUS } from "@/lib/services/maintenance";
 import { BOARD_COLUMNS, DRAG_MOVES, dragRefusal } from "@/lib/maintenance-board";
 
 describe("maintenance board drag rules", () => {
-  it("moves one column at a time, and back from review", () => {
+  it("moves forward to any later column, and back from review", () => {
     expect(dragRefusal("planned", "in_progress")).toBeNull();
     expect(dragRefusal("in_progress", "review")).toBeNull();
     expect(dragRefusal("review", "done")).toBeNull();
     expect(dragRefusal("review", "in_progress")).toBeNull();
   });
 
-  it("refuses jumps, naming the column to go through first", () => {
-    expect(dragRefusal("planned", "done")).toEqual({ reason: "oneStep", next: "in_progress" });
-    expect(dragRefusal("planned", "review")).toEqual({ reason: "oneStep", next: "in_progress" });
-    expect(dragRefusal("in_progress", "done")).toEqual({ reason: "oneStep", next: "review" });
+  it("lets a job skip ahead, Planned straight to Done included", () => {
+    expect(dragRefusal("planned", "done")).toBeNull();
+    expect(dragRefusal("planned", "review")).toBeNull();
+    expect(dragRefusal("in_progress", "done")).toBeNull();
   });
 
   it("refuses going backwards except review → in progress", () => {

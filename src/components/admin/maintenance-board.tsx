@@ -62,7 +62,7 @@ type Drag = {
 };
 
 /**
- * The maintenance board's columns, with cards that can be dragged to the next
+ * The maintenance board's columns, with cards that can be dragged to a later
  * column (mouse, pen or a long press on touch). A drop moves the card at once
  * and asks the server; if the service refuses, the card goes back and the
  * reason shows. The buttons on each card stay for keyboards and screen readers.
@@ -99,7 +99,6 @@ export function MaintenanceBoard({
     (from: BoardColumn, to: BoardColumn, awaitingOther: boolean) => {
       const r = dragRefusal(from, to, awaitingOther);
       if (!r) return null;
-      if (r.reason === "oneStep") return t("board.oneStep", { next: column(r.next) });
       if (r.reason === "noWayBack") return t("board.noWayBack", { column: column(to) });
       return te(r.reason);
     },
@@ -297,7 +296,8 @@ export function MaintenanceBoard({
                 className={cn(
                   "bg-surface-sunken border-border/60 flex min-h-48 flex-col gap-2 rounded-xl border p-2 transition-[opacity,box-shadow,background-color] duration-150",
                   drag && !allowed && "opacity-40",
-                  target && "bg-accent-soft ring-accent/60 ring-2",
+                  // Inset, so the scroller (overflow on both axes) can't crop the outline's top.
+                  target && "bg-accent-soft ring-accent/60 ring-2 ring-inset",
                 )}
               >
                 <h2 id={`col-${c}`} className="flex h-9 items-center gap-2 px-2 text-[13px] font-medium">
