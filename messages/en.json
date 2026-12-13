@@ -126,7 +126,8 @@
     "finePrintSignUp": "By continuing, you agree to our <privacy>privacy policy</privacy>. Access is by invitation: use the email your invitation was sent to, and the team links your account to your aircraft.",
     "finePrintInvited": "By continuing, you agree to our <privacy>privacy policy</privacy>. Your invitation is linked to this account as soon as you confirm your email.",
     "emailOnlyHint": "Then your password, or a one-time link by email.",
-    "emailOnlyHintSignUp": "Then your name and a password; a link confirms the address."
+    "emailOnlyHintSignUp": "Then your name and a password; a link confirms the address.",
+    "socialSoon": "Sign-in with {provider} is almost ready. Continue with email for now."
   },
   "twoFactor": {
     "invalidCode": "Invalid code. Try again.",

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { authClient } from "@/lib/auth/auth-client";
 
-export type SocialButton = { provider: "google" | "microsoft" | "apple" };
+export type SocialButton = { provider: "google" | "microsoft" | "apple"; ready: boolean };
 
 /** Microsoft shows as Outlook: the name owners know their mailbox by. It covers Hotmail and Microsoft 365 too. */
 const NAMES = { google: "Google", microsoft: "Outlook", apple: "Apple" } as const;
@@ -51,21 +51,28 @@ function Mark({ provider }: { provider: SocialButton["provider"] }) {
 
 /**
  * Google, Outlook (Microsoft) and Apple, one full-width button each: the way in we suggest
- * first, since the password stays with the provider. Only providers with keys are passed in.
+ * first, since the password stays with the provider. A provider not set up yet still shows;
+ * pressing it says so and points to email, instead of failing.
  */
 export function SocialButtons({ buttons, callbackURL }: { buttons: SocialButton[]; callbackURL: string }) {
   const t = useTranslations("auth");
   const [pending, setPending] = useState<string | null>(null);
+  const [notReady, setNotReady] = useState<SocialButton["provider"] | null>(null);
   if (!buttons.length) return null;
   return (
     <div className="flex flex-col gap-2.5">
-      {buttons.map(({ provider }) => (
+      {buttons.map(({ provider, ready }) => (
         <button
           key={provider}
           type="button"
           disabled={pending !== null}
           aria-busy={pending === provider}
           onClick={async () => {
+            if (!ready) {
+              setNotReady(provider);
+              return;
+            }
+            setNotReady(null);
             setPending(provider);
             const { error } = await authClient.signIn.social({ provider, callbackURL });
             if (error) setPending(null);
@@ -76,6 +83,9 @@ export function SocialButtons({ buttons, callbackURL }: { buttons: SocialButton[
           {t("continueWith", { provider: NAMES[provider] })}
         </button>
       ))}
+      <p role="status" className="text-muted min-h-0 text-center text-[13px] leading-5 empty:hidden">
+        {notReady ? t("socialSoon", { provider: NAMES[notReady] }) : null}
+      </p>
     </div>
   );
 }

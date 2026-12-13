@@ -126,7 +126,8 @@
     "finePrintSignUp": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. L'accès se fait sur invitation : utilisez le courriel qui l'a reçue, et l'équipe relie votre compte à votre avion.",
     "finePrintInvited": "En continuant, vous acceptez notre <privacy>politique de confidentialité</privacy>. Votre invitation est reliée à ce compte dès que vous confirmez votre courriel.",
     "emailOnlyHint": "Ensuite, votre mot de passe ou un lien unique par courriel.",
-    "emailOnlyHintSignUp": "Ensuite, votre nom et un mot de passe; un lien confirme l’adresse."
+    "emailOnlyHintSignUp": "Ensuite, votre nom et un mot de passe; un lien confirme l’adresse.",
+    "socialSoon": "La connexion avec {provider} arrive bientôt. Continuez avec votre courriel pour l’instant."
   },
   "twoFactor": {
     "invalidCode": "Code invalide. Réessayez.",

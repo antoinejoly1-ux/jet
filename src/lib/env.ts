@@ -86,7 +86,7 @@ export const socialConfigured: Record<SocialProvider, boolean> = {
 export const isLiveProduction = process.env.VERCEL_ENV === "production";
 
 /**
- * The buttons sign-in and sign-up show: only providers with their keys, so nobody meets a
- * button that can't work. With none configured, email is the way in on its own.
+ * The buttons sign-in and sign-up show: Google, Outlook and Apple, always. A provider without its
+ * keys yet is shown all the same (`ready: false`): pressing it says to use email for now.
  */
-export const socialButtons = SOCIAL_PROVIDERS.filter((p) => socialConfigured[p]).map((provider) => ({ provider }));
+export const socialButtons = SOCIAL_PROVIDERS.map((provider) => ({ provider, ready: socialConfigured[provider] }));
