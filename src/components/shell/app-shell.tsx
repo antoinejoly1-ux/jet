@@ -38,8 +38,8 @@ function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
       {compact ? (
         <>
           {/* Narrow phones keep only the star: the top bar's actions need the room. */}
-          <Star title="Univair" className="h-3 w-auto min-[400px]:hidden" />
-          <LogoHorizontal title="Univair" className="hidden h-[15px] w-auto min-[400px]:block" />
+          <Star title="Univair" className="h-[15px] w-auto min-[400px]:hidden" />
+          <LogoHorizontal title="Univair" className="hidden h-[18px] w-auto min-[400px]:block" />
         </>
       ) : (
         <LogoHorizontal title="Univair" className="h-[22px] w-auto" />

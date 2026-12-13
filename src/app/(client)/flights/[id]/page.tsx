@@ -177,11 +177,17 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
               {t("message")}
             </Link>
           </Button>
-          <Button asChild variant="secondary" className={cn(phone && "col-span-2 sm:col-span-1")}>
+          <Button asChild variant="secondary">
             <a href={`/flights/${flight.id}/calendar`} download>
               <CalendarPlus aria-hidden />
               {t("addToCalendar")}
             </a>
+          </Button>
+          <Button asChild variant="secondary" className={cn(!phone && "col-span-2 sm:col-span-1")}>
+            <Link href={`/confirmation/${flight.id}`}>
+              <FileText aria-hidden />
+              {t("confirmation")}
+            </Link>
           </Button>
         </nav>
       ) : null}

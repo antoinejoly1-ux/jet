@@ -1,0 +1,43 @@
+/**
+ * The flight confirmation: the owner opens it from one of their flights, sees their hours,
+ * and sends the link; whoever opens the link sees the same flight without an account and
+ * without the owner's hours.
+ */
+import { expect, test } from "@playwright/test";
+import { signIn } from "./support";
+
+test("an owner sends their confirmation, and the link opens it without an account", async ({ page }) => {
+  await signIn(page, "owner@jet.test");
+  await page.goto("/flights");
+  // The seed's round trip to Québec City, with the terminal and passengers filled in.
+  await page
+    .getByRole("link", { name: /Saint-Hubert → Québec/ })
+    .first()
+    .click();
+  await page.getByRole("link", { name: "Confirmation" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Cap sur Québec." })).toBeVisible();
+  await expect(page.getByText(/^UVR-[A-Z0-9]{6}$/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pour vous seulement" })).toBeVisible();
+  await expect(page.getByText("Hangar Univair · Aviation d'affaires")).toBeVisible();
+
+  const link = await page.getByRole("textbox").first().inputValue();
+  expect(link).toMatch(/\/c\/[\w-]+\.[\w-]+$/);
+  const path = new URL(link).pathname;
+
+  // Signed out, same browser language.
+  await page.context().clearCookies({ name: /session/ });
+  await page.goto(path);
+  await expect(page).toHaveURL(path);
+  await expect(page.getByRole("heading", { level: 1, name: "Cap sur Québec." })).toBeVisible();
+  await expect(page.getByText("Réservé par Jean Tremblay")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pour vous seulement" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ajouter au calendrier" })).toHaveAttribute("href", `${path}/calendar`);
+  const ics = await page.request.get(`${path}/calendar`);
+  expect(ics.status()).toBe(200);
+  expect(await ics.text()).toContain("BEGIN:VEVENT");
+
+  // A forged or broken link opens nothing.
+  await page.goto(`${path.slice(0, -2)}xx`);
+  await expect(page.getByRole("heading", { name: "Ce lien a expiré" })).toBeVisible();
+});

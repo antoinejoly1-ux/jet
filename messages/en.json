@@ -282,9 +282,7 @@
       "maintenanceUntil": "until {date}",
       "waiting": "Your {model} is waiting for you",
       "waitingAt": "in {city}, ready for your next departure",
-      "follow": "Follow live",
       "nextDeparture": "next departure {date} · {route}",
-      "seeOnMap": "See on the map",
       "factHours": "{hours} left",
       "factFree": "Free {count} of {days} days"
     },
@@ -3170,7 +3168,8 @@
     "passengerCount": "{count, plural, one {# passenger} other {# passengers}}",
     "calendarTitle": "Flight {route} · {registration}",
     "calendarPilot": "Pilot: Captain {name}",
-    "calendarFbo": "Meet the aircraft at {place}"
+    "calendarFbo": "Meet the aircraft at {place}",
+    "confirmation": "Confirmation"
   },
   "notFound": {
     "metaTitle": "Page not found",
@@ -3296,6 +3295,109 @@
       "expired": "Expired",
       "revoked": "Cancelled",
       "not_found": "Not found"
+    }
+  },
+  "confirmation": {
+    "title": "Flight confirmation",
+    "metaTitle": "{from} → {to} · {date}",
+    "back": "Back to the flight",
+    "state": {
+      "confirmed": "Confirmed",
+      "in_air": "In the air",
+      "flown": "Flown",
+      "cancelled": "Cancelled"
+    },
+    "headline": {
+      "confirmed": "Cleared for <accent>{city}</accent>.",
+      "in_air": "On the way to <accent>{city}</accent>.",
+      "flown": "Welcome to <accent>{city}</accent>.",
+      "cancelled": "This flight is cancelled."
+    },
+    "greetingNamed": "Have a great flight, {name}.",
+    "greeting": "Have a great flight.",
+    "landedOn": "Landed {date}.",
+    "landingAt": "Landing at {time} {zone}.",
+    "cancelledBecause": "{reason}",
+    "cancelledNoReason": "Dispatch cancelled it. Nothing else to do on your side.",
+    "bookedBy": "Booked by {name}",
+    "yourFlight": "Your flight",
+    "yourAircraft": "Your aircraft",
+    "departs": "Departs",
+    "lands": "Lands",
+    "landsAbout": "Lands about",
+    "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+    "captain": "Captain {name}",
+    "code": "Confirmation",
+    "beThereBy": "Be at the terminal by {time}",
+    "beThereByBody": "Wheels up at {departs} {zone}. Your pilot meets you inside; no security line.",
+    "addToCalendar": "Add to calendar",
+    "meet": {
+      "title": "Where you meet",
+      "departure": "Departure terminal",
+      "directions": "Directions",
+      "copyAddress": "Copy address",
+      "copied": "Copied",
+      "noFbo": "Dispatch confirms the terminal closer to the day.",
+      "arrival": "Arrival",
+      "arrivalBody": "Need a car waiting? Ask dispatch and it will be there.",
+      "map": "The route from {from} to {to}"
+    },
+    "expect": {
+      "title": "Before you fly",
+      "time": "{duration} non-stop",
+      "timeBody": "Wheels up {departs} {fromZone}, landing {lands} {toZone}.",
+      "timeUnknown": "Non-stop",
+      "timeUnknownBody": "Wheels up {departs} {fromZone}.",
+      "pax": "{count, plural, one {# passenger} other {# passengers}}",
+      "paxUnknown": "Who's flying",
+      "paxBody": "Send everyone's full name to dispatch for the passenger list.",
+      "passports": "Passports for everyone",
+      "passportsBody": "You clear customs on arrival. Keep passports in your hand luggage.",
+      "photoId": "Photo ID for everyone",
+      "photoIdBody": "A government-issued photo ID per passenger. That's the whole check.",
+      "bags": "Soft bags pack best",
+      "bagsBody": "Tell dispatch ahead about skis, golf bags or anything heavy, so the weight is planned.",
+      "live": "Always up to date",
+      "liveBody": "Times and terminal come straight from dispatch. If anything changes, this page changes too.",
+      "change": "Plans change",
+      "changeBody": "To move or cancel, call or write to dispatch. We take care of the rest."
+    },
+    "people": {
+      "captain": "Your captain",
+      "captainBody": "Flies {registration} and meets you at the terminal.",
+      "captainTbd": "Your captain is confirmed closer to the day.",
+      "dispatch": "Univair dispatch",
+      "dispatchBody": "A real person who knows this flight. Call or text any time.",
+      "call": "Call",
+      "text": "Text",
+      "write": "Write"
+    },
+    "owner": {
+      "title": "Just for you",
+      "private": "Only you see this. It isn't on the link you share.",
+      "trip": "This trip",
+      "left": "Left after it",
+      "leftOf": "of {annual} this year",
+      "estimated": "Counted once the flight is flown.",
+      "bookedUnder": "Booked under"
+    },
+    "share": {
+      "title": "Share with your passengers",
+      "body": "Times, the terminal and who to call, in one link. No hours, no costs.",
+      "send": "Send the link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "email": "Email",
+      "sms": "Text message",
+      "subject": "Your flight to {city} on {date}",
+      "message": "Here's everything for our flight to {city} on {date}: {url}",
+      "expires": "The link works until 30 days after the flight."
+    },
+    "footer": "Univair Management · Confirmation {code}",
+    "questions": "Questions? {phone}",
+    "expired": {
+      "title": "This link has expired",
+      "body": "Confirmation links stop working 30 days after the flight. Ask whoever sent it for a new one."
     }
   }
 }

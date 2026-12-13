@@ -413,9 +413,9 @@ export function BottomTabs({
 
   const tab =
     "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-text";
-  // The tab you are on gets the lime pill; the others stay grey.
+  // The tab you are on only lights its icon in the accent; no fill, so the bar stays quiet.
   const pill =
-    "flex h-7 w-12 items-center justify-center rounded-lg transition-colors duration-200 group-aria-[current=page]:accent-fill";
+    "flex h-7 w-12 items-center justify-center transition-colors duration-200 group-aria-[current=page]:text-accent";
   return (
     <>
       {moreOpen ? (
@@ -443,7 +443,7 @@ export function BottomTabs({
                 <li>
                   {center === "request" ? (
                     <button type="button" onClick={() => request?.()} className={tab}>
-                      <span className="accent-fill flex size-10 items-center justify-center rounded-xl">
+                      <span className={pill}>
                         <AnimatedIcon name="planeTakeoff" size={20} />
                       </span>
                       <span>{t("tabs.request")}</span>

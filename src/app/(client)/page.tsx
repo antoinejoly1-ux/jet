@@ -29,7 +29,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
-import { LiveDot } from "@/components/ui/live-dot";
 import { Money } from "@/components/ui/money";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
 import { daysFrom, dayStart } from "@/lib/availability-days";
@@ -134,12 +133,6 @@ export default async function HomePage() {
             <PlaneTakeoff aria-hidden />
             {tr("open")}
           </RequestFlightButton>
-          <Button asChild variant="secondary">
-            <a href="#live">
-              <LiveDot tone={first.live.state === "in_flight" ? "live" : "muted"} className="size-2" />
-              {first.live.state === "in_flight" ? t("hero.follow") : t("hero.seeOnMap")}
-            </a>
-          </Button>
           <Button asChild variant="secondary" className="hidden sm:inline-flex">
             <Link href={`/availability?aircraft=${first.summary.aircraft.id}`}>
               <CalendarDays aria-hidden />

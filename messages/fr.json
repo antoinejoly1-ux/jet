@@ -282,9 +282,7 @@
       "maintenanceUntil": "jusqu'au {date}",
       "waiting": "Votre {model} vous attend",
       "waitingAt": "à {city}, prêt pour votre prochain départ",
-      "follow": "Suivre en direct",
       "nextDeparture": "prochain départ {date} · {route}",
-      "seeOnMap": "Voir sur la carte",
       "factHours": "{hours} restantes",
       "factFree": "Libre {count} j sur {days}"
     },
@@ -3170,7 +3168,8 @@
     "passengerCount": "{count, plural, one {# passager} other {# passagers}}",
     "calendarTitle": "Vol {route} · {registration}",
     "calendarPilot": "Pilote : commandant {name}",
-    "calendarFbo": "Rendez-vous à l'avion : {place}"
+    "calendarFbo": "Rendez-vous à l'avion : {place}",
+    "confirmation": "Confirmation"
   },
   "notFound": {
     "metaTitle": "Page introuvable",
@@ -3296,6 +3295,109 @@
       "expired": "Expirée",
       "revoked": "Annulée",
       "not_found": "Introuvable"
+    }
+  },
+  "confirmation": {
+    "title": "Confirmation de vol",
+    "metaTitle": "{from} → {to} · {date}",
+    "back": "Retour au vol",
+    "state": {
+      "confirmed": "Confirmé",
+      "in_air": "En vol",
+      "flown": "Effectué",
+      "cancelled": "Annulé"
+    },
+    "headline": {
+      "confirmed": "Cap sur <accent>{city}</accent>.",
+      "in_air": "En route vers <accent>{city}</accent>.",
+      "flown": "Bienvenue à <accent>{city}</accent>.",
+      "cancelled": "Ce vol est annulé."
+    },
+    "greetingNamed": "Bon vol, {name}.",
+    "greeting": "Bon vol.",
+    "landedOn": "Atterri le {date}.",
+    "landingAt": "Atterrissage à {time} {zone}.",
+    "cancelledBecause": "{reason}",
+    "cancelledNoReason": "La répartition l'a annulé. Rien d'autre à faire de votre côté.",
+    "bookedBy": "Réservé par {name}",
+    "yourFlight": "Votre vol",
+    "yourAircraft": "Votre appareil",
+    "departs": "Départ",
+    "lands": "Arrivée",
+    "landsAbout": "Arrivée vers",
+    "passengers": "{count, plural, one {# passager} other {# passagers}}",
+    "captain": "Commandant {name}",
+    "code": "Confirmation",
+    "beThereBy": "Soyez au terminal à {time}",
+    "beThereByBody": "Décollage à {departs} {zone}. Votre pilote vous accueille à l'intérieur; aucune file de sécurité.",
+    "addToCalendar": "Ajouter au calendrier",
+    "meet": {
+      "title": "Où vous retrouver",
+      "departure": "Terminal de départ",
+      "directions": "Itinéraire",
+      "copyAddress": "Copier l'adresse",
+      "copied": "Copiée",
+      "noFbo": "La répartition confirme le terminal à l'approche du vol.",
+      "arrival": "Arrivée",
+      "arrivalBody": "Besoin d'une voiture à l'arrivée? Demandez-le à la répartition.",
+      "map": "Le trajet de {from} à {to}"
+    },
+    "expect": {
+      "title": "Avant de partir",
+      "time": "{duration} sans escale",
+      "timeBody": "Décollage à {departs} {fromZone}, atterrissage à {lands} {toZone}.",
+      "timeUnknown": "Sans escale",
+      "timeUnknownBody": "Décollage à {departs} {fromZone}.",
+      "pax": "{count, plural, one {# passager} other {# passagers}}",
+      "paxUnknown": "Qui voyage",
+      "paxBody": "Envoyez le nom complet de chacun à la répartition pour la liste des passagers.",
+      "passports": "Passeport pour tous",
+      "passportsBody": "Vous passez la douane à l'arrivée. Gardez les passeports dans votre bagage à main.",
+      "photoId": "Pièce d'identité pour tous",
+      "photoIdBody": "Une pièce d'identité avec photo émise par le gouvernement par passager. C'est tout.",
+      "bags": "Sacs souples, idéalement",
+      "bagsBody": "Prévenez la répartition pour les skis, les sacs de golf ou tout ce qui est lourd, pour bien prévoir le poids.",
+      "live": "Toujours à jour",
+      "liveBody": "Les heures et le terminal viennent directement de la répartition. Si quelque chose change, cette page aussi.",
+      "change": "Les plans changent",
+      "changeBody": "Pour déplacer ou annuler, appelez ou écrivez à la répartition. On s'occupe du reste."
+    },
+    "people": {
+      "captain": "Votre commandant",
+      "captainBody": "Pilote {registration} et vous accueille au terminal.",
+      "captainTbd": "Votre commandant est confirmé à l'approche du vol.",
+      "dispatch": "Répartition Univair",
+      "dispatchBody": "Une vraie personne qui connaît ce vol. Appelez ou textez en tout temps.",
+      "call": "Appeler",
+      "text": "Texto",
+      "write": "Écrire"
+    },
+    "owner": {
+      "title": "Pour vous seulement",
+      "private": "Vous seul voyez ceci. Ce n'est pas sur le lien que vous partagez.",
+      "trip": "Ce voyage",
+      "left": "Restantes après",
+      "leftOf": "sur {annual} cette année",
+      "estimated": "Comptabilisé une fois le vol effectué.",
+      "bookedUnder": "Réservé au nom de"
+    },
+    "share": {
+      "title": "Partagez avec vos passagers",
+      "body": "Les heures, le terminal et qui appeler, en un seul lien. Ni heures de vol ni coûts.",
+      "send": "Envoyer le lien",
+      "copy": "Copier",
+      "copied": "Copié",
+      "email": "Courriel",
+      "sms": "Texto",
+      "subject": "Votre vol vers {city} le {date}",
+      "message": "Voici tout pour notre vol vers {city} le {date} : {url}",
+      "expires": "Le lien fonctionne jusqu'à 30 jours après le vol."
+    },
+    "footer": "Univair Management · Confirmation {code}",
+    "questions": "Des questions? {phone}",
+    "expired": {
+      "title": "Ce lien a expiré",
+      "body": "Les liens de confirmation cessent de fonctionner 30 jours après le vol. Demandez-en un nouveau à la personne qui vous l'a envoyé."
     }
   }
 }
