@@ -7,9 +7,9 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { signIn } from "./support";
 import { FRENCH } from "./french";
 
-/** "YYYY-MM-DDTHH:mm", `days` from today, for datetime-local inputs. */
+/** "YYYY-MM-DDTHH:mm", `days` from today in Montréal (as the seed counts days), for datetime-local inputs. */
 const local = (days: number, time: string) =>
-  `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T${time}`;
+  `${new Date(Date.now() + days * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Montreal" })}T${time}`;
 
 async function schedule(page: Page, to: string, departsAt: string) {
   await page.goto("/admin/flights/new");
