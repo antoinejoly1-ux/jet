@@ -117,6 +117,7 @@ export async function ConfirmationHero({
       {/* Darker at the top for the corner, and at the foot for the words, as on the sign-in panel. */}
       <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/50 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+      <div className="absolute inset-y-0 left-0 -z-10 hidden w-2/3 bg-gradient-to-r from-black/55 to-transparent sm:block" />
       <div className="flex min-h-[320px] flex-col p-5 text-white sm:min-h-[380px] sm:p-8 lg:min-h-[420px] lg:p-10">
         <div className="flex items-start justify-between gap-3">
           <p className="pt-1.5 text-[13px] font-medium text-white/80">
@@ -175,7 +176,7 @@ export async function TeamCard({ phone, writeHref }: { phone: string; writeHref?
           <h2 id="team-title" className="text-[15px] leading-6 font-medium">
             {t("title")}
           </h2>
-          <p className="text-muted truncate text-[13px]">
+          <p className="text-muted text-[13px] leading-snug">
             {t("names", {
               first: first(people[0]!.name),
               second: first(people[1]!.name),

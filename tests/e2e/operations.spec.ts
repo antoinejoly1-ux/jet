@@ -287,8 +287,10 @@ test("planning from the board's sheet; finished work goes to review, never strai
     await expect(review).toContainText(title);
     await page.getByRole("button", { name: "Annuler", exact: true }).click();
     await expect(planned).toContainText(title);
-    await page.reload();
-    await expect(page.getByRole("region", { name: /^Prévue/ })).toContainText(title);
+    // The undo saves in the background: reload until the server has it.
+    await saved(page, () =>
+      expect(page.getByRole("region", { name: /^Prévue/ })).toContainText(title, { timeout: 2_000 }),
+    );
   }
   // Leave the aircraft as it was for the other tests.
   await card().getByRole("button", { name: "Autres actions" }).click();
