@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Mail, MessageSquareText, Share } from "lucide-react";
+import { Check, Copy, Link2, Mail, MessageSquareText, Share } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -78,5 +78,41 @@ export function ShareCard({ url, city, date }: { url: string; city: string; date
       </div>
       <p className="text-muted mt-3 text-[13px]">{t("expires")}</p>
     </section>
+  );
+}
+
+/**
+ * The private link in the confirmation's top corner: the phone's share sheet where there is
+ * one, else copied in one click.
+ */
+export function ShareLinkButton({ url, city, date }: { url: string; city: string; date: string }) {
+  const t = useTranslations("confirmation");
+  const [copied, setCopied] = useState(false);
+  const canShare = useSyncExternalStore(
+    noop,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
+  const subject = t("share.subject", { city, date });
+  const message = t("share.message", { city, date, url });
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      size="sm"
+      className="shrink-0"
+      onClick={async () => {
+        if (canShare) {
+          await navigator.share({ title: subject, text: message, url }).catch(() => undefined);
+          return;
+        }
+        await navigator.clipboard.writeText(url).catch(() => undefined);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }}
+    >
+      {copied ? <Check aria-hidden /> : <Link2 aria-hidden />}
+      <span aria-live="polite">{copied ? t("linkCopied") : t("shareLink")}</span>
+    </Button>
   );
 }

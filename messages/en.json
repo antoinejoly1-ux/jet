@@ -3316,10 +3316,8 @@
       "flightTime": "Flight time",
       "code": "Confirmation",
       "addToCalendar": "Add to calendar",
-      "call": "Call dispatch",
-      "write": "Write to us",
       "cancelled": "This flight was cancelled",
-      "cancelledNoReason": "Dispatch cancelled it. Nothing to do on your side.",
+      "cancelledNoReason": "The team cancelled it. Nothing to do on your side.",
       "flown": "Landed {date}. Thanks for flying with Univair."
     },
     "sheet": {
@@ -3352,14 +3350,14 @@
       "passports": "Passports",
       "passportsBody": "Everyone needs a passport. You clear customs on arrival.",
       "bags": "Luggage",
-      "bagsBody": "Soft bags pack best. Tell dispatch ahead about skis, golf bags or anything heavy.",
+      "bagsBody": "Soft bags pack best. Tell the team ahead about skis, golf bags or anything heavy.",
       "changes": "Changes",
-      "changesBody": "To move or cancel the flight, call or write to dispatch.",
+      "changesBody": "To move or cancel the flight, call or write to the team.",
       "updates": "Always current",
-      "updatesBody": "Times and terminal come from dispatch. If anything changes, this page does too.",
+      "updatesBody": "Times and terminal come straight from the team. If anything changes, this page does too.",
       "questions": "Questions about this flight?",
-      "dispatch": "Univair dispatch · {phone}",
-      "dispatchNoPhone": "Univair dispatch"
+      "dispatch": "Call the Univair team · {phone}",
+      "dispatchNoPhone": "Write to the Univair team"
     },
     "share": {
       "title": "Share with passengers",
@@ -3385,6 +3383,23 @@
     "expired": {
       "title": "This link has expired",
       "body": "Confirmation links stop working 30 days after the flight. Ask whoever sent it for a new one."
+    },
+    "hero": {
+      "confirmed": "Get ready, {name}.",
+      "confirmedAnon": "Get ready.",
+      "in_air": "You're on your way.",
+      "flown": "Welcome to {city}.",
+      "cancelled": "This flight was cancelled."
+    },
+    "shareLink": "Share private link",
+    "linkCopied": "Link copied",
+    "team": {
+      "title": "Talk with the team",
+      "body": "Real people who know this flight, every day of the year.",
+      "names": "{first}, {second} and {third}",
+      "call": "Call",
+      "text": "Text",
+      "write": "Write"
     }
   }
 }

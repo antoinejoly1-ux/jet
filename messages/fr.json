@@ -3316,10 +3316,8 @@
       "flightTime": "Temps de vol",
       "code": "Confirmation",
       "addToCalendar": "Ajouter au calendrier",
-      "call": "Appeler la répartition",
-      "write": "Nous écrire",
       "cancelled": "Ce vol a été annulé",
-      "cancelledNoReason": "La répartition l'a annulé. Rien à faire de votre côté.",
+      "cancelledNoReason": "L'équipe l'a annulé. Rien à faire de votre côté.",
       "flown": "Atterri le {date}. Merci d'avoir volé avec Univair."
     },
     "sheet": {
@@ -3352,14 +3350,14 @@
       "passports": "Passeports",
       "passportsBody": "Chaque passager a besoin d'un passeport. Douanes à l'arrivée.",
       "bags": "Bagages",
-      "bagsBody": "Les sacs souples se rangent mieux. Prévenez la répartition pour les skis, les sacs de golf ou tout objet lourd.",
+      "bagsBody": "Les sacs souples se rangent mieux. Prévenez l'équipe pour les skis, les sacs de golf ou tout objet lourd.",
       "changes": "Changements",
-      "changesBody": "Pour déplacer ou annuler le vol, appelez ou écrivez à la répartition.",
+      "changesBody": "Pour déplacer ou annuler le vol, appelez ou écrivez à l'équipe.",
       "updates": "Toujours à jour",
-      "updatesBody": "Les heures et le terminal viennent de la répartition. Si quelque chose change, cette page aussi.",
+      "updatesBody": "Les heures et le terminal viennent directement de l'équipe. Si quelque chose change, cette page aussi.",
       "questions": "Des questions sur ce vol?",
-      "dispatch": "Répartition Univair · {phone}",
-      "dispatchNoPhone": "Répartition Univair"
+      "dispatch": "Appelez l'équipe Univair · {phone}",
+      "dispatchNoPhone": "Écrivez à l'équipe Univair"
     },
     "share": {
       "title": "Partager avec les passagers",
@@ -3385,6 +3383,23 @@
     "expired": {
       "title": "Ce lien a expiré",
       "body": "Les liens de confirmation cessent de fonctionner 30 jours après le vol. Demandez-en un nouveau à la personne qui vous l'a envoyé."
+    },
+    "hero": {
+      "confirmed": "Préparez-vous, {name}.",
+      "confirmedAnon": "Préparez-vous.",
+      "in_air": "Vous êtes en route.",
+      "flown": "Bienvenue à {city}.",
+      "cancelled": "Ce vol a été annulé."
+    },
+    "shareLink": "Partager le lien privé",
+    "linkCopied": "Lien copié",
+    "team": {
+      "title": "Parlez à l'équipe",
+      "body": "De vraies personnes qui connaissent ce vol, tous les jours de l'année.",
+      "names": "{first}, {second} et {third}",
+      "call": "Appeler",
+      "text": "Texto",
+      "write": "Écrire"
     }
   }
 }

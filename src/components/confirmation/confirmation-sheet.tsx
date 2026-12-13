@@ -5,6 +5,7 @@ import {
   IdCard,
   MapPin,
   MessageCircle,
+  MessageSquareText,
   Phone,
   Plane,
   RefreshCw,
@@ -16,6 +17,7 @@ import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Star } from "@/components/brand/logo";
+import { ShareLinkButton } from "@/components/confirmation/share-card";
 import { FlapCode } from "@/components/flights/route-codes";
 import { RouteMap } from "@/components/tracking/route-map";
 import { Avatar } from "@/components/ui/avatar";
@@ -23,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LiveDot } from "@/components/ui/live-dot";
 import { aircraftPhoto } from "@/lib/aircraft-photos";
+import { scenes, team, type Scene } from "@/lib/imagery";
 import { formatHours } from "@/lib/format";
 import { formatPhone, telHref } from "@/lib/phone";
 import type { ConfirmationDoc, ConfirmationState } from "@/lib/services/confirmation";
@@ -68,21 +71,158 @@ export async function ConfirmationBadge({ state }: { state: ConfirmationState })
   );
 }
 
+/** One photograph per moment: boarding before, the cabin in the air, a toast once landed. */
+const HERO_SCENE: Record<ConfirmationState, Scene> = {
+  confirmed: "boarding",
+  in_air: "cabinWindow",
+  flown: "toast",
+  cancelled: "rampDusk",
+};
+
+/**
+ * The top of a confirmation, after the sign-in screens: one of Univair's photographs in a
+ * rounded panel, the moment in a large line (« Get ready, Jean. »), then where and when.
+ * The owner gets the private link in the corner.
+ */
+export async function ConfirmationHero({
+  c,
+  firstName,
+  shareUrl,
+}: {
+  c: ConfirmationDoc;
+  firstName: string | null;
+  shareUrl?: string;
+}) {
+  const t = await getTranslations("confirmation");
+  const { day } = await clock();
+  const headline =
+    c.state === "confirmed"
+      ? firstName
+        ? t("hero.confirmed", { name: firstName })
+        : t("hero.confirmedAnon")
+      : c.state === "flown"
+        ? t("hero.flown", { city: c.to.city })
+        : t(`hero.${c.state}`);
+  return (
+    <header className="animate-rise theme-dark relative isolate mb-6 overflow-hidden rounded-2xl sm:mb-8">
+      <Image
+        src={scenes[HERO_SCENE[c.state]]}
+        alt=""
+        fill
+        priority
+        placeholder="blur"
+        sizes="(min-width: 1280px) 1100px, 100vw"
+        className={cn("animate-ken-burns -z-10 object-cover", c.state === "cancelled" && "grayscale")}
+      />
+      {/* Darker at the top for the corner, and at the foot for the words, as on the sign-in panel. */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/50 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+      <div className="flex min-h-[320px] flex-col p-5 text-white sm:min-h-[380px] sm:p-8 lg:min-h-[420px] lg:p-10">
+        <div className="flex items-start justify-between gap-3">
+          <p className="pt-1.5 text-[13px] font-medium text-white/80">
+            {t("title")} <span className="text-white/50">·</span> <span className="tabular">{c.code}</span>
+          </p>
+          {shareUrl && c.state !== "cancelled" ? (
+            <ShareLinkButton url={shareUrl} city={c.to.city} date={day(c.departsAt, c.fromTimeZone)} />
+          ) : null}
+        </div>
+        <div className="mt-auto pt-16">
+          <h1 className="text-[36px] leading-[1.08] font-normal tracking-[-0.025em] text-balance sm:text-[52px] lg:text-[60px]">
+            {headline}
+          </h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 text-xl tracking-[-0.01em] sm:text-[26px]">
+            <span>{c.from.city}</span>
+            <span className="text-white/60" aria-hidden>
+              →
+            </span>
+            <span className="sr-only"> → </span>
+            <span>{c.to.city}</span>
+          </p>
+          <p className="mt-2 text-sm text-white/75 first-letter:uppercase sm:text-[15px]">
+            {day(c.departsAt, c.fromTimeZone)}
+          </p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/**
+ * The people who answer, as on the sign-in screens: their faces and names, then call, text
+ * and (for the owner) write in the portal. Never a department name nobody knows.
+ */
+export async function TeamCard({ phone, writeHref }: { phone: string; writeHref?: Route }) {
+  const t = await getTranslations("confirmation.team");
+  const locale = await getLocale();
+  const people = team.slice(0, 3);
+  const first = (name: string) => name.split(" ")[0]!;
+  return (
+    <section aria-labelledby="team-title" className="bg-surface border-border shadow-card rounded-xl border p-5">
+      <div className="flex items-center gap-3">
+        <span className="flex shrink-0 -space-x-2.5" aria-hidden>
+          {people.map((person) => (
+            <Image
+              key={person.key}
+              src={person.photo}
+              alt=""
+              width={40}
+              height={40}
+              className="ring-surface size-10 rounded-full object-cover ring-2"
+            />
+          ))}
+        </span>
+        <div className="min-w-0">
+          <h2 id="team-title" className="text-[15px] leading-6 font-medium">
+            {t("title")}
+          </h2>
+          <p className="text-muted truncate text-[13px]">
+            {t("names", {
+              first: first(people[0]!.name),
+              second: first(people[1]!.name),
+              third: first(people[2]!.name),
+            })}
+          </p>
+        </div>
+      </div>
+      <p className="text-muted mt-3 text-[13px] leading-relaxed">{t("body")}</p>
+      {phone ? (
+        <p className="tabular mt-3 text-[22px] leading-7 tracking-[-0.01em]">{formatPhone(phone, locale)}</p>
+      ) : null}
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        {phone ? (
+          <>
+            <Button asChild>
+              <a href={telHref(phone)}>
+                <Phone aria-hidden />
+                {t("call")}
+              </a>
+            </Button>
+            <Button asChild variant="secondary">
+              <a href={`sms:${telHref(phone).replace(/^tel:/, "")}`}>
+                <MessageSquareText aria-hidden />
+                {t("text")}
+              </a>
+            </Button>
+          </>
+        ) : null}
+        {writeHref ? (
+          <Button asChild variant="ghost" className="text-accent col-span-2">
+            <Link href={writeHref}>
+              <MessageCircle aria-hidden />
+              {t("write")}
+            </Link>
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 /**
  * The summary beside the sheet, as Mercury puts the amount beside an invoice: the state, the
  * departure time large, the facts under it, then what can be done with it.
  */
-export async function ConfirmationSummary({
-  c,
-  calendarHref,
-  phone,
-  writeHref,
-}: {
-  c: ConfirmationDoc;
-  calendarHref: string | null;
-  phone: string;
-  writeHref?: Route;
-}) {
+export async function ConfirmationSummary({ c, calendarHref }: { c: ConfirmationDoc; calendarHref: string | null }) {
   const t = await getTranslations("confirmation.summary");
   const { time, zone, shortDay, day, locale } = await clock();
   const lands = landsAt(c);
@@ -124,32 +264,14 @@ export async function ConfirmationSummary({
             <dd className="tabular text-right font-medium">{c.code}</dd>
           </div>
         </dl>
-        <div className="mt-5 flex flex-col gap-2">
-          {calendarHref && c.state === "confirmed" ? (
-            <Button asChild variant="secondary" className="w-full">
-              <a href={calendarHref} download>
-                <CalendarPlus aria-hidden />
-                {t("addToCalendar")}
-              </a>
-            </Button>
-          ) : null}
-          {phone && !cancelled ? (
-            <Button asChild variant="outline" className="w-full">
-              <a href={telHref(phone)}>
-                <Phone aria-hidden />
-                {t("call")}
-              </a>
-            </Button>
-          ) : null}
-          {writeHref ? (
-            <Button asChild variant="ghost" className="text-accent w-full">
-              <Link href={writeHref}>
-                <MessageCircle aria-hidden />
-                {t("write")}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
+        {calendarHref && c.state === "confirmed" ? (
+          <Button asChild variant="secondary" className="mt-5 w-full">
+            <a href={calendarHref} download>
+              <CalendarPlus aria-hidden />
+              {t("addToCalendar")}
+            </a>
+          </Button>
+        ) : null}
       </section>
       {cancelled ? (
         <div role="note" className="bg-surface-muted rounded-xl px-4 py-3.5 text-sm">
