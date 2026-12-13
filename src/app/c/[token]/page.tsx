@@ -4,9 +4,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LogoHorizontal } from "@/components/brand/logo";
 import { ConfirmationSheet, ConfirmationSummary } from "@/components/confirmation/confirmation-sheet";
-import { RouteLabel } from "@/components/flights/route-label";
+import { ConfirmationHero } from "@/components/confirmation/confirmation-hero";
+import { TeamCard } from "@/components/confirmation/team-card";
 import { LocaleToggle } from "@/components/shell/locale-toggle";
-import { PageHeader } from "@/components/ui/page-header";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getSharedConfirmation } from "@/lib/services/confirmation";
@@ -66,31 +66,13 @@ export default async function SharedConfirmationPage({ params }: PageProps<"/c/[
       </Frame>
     );
 
-  const format = await getFormatter();
-  const longDate = format.dateTime(c.departsAt, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: c.fromTimeZone,
-  });
   return (
     <Frame>
-      <PageHeader
-        eyebrow={c.ownerName ? `${t("title")} · ${t("bookedBy", { name: c.ownerName })}` : t("title")}
-        title={<RouteLabel from={c.from.icao} to={c.to.icao} codes={false} />}
-        description={
-          <span className="first-letter:uppercase">
-            {longDate} · {c.registration}
-          </span>
-        }
-      />
+      <ConfirmationHero c={c} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:order-last">
-          <ConfirmationSummary
-            c={c}
-            phone={env.OPERATOR_PHONE}
-            calendarHref={c.state === "confirmed" ? `/c/${token}/calendar` : null}
-          />
+          <ConfirmationSummary c={c} calendarHref={c.state === "confirmed" ? `/c/${token}/calendar` : null} />
+          <TeamCard phone={env.OPERATOR_PHONE} />
         </aside>
         <ConfirmationSheet c={c} phone={env.OPERATOR_PHONE} />
       </div>

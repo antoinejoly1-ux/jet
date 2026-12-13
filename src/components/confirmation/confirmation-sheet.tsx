@@ -1,18 +1,5 @@
-import {
-  Bell,
-  Briefcase,
-  CalendarPlus,
-  IdCard,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Plane,
-  RefreshCw,
-  Users,
-} from "lucide-react";
-import type { Route } from "next";
+import { Bell, Briefcase, CalendarPlus, IdCard, MapPin, Plane, RefreshCw, Users } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Star } from "@/components/brand/logo";
@@ -72,17 +59,7 @@ export async function ConfirmationBadge({ state }: { state: ConfirmationState })
  * The summary beside the sheet, as Mercury puts the amount beside an invoice: the state, the
  * departure time large, the facts under it, then what can be done with it.
  */
-export async function ConfirmationSummary({
-  c,
-  calendarHref,
-  phone,
-  writeHref,
-}: {
-  c: ConfirmationDoc;
-  calendarHref: string | null;
-  phone: string;
-  writeHref?: Route;
-}) {
+export async function ConfirmationSummary({ c, calendarHref }: { c: ConfirmationDoc; calendarHref: string | null }) {
   const t = await getTranslations("confirmation.summary");
   const { time, zone, shortDay, day, locale } = await clock();
   const lands = landsAt(c);
@@ -124,32 +101,14 @@ export async function ConfirmationSummary({
             <dd className="tabular text-right font-medium">{c.code}</dd>
           </div>
         </dl>
-        <div className="mt-5 flex flex-col gap-2">
-          {calendarHref && c.state === "confirmed" ? (
-            <Button asChild variant="secondary" className="w-full">
-              <a href={calendarHref} download>
-                <CalendarPlus aria-hidden />
-                {t("addToCalendar")}
-              </a>
-            </Button>
-          ) : null}
-          {phone && !cancelled ? (
-            <Button asChild variant="outline" className="w-full">
-              <a href={telHref(phone)}>
-                <Phone aria-hidden />
-                {t("call")}
-              </a>
-            </Button>
-          ) : null}
-          {writeHref ? (
-            <Button asChild variant="ghost" className="text-accent w-full">
-              <Link href={writeHref}>
-                <MessageCircle aria-hidden />
-                {t("write")}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
+        {calendarHref && c.state === "confirmed" ? (
+          <Button asChild variant="secondary" className="mt-5 w-full">
+            <a href={calendarHref} download>
+              <CalendarPlus aria-hidden />
+              {t("addToCalendar")}
+            </a>
+          </Button>
+        ) : null}
       </section>
       {cancelled ? (
         <div role="note" className="bg-surface-muted rounded-xl px-4 py-3.5 text-sm">

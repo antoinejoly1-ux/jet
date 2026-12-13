@@ -1727,7 +1727,7 @@
   },
   "messages": {
     "title": "Messages",
-    "subtitle": "Écrivez à notre équipe de répartition. Une vraie personne vous répond.",
+    "subtitle": "Écrivez à l'équipe Univair. Une vraie personne vous répond.",
     "conversationLabel": "Conversation",
     "threadLabel": "Messages de la conversation",
     "ownerEmpty": "Posez votre question ou demandez un vol : notre équipe vous répond ici.",
@@ -1741,7 +1741,7 @@
     "yesterday": "Hier",
     "you": "Vous",
     "previewBy": "{name} :",
-    "dispatchName": "Répartition · {name}",
+    "dispatchName": "Univair · {name}",
     "team": "Équipe",
     "read": "Lu",
     "attachment": "Pièce jointe",
@@ -1782,7 +1782,7 @@
     "responseHintClosed": "Hors des heures de bureau : réponse dès 7 h. Une urgence? Appelez-nous.",
     "replyAndResolve": "Répondre et résoudre",
     "assignedTo": "Assignée à",
-    "dispatchTeam": "Équipe de répartition",
+    "dispatchTeam": "Équipe Univair",
     "conversations": "Conversations",
     "officeHours": "Heures de bureau : de 7 h à 19 h, tous les jours.",
     "aboutInvoice": "Au sujet de la facture {number} ({amount}) : "
@@ -3316,10 +3316,8 @@
       "flightTime": "Temps de vol",
       "code": "Confirmation",
       "addToCalendar": "Ajouter au calendrier",
-      "call": "Appeler la répartition",
-      "write": "Nous écrire",
       "cancelled": "Ce vol a été annulé",
-      "cancelledNoReason": "La répartition l'a annulé. Rien à faire de votre côté.",
+      "cancelledNoReason": "L'équipe Univair l'a annulé. Rien à faire de votre côté.",
       "flown": "Atterri le {date}. Merci d'avoir volé avec Univair."
     },
     "sheet": {
@@ -3352,14 +3350,14 @@
       "passports": "Passeports",
       "passportsBody": "Chaque passager a besoin d'un passeport. Douanes à l'arrivée.",
       "bags": "Bagages",
-      "bagsBody": "Les sacs souples se rangent mieux. Prévenez la répartition pour les skis, les sacs de golf ou tout objet lourd.",
+      "bagsBody": "Les sacs souples se rangent mieux. Prévenez l'équipe pour les skis, les sacs de golf ou tout objet lourd.",
       "changes": "Changements",
-      "changesBody": "Pour déplacer ou annuler le vol, appelez ou écrivez à la répartition.",
+      "changesBody": "Pour déplacer ou annuler le vol, appelez ou écrivez à l'équipe.",
       "updates": "Toujours à jour",
-      "updatesBody": "Les heures et le terminal viennent de la répartition. Si quelque chose change, cette page aussi.",
+      "updatesBody": "Les heures et le terminal viennent de l'équipe Univair. Si quelque chose change, cette page aussi.",
       "questions": "Des questions sur ce vol?",
-      "dispatch": "Répartition Univair · {phone}",
-      "dispatchNoPhone": "Répartition Univair"
+      "dispatch": "Appeler l'équipe Univair · {phone}",
+      "dispatchNoPhone": "L'équipe Univair"
     },
     "share": {
       "title": "Partager avec les passagers",
@@ -3385,6 +3383,24 @@
     "expired": {
       "title": "Ce lien a expiré",
       "body": "Les liens de confirmation cessent de fonctionner 30 jours après le vol. Demandez-en un nouveau à la personne qui vous l'a envoyé."
+    },
+    "hero": {
+      "confirmed": "Préparez-vous, {name}.",
+      "confirmedAnon": "Préparez-vous.",
+      "in_air": "Vous êtes en route.",
+      "flown": "Bienvenue à {city}.",
+      "cancelled": "Ce vol a été annulé.",
+      "share": "Partager le lien privé",
+      "label": "Votre vol",
+      "shareShort": "Partager",
+      "copied": "Lien copié"
+    },
+    "team": {
+      "title": "Parlez à l'équipe",
+      "body": "{names} connaissent ce vol. Une vraie personne vous répond.",
+      "call": "Appeler l'équipe",
+      "write": "Nous écrire",
+      "writeHint": "Messagerie du portail"
     }
   }
 }
