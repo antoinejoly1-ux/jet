@@ -68,8 +68,8 @@ Without `RESEND_API_KEY`, emails (verification, magic links, invitations) are pr
 ### Sign-in providers
 
 Google, Outlook (Microsoft) and Apple are the main way in: older owners sign in with the account they already use,
-and the password stays with the provider. Each button appears only once its keys are set; without any, sign-in shows
-the email field on its own (password or a one-time link), never a button that can't work.
+and the password stays with the provider. All three buttons always show; one whose keys aren't set yet says so when
+pressed and points to email (password or a one-time link).
 
 | Provider          | Variables                                                                                                    | Redirect URI                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
