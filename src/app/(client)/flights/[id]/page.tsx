@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { RouteLabel, routeText } from "@/components/flights/route-label";
+import { FlapCode } from "@/components/flights/route-codes";
 import { RouteMap } from "@/components/tracking/route-map";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -90,6 +91,8 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
   const ahead = flight.status === "scheduled";
   const phone = env.OPERATOR_PHONE;
 
+  // Ahead or in the air: the tiles light up; flown: the accent on grey.
+  const flapTone = ahead || inAir ? "lime" : "ink";
   const status = <StatusBadge kind="flight" status={inAir ? "in_flight" : flight.status} />;
 
   const fboQuery = [flight.fboName, flight.fboAddress].filter(Boolean).join(", ");
@@ -192,9 +195,12 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
               <p className="tabular text-2xl leading-8 font-normal tracking-[-0.01em] sm:text-[28px] sm:leading-9">
                 {time(flight.departsAt, fromTimeZone)}
               </p>
-              <p className="mt-0.5 text-sm font-medium">
-                {flight.fromAirport}
-                <span className="text-muted font-normal"> · {zone(flight.departsAt, fromTimeZone)}</span>
+              <p className="mt-1.5 flex items-center gap-2 text-sm">
+                <span className="sr-only">{flight.fromAirport}</span>
+                <span aria-hidden>
+                  <FlapCode code={flight.fromAirport} tone={flapTone} muted={cancelled} />
+                </span>
+                <span className="text-muted">{zone(flight.departsAt, fromTimeZone)}</span>
               </p>
             </div>
             <div className="flex min-w-0 flex-col items-center gap-1.5" aria-hidden>
@@ -214,11 +220,12 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
               <p className="tabular text-2xl leading-8 font-normal tracking-[-0.01em] sm:text-[28px] sm:leading-9">
                 {flight.arrivesAt ? time(flight.arrivesAt, toTimeZone) : "—"}
               </p>
-              <p className="mt-0.5 text-sm font-medium">
-                {flight.toAirport}
-                {flight.arrivesAt ? (
-                  <span className="text-muted font-normal"> · {zone(flight.arrivesAt, toTimeZone)}</span>
-                ) : null}
+              <p className="mt-1.5 flex items-center justify-end gap-2 text-sm">
+                <span className="sr-only">{flight.toAirport}</span>
+                {flight.arrivesAt ? <span className="text-muted">{zone(flight.arrivesAt, toTimeZone)}</span> : null}
+                <span aria-hidden>
+                  <FlapCode code={flight.toAirport} tone={flapTone} muted={cancelled} align="end" />
+                </span>
               </p>
             </div>
           </div>

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { FlapCode, FlapRoute } from "@/components/flights/route-codes";
 import { LiveDot } from "@/components/ui/live-dot";
 import type { AircraftLive } from "@/lib/services/tracking";
 import { cn } from "@/lib/utils";
@@ -169,10 +170,10 @@ export function LiveAircraft({
                 aria-hidden
               />
             </div>
-            <div className="text-muted mt-2 flex justify-between text-xs">
-              <span>{live.leg.from.icao}</span>
+            <div className="text-muted mt-2.5 flex items-center justify-between text-xs" aria-hidden>
+              <FlapCode code={live.leg.from.icao} tone="lime" size="sm" />
               <span className="tabular">{progress} %</span>
-              <span>{live.leg.to.icao}</span>
+              <FlapCode code={live.leg.to.icao} tone="lime" size="sm" align="end" />
             </div>
             <p className="sr-only">{t("progress", { percent: progress })}</p>
           </div>
@@ -214,8 +215,8 @@ export function LiveAircraft({
               <PlaneTakeoff className="size-3.5" strokeWidth={1.75} aria-hidden />
               {t("nextFlight")}
             </p>
-            <p className="mt-1 text-sm font-medium">
-              {live.nextFlight.fromCode} → {live.nextFlight.toCode}
+            <p className="mt-1.5 text-sm font-medium">
+              <FlapRoute from={live.nextFlight.fromCode} to={live.nextFlight.toCode} tone="ink" />
             </p>
             <p className="text-muted text-[13px] first-letter:uppercase">
               {format.dateTime(new Date(live.nextFlight.departsAt), {

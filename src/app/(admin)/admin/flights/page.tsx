@@ -6,7 +6,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { AircraftFilter, ScrollIntoView } from "@/components/admin/flight-filters";
 import { FlightRowActions } from "@/components/admin/flight-row-actions";
 import { RequestQueueActions } from "@/components/admin/request-queue-actions";
-import { RouteCodes } from "@/components/flights/route-codes";
+import { FlapRoute, RouteCodes } from "@/components/flights/route-codes";
 import { FilterPills, Toolbar } from "@/components/admin/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -174,8 +174,8 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
             {toClose.map((f) => (
               <li key={f.id} className="flex flex-col gap-3 px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:gap-6">
                 <div className="min-w-0 flex-1">
-                  <Link href={`/admin/flights/${f.id}`} className="font-medium hover:underline">
-                    {f.fromAirport} <span className="text-muted">→</span> {f.toAirport}
+                  <Link href={`/admin/flights/${f.id}`} className="font-medium hover:opacity-80">
+                    <FlapRoute from={f.fromAirport} to={f.toAirport} tone="ink" />
                   </Link>
                   <p className="text-muted truncate text-[13px] first-letter:uppercase">
                     {format.dateTime(f.departsAt, { weekday: "short", day: "numeric", month: "short" })} ·{" "}
@@ -229,19 +229,19 @@ export default async function AdminFlightsPage({ searchParams }: PageProps<"/adm
                     synced={f.source === "sync" ? t("synced") : null}
                     planned={planned(f)}
                     route={
-                      // What's been flown reads as a boarding pass: codes, cities, time in the air.
-                      view === "past" ? (
-                        <RouteCodes
-                          from={f.fromAirport}
-                          to={f.toAirport}
-                          fromCity={airport(f.fromAirport)?.city}
-                          toCity={airport(f.toAirport)?.city}
-                          duration={
-                            f.flightMinutes || planned(f) ? formatHours(f.flightMinutes ?? planned(f)!, locale) : null
-                          }
-                          muted={f.status === "cancelled"}
-                        />
-                      ) : undefined
+                      // Every flight reads as a boarding pass: codes, cities, time in the air. The tiles
+                      // light up for a flight in the air, take the accent for one ahead, stay grey once flown.
+                      <RouteCodes
+                        tone={shown(f) === "in_flight" ? "lime" : view === "past" ? "plain" : "ink"}
+                        from={f.fromAirport}
+                        to={f.toAirport}
+                        fromCity={airport(f.fromAirport)?.city}
+                        toCity={airport(f.toAirport)?.city}
+                        duration={
+                          f.flightMinutes || planned(f) ? formatHours(f.flightMinutes ?? planned(f)!, locale) : null
+                        }
+                        muted={f.status === "cancelled"}
+                      />
                     }
                   />
                 ))}
@@ -465,13 +465,7 @@ async function RequestQueue({ requests }: { requests: Awaited<ReturnType<typeof 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p className="font-medium">
-                  {r.from} <span className="text-muted">→</span> {r.to}
-                  {r.returnDate ? (
-                    <>
-                      {" "}
-                      <span className="text-muted">→</span> {r.from}
-                    </>
-                  ) : null}
+                  <FlapRoute from={r.from} to={r.to} back={r.returnDate ? r.from : null} tone="lime" />
                 </p>
                 {r.overdue ? <Badge tone="danger">{t("needsAnswer")}</Badge> : null}
                 {r.flightId ? <Badge tone="accent">{t("outboundPlanned")}</Badge> : null}

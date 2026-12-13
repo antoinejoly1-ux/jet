@@ -60,7 +60,7 @@ export async function OwnerRequestRows({
     );
     const route = (
       <p className={cn("text-sm font-medium", stage === "declined" && "text-muted")}>
-        <RouteLabel from={r.from} to={r.to} />
+        <RouteLabel from={r.from} to={r.to} muted={stage === "declined"} />
       </p>
     );
     const badge = <Badge tone={TONE[stage]}>{t(`stages.${stage}`)}</Badge>;

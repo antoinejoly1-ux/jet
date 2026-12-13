@@ -1,3 +1,4 @@
+import { FlapCode } from "@/components/flights/route-codes";
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, FileText, ReceiptText } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -125,10 +126,17 @@ export default async function FlightReportPage({ params }: PageProps<"/admin/fli
                   <p className="text-[13px] text-white/75">
                     {report.registration} · {report.model}
                   </p>
-                  <p className="mt-1 flex items-center gap-3 text-[28px] leading-9 font-normal tracking-[-0.01em]">
-                    <span>{report.fromAirport}</span>
+                  <p className="mt-2 flex items-center gap-3">
+                    <span className="sr-only">
+                      {report.fromAirport} → {report.toAirport}
+                    </span>
+                    <span aria-hidden>
+                      <FlapCode code={report.fromAirport} tone="lime" size="lg" />
+                    </span>
                     <span aria-hidden className="h-px w-8 bg-white/50 sm:w-14" />
-                    <span>{report.toAirport}</span>
+                    <span aria-hidden>
+                      <FlapCode code={report.toAirport} tone="lime" size="lg" />
+                    </span>
                   </p>
                   <p className="tabular mt-0.5 text-[13px] text-white/75">
                     {time(report.departsAt)}

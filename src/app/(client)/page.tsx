@@ -20,6 +20,7 @@ import { ContactButtons } from "@/components/common/contact-buttons";
 import { DateLeaf } from "@/components/flights/date-leaf";
 import { OwnerRequestRows } from "@/components/flights/owner-requests";
 import { RouteLabel } from "@/components/flights/route-label";
+import { FlapCode } from "@/components/flights/route-codes";
 import { RequestFlightButton } from "@/components/flights/request-flight";
 import { DAY_DOT, DAY_FILL } from "@/components/operations/day-status";
 import { LiveAircraft } from "@/components/tracking/live-aircraft";
@@ -500,7 +501,12 @@ async function StatusCard({
       {flying && live.leg ? (
         <div className="border-border bg-sidebar rounded-b-xl border-t px-5 py-4 sm:px-6">
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 sm:gap-6">
-            <p className="text-[15px] font-medium">{live.leg.from.icao}</p>
+            <p>
+              <span className="sr-only">{live.leg.from.icao}</span>
+              <span aria-hidden>
+                <FlapCode code={live.leg.from.icao} tone="lime" />
+              </span>
+            </p>
             <div className="relative h-px" aria-hidden>
               <div className="bg-border absolute inset-0" />
               <div className="bg-accent absolute inset-y-0 left-0" style={{ width: `${progress}%` }} />
@@ -509,7 +515,12 @@ async function StatusCard({
                 style={{ left: `${progress}%` }}
               />
             </div>
-            <p className="text-[15px] font-medium">{live.leg.to.icao}</p>
+            <p>
+              <span className="sr-only">{live.leg.to.icao}</span>
+              <span aria-hidden>
+                <FlapCode code={live.leg.to.icao} tone="lime" align="end" />
+              </span>
+            </p>
           </div>
           <div className="text-muted mt-1 flex justify-between gap-6 text-xs leading-5">
             <p className="min-w-0">
@@ -581,7 +592,7 @@ async function UpcomingFlights({
                   <DateLeaf month={month(f.departsAt)} day={format.dateTime(f.departsAt, { day: "numeric" })} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
-                      <RouteLabel from={f.fromAirport} to={f.toAirport} />
+                      <RouteLabel from={f.fromAirport} to={f.toAirport} tone={flying ? "lime" : "ink"} />
                     </p>
                     <p className="text-muted mt-0.5 text-[13px] first-letter:uppercase">
                       {format.dateTime(f.departsAt, {

@@ -86,7 +86,12 @@ export default async function OwnerFlightsPage() {
           />
           <div className="min-w-0">
             <p className={cn("text-sm font-medium", cancelled && "text-muted line-through")}>
-              <RouteLabel from={f.fromAirport} to={f.toAirport} />
+              <RouteLabel
+                from={f.fromAirport}
+                to={f.toAirport}
+                tone={flying ? "lime" : f.departsAt > now ? "ink" : "plain"}
+                muted={cancelled}
+              />
             </p>
             <p className="text-muted mt-0.5 text-[13px] first-letter:uppercase md:hidden">
               {clock(f.departsAt)} · <span className="whitespace-nowrap">{f.registration}</span>

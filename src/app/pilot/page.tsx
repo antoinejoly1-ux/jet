@@ -1,3 +1,4 @@
+import { FlapCode, FlapRoute } from "@/components/flights/route-codes";
 import { Building2, ChevronRight, CircleAlert, Plane, PlaneLanding, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -61,8 +62,8 @@ export default async function PilotHome() {
         </span>
         <span aria-hidden className="mt-3 flex items-center gap-3">
           <span className="flex flex-col">
-            <span className="text-[26px] leading-8 font-normal tracking-[-0.01em]">{f.fromAirport}</span>
-            <span className="text-muted tabular text-[13px]">{time(f.departsAt)}</span>
+            <FlapCode code={f.fromAirport} tone="lime" size="lg" />
+            <span className="text-muted tabular mt-1.5 text-[13px]">{time(f.departsAt)}</span>
           </span>
           <span className="text-faint mb-5 flex flex-1 items-center gap-2">
             <span className="border-border h-px flex-1 border-t border-dashed" />
@@ -70,8 +71,8 @@ export default async function PilotHome() {
             <span className="border-border h-px flex-1 border-t border-dashed" />
           </span>
           <span className="flex flex-col items-end">
-            <span className="text-[26px] leading-8 font-normal tracking-[-0.01em]">{f.toAirport}</span>
-            <span className="text-muted text-[13px]">&nbsp;</span>
+            <FlapCode code={f.toAirport} tone="lime" size="lg" align="end" />
+            <span className="text-muted mt-1.5 text-[13px]">&nbsp;</span>
           </span>
         </span>
         {note ? (
@@ -150,10 +151,10 @@ export default async function PilotHome() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">
-                    {f.fromAirport} → {f.toAirport}
-                    <span className="text-muted tabular font-normal"> · {time(f.departsAt)}</span>
+                    <FlapRoute from={f.fromAirport} to={f.toAirport} tone="ink" />
                   </p>
-                  <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
+                  <p className="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
+                    <span className="tabular text-text">{time(f.departsAt)}</span>
                     <span>{f.registration}</span>
                     {f.passengers ? (
                       <span className="inline-flex items-center gap-1">
@@ -206,7 +207,7 @@ export default async function PilotHome() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
-                      {r.fromAirport} → {r.toAirport}
+                      <FlapRoute from={r.fromAirport} to={r.toAirport} tone="plain" />
                     </p>
                     <p className="text-muted truncate text-[13px] first-letter:uppercase">
                       {day(r.departsAt)} · {r.registration}

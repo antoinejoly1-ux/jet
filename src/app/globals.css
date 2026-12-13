@@ -253,6 +253,11 @@
   --shadow-pebble: var(--shadow-pebble);
   --color-track: var(--track);
   --color-on-accent: var(--accent-fill-fg);
+  /* Split-flap tiles filled with the accent, in both themes. */
+  --color-flap: var(--acc-d);
+  --color-on-flap: var(--acc-d-fg);
+  --color-flap-hinge: color-mix(in srgb, var(--acc-d-fg) 40%, var(--acc-d));
+  --color-flap-sheen: color-mix(in srgb, var(--acc-d) 70%, #ffffff);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-brand: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;

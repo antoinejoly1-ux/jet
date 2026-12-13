@@ -1,3 +1,4 @@
+import { FlapRoute } from "@/components/flights/route-codes";
 import { ChevronRight, ClipboardCheck, PlaneLanding } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -98,7 +99,11 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
                 <div className="min-w-0">
                   <Link href={`/admin/flight-reports/${r.id}`} className={`font-medium ${rowLink}`}>
                     <span className="sr-only">{r.registration} · </span>
-                    {r.fromAirport} → {r.toAirport}
+                    <FlapRoute
+                      from={r.fromAirport}
+                      to={r.toAirport}
+                      tone={r.status === "submitted" ? "ink" : "plain"}
+                    />
                   </Link>
                   <p className="text-muted mt-0.5 text-[13px]">
                     {r.registration} · {when(r.departsAt)}
@@ -254,7 +259,7 @@ export default async function FlightReportsPage({ searchParams }: PageProps<"/ad
                                 <div className="min-w-0">
                                   <Link href={`/admin/flights/${f.id}`} className={`font-medium ${rowLink}`}>
                                     <span className="sr-only">{f.registration} · </span>
-                                    {f.fromAirport} → {f.toAirport}
+                                    <FlapRoute from={f.fromAirport} to={f.toAirport} tone="lime" />
                                   </Link>
                                   <p className="text-muted mt-0.5 text-[13px]">
                                     {f.registration} · {when(f.departsAt)}

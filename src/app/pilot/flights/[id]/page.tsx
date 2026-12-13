@@ -1,3 +1,4 @@
+import { FlapRoute } from "@/components/flights/route-codes";
 import { ChevronLeft, CircleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,8 +58,8 @@ export default async function PilotFlightPage({ params }: { params: Promise<{ id
           <span>{flight.model}</span>
           {report ? <StatusBadge kind="report" status={report.status} /> : null}
         </p>
-        <h1 className="mt-1.5 text-[28px] leading-9 font-normal tracking-[-0.015em]">
-          {flight.fromAirport} → {flight.toAirport}
+        <h1 className="mt-2.5">
+          <FlapRoute from={flight.fromAirport} to={flight.toAirport} tone="lime" size="lg" />
         </h1>
         <p className="text-muted mt-1 text-sm first-letter:uppercase">{when}</p>
       </header>

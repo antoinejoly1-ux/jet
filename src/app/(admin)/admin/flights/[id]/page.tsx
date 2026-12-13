@@ -1,3 +1,4 @@
+import { FlapRoute } from "@/components/flights/route-codes";
 import {
   Ban,
   ClipboardCheck,
@@ -72,9 +73,13 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
       <DetailHeader
         back={{ href: "/admin/flights", label: t("back") }}
         title={
-          <>
-            {flight.fromAirport} <span className="text-muted">→</span> {flight.toAirport}
-          </>
+          <FlapRoute
+            from={flight.fromAirport}
+            to={flight.toAirport}
+            size="lg"
+            tone={inAir || flight.status === "scheduled" ? "lime" : "ink"}
+            muted={flight.status === "cancelled"}
+          />
         }
         badges={<StatusBadge kind="flight" status={inAir ? "in_flight" : shown} />}
         meta={
