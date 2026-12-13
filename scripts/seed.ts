@@ -97,12 +97,22 @@ const isoDay = (d: Date) => d.toISOString().slice(0, 10);
  * stored and served exactly like one they uploaded: a file under avatars/, read by the avatar route.
  */
 async function setDemoPhoto(userId: string, photo: string) {
-  const bytes = await readFile(path.resolve("public/images/people", `${photo}.webp`));
-  const key = `avatars/${uuidv7()}.webp`;
+  const file = await storeDemoImage("avatars", `public/images/people/${photo}.webp`, userId);
+  // The same URL services/profile.ts sets on upload: the file id busts caches when the photo changes.
+  await db
+    .update(s.user)
+    .set({ avatarFileId: file.id, image: `/avatars/${userId}?v=${file.id}` })
+    .where(eq(s.user.id, userId));
+}
+
+/** Stores a demo image exactly like an upload: the bytes under `dir`/, and a row in `files`. */
+async function storeDemoImage(dir: "avatars" | "photos", source: string, uploadedByUserId: string | null) {
+  const bytes = await readFile(path.resolve(source));
+  const key = `${dir}/${uuidv7()}.webp`;
   if (process.env.STORAGE_DRIVER === "database")
     await db.insert(s.storedFiles).values({ key, contentType: "image/webp", bytes });
   else {
-    await mkdir(path.join(storageDir, "avatars"), { recursive: true });
+    await mkdir(path.join(storageDir, dir), { recursive: true });
     await writeFile(path.join(storageDir, key), bytes);
   }
   const [file] = await db
@@ -112,15 +122,11 @@ async function setDemoPhoto(userId: string, photo: string) {
       contentType: "image/webp",
       sizeBytes: bytes.length,
       sha256: createHash("sha256").update(bytes).digest("hex"),
-      originalName: `${photo}.webp`,
-      uploadedByUserId: userId,
+      originalName: path.basename(source),
+      uploadedByUserId,
     })
     .returning();
-  // The same URL services/profile.ts sets on upload: the file id busts caches when the photo changes.
-  await db
-    .update(s.user)
-    .set({ avatarFileId: file!.id, image: `/avatars/${userId}?v=${file!.id}` })
-    .where(eq(s.user.id, userId));
+  return file!;
 }
 
 async function createLogin(
@@ -260,6 +266,21 @@ async function main() {
       },
     ])
     .returning();
+
+  // Each aircraft has its own photo, as the team would upload it: two PC-12s never share one.
+  const fleetPhotos: Record<string, string> = {
+    "C-GJTA": "pc12",
+    "C-FJTB": "pc12-white",
+    "C-GJTC": "cj4",
+    "C-GUVR": "king-air",
+    "C-FUNV": "challenger",
+  };
+  for (const plane of fleet) {
+    const photo = fleetPhotos[plane.registration];
+    if (!photo) continue;
+    const file = await storeDemoImage("photos", `public/images/aircraft/${photo}.webp`, null);
+    await db.update(s.aircraft).set({ photoFileId: file.id }).where(eq(s.aircraft.id, plane.id));
+  }
 
   const ownerRows = await db
     .insert(s.owners)
