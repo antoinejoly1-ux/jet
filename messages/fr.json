@@ -3385,13 +3385,11 @@
       "body": "Les liens de confirmation cessent de fonctionner 30 jours après le vol. Demandez-en un nouveau à la personne qui vous l'a envoyé."
     },
     "hero": {
-      "confirmed": "Préparez-vous, {name}.",
-      "confirmedAnon": "Préparez-vous.",
+      "confirmed": "Préparez-vous pour votre vol.",
       "in_air": "Vous êtes en route.",
       "flown": "Bienvenue à {city}.",
       "cancelled": "Ce vol a été annulé.",
       "share": "Partager le lien privé",
-      "label": "Votre vol",
       "shareShort": "Partager",
       "copied": "Lien copié"
     },

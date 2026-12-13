@@ -3385,13 +3385,11 @@
       "body": "Confirmation links stop working 30 days after the flight. Ask whoever sent it for a new one."
     },
     "hero": {
-      "confirmed": "Get ready, {name}.",
-      "confirmedAnon": "Get ready.",
+      "confirmed": "Get ready for your flight.",
       "in_air": "You're on your way.",
       "flown": "Welcome to {city}.",
       "cancelled": "This flight was cancelled.",
       "share": "Share private link",
-      "label": "Your flight",
       "shareShort": "Share link",
       "copied": "Link copied"
     },

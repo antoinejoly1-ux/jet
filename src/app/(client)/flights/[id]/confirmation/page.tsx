@@ -39,7 +39,6 @@ export default async function OwnerConfirmationPage({ params }: PageProps<"/flig
     e instanceof NotFoundError || e instanceof ForbiddenError ? notFound() : Promise.reject(e),
   );
   const date = format.dateTime(c.departsAt, { day: "numeric", month: "long", timeZone: c.fromTimeZone });
-  const firstName = viewer.viewingAs ? viewer.viewingAs.ownerName : (viewer.name.split(" ")[0] ?? "");
 
   return (
     <>
@@ -50,7 +49,7 @@ export default async function OwnerConfirmationPage({ params }: PageProps<"/flig
         <ChevronLeft className="size-4" aria-hidden />
         {t("back")}
       </Link>
-      <ConfirmationHero c={c} name={firstName} shareUrl={shareUrl} />
+      <ConfirmationHero c={c} shareUrl={shareUrl} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last">
           <ConfirmationSummary c={c} calendarHref={`/flights/${id}/calendar`} />

@@ -25,7 +25,7 @@ export function ShareLinkButton({ url, title }: { url?: string; title: string })
   };
 
   return (
-    <Button type="button" variant="glass" size="sm" onClick={share} className="h-9 px-3.5">
+    <Button type="button" variant="secondary" size="sm" onClick={share} className="h-9 px-3.5">
       {copied ? <Check aria-hidden /> : <Link2 aria-hidden />}
       <span aria-live="polite">
         {copied ? (
