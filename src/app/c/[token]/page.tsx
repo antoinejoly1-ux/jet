@@ -1,8 +1,12 @@
 import { Clock3 } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { LogoHorizontal } from "@/components/brand/logo";
-import { ConfirmationDocument } from "@/components/confirmation/confirmation-document";
+import { ConfirmationSheet, ConfirmationSummary } from "@/components/confirmation/confirmation-sheet";
+import { RouteLabel } from "@/components/flights/route-label";
+import { LocaleToggle } from "@/components/shell/locale-toggle";
+import { PageHeader } from "@/components/ui/page-header";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { getSharedConfirmation } from "@/lib/services/confirmation";
@@ -20,35 +24,76 @@ export async function generateMetadata({ params }: PageProps<"/c/[token]">): Pro
   return { title: t("metaTitle", { from: c.from.city, to: c.to.city, date }) };
 }
 
-/** A confirmation opened from the link an owner sent: no account needed, the signed link is the key. */
+/** The portal's public frame: the wordmark and the language, nothing else to sign into. */
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <div className="bg-background text-text min-h-dvh">
+      <header className="border-border bg-surface border-b">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
+          <LocaleToggle />
+        </div>
+      </header>
+      <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+/**
+ * A confirmation opened from the link an owner sent: the same sheet and summary as the owner's
+ * page, inside the portal's public frame. No account needed; the signed link is the key.
+ */
 export default async function SharedConfirmationPage({ params }: PageProps<"/c/[token]">) {
   const { token } = await params;
-  const doc = await load(token);
-  if (doc)
+  const c = await load(token);
+  const t = await getTranslations("confirmation");
+
+  if (!c)
     return (
-      <ConfirmationDocument
-        doc={doc}
-        owner={null}
-        phone={env.OPERATOR_PHONE}
-        calendarHref={doc.state === "confirmed" ? `/c/${token}/calendar` : null}
-      />
+      <Frame>
+        <div className="mx-auto flex max-w-sm flex-col items-center py-16 text-center">
+          <span
+            className="bg-surface-muted text-muted flex size-10 items-center justify-center rounded-full"
+            aria-hidden
+          >
+            <Clock3 className="size-4" />
+          </span>
+          <h1 className="mt-4 text-[22px] leading-7 font-normal tracking-[-0.015em]">{t("expired.title")}</h1>
+          <p className="text-muted mt-2 text-sm leading-relaxed">{t("expired.body")}</p>
+        </div>
+      </Frame>
     );
 
-  const t = await getTranslations("confirmation.expired");
+  const format = await getFormatter();
+  const longDate = format.dateTime(c.departsAt, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: c.fromTimeZone,
+  });
   return (
-    <main
-      id="main"
-      className="bg-background text-text flex min-h-dvh flex-col items-center justify-center px-6 text-center"
-    >
-      <LogoHorizontal title="Univair Management" className="h-[18px] w-auto" />
-      <span
-        className="bg-surface-muted text-muted mt-10 flex size-12 items-center justify-center rounded-xl"
-        aria-hidden
-      >
-        <Clock3 className="size-5" />
-      </span>
-      <h1 className="mt-5 text-2xl font-semibold tracking-[-0.02em]">{t("title")}</h1>
-      <p className="text-muted mt-2 max-w-sm text-sm leading-relaxed">{t("body")}</p>
-    </main>
+    <Frame>
+      <PageHeader
+        eyebrow={c.ownerName ? `${t("title")} · ${t("bookedBy", { name: c.ownerName })}` : t("title")}
+        title={<RouteLabel from={c.from.icao} to={c.to.icao} codes={false} />}
+        description={
+          <span className="first-letter:uppercase">
+            {longDate} · {c.registration}
+          </span>
+        }
+      />
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:order-last">
+          <ConfirmationSummary
+            c={c}
+            phone={env.OPERATOR_PHONE}
+            calendarHref={c.state === "confirmed" ? `/c/${token}/calendar` : null}
+          />
+        </aside>
+        <ConfirmationSheet c={c} phone={env.OPERATOR_PHONE} />
+      </div>
+    </Frame>
   );
 }

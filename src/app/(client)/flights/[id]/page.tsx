@@ -184,7 +184,7 @@ export default async function OwnerFlightPage({ params }: PageProps<"/flights/[i
             </a>
           </Button>
           <Button asChild variant="secondary" className={cn(!phone && "col-span-2 sm:col-span-1")}>
-            <Link href={`/confirmation/${flight.id}`}>
+            <Link href={`/flights/${flight.id}/confirmation`}>
               <FileText aria-hidden />
               {t("confirmation")}
             </Link>

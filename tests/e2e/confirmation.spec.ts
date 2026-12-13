@@ -15,13 +15,15 @@ test("an owner sends their confirmation, and the link opens it without an accoun
     .first()
     .click();
   await page.getByRole("link", { name: "Confirmation" }).click();
+  await expect(page).toHaveURL(/\/flights\/[\w-]+\/confirmation$/);
 
-  await expect(page.getByRole("heading", { level: 1, name: "Cap sur Québec." })).toBeVisible();
-  await expect(page.getByText(/^UVR-[A-Z0-9]{6}$/).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pour vous seulement" })).toBeVisible();
-  await expect(page.getByText("Hangar Univair · Aviation d'affaires")).toBeVisible();
+  const sheet = page.getByRole("article", { name: "Confirmation" });
+  await expect(page.getByRole("heading", { level: 1, name: "Saint-Hubert → Québec" })).toBeVisible();
+  await expect(sheet.getByText(/^UVR-[A-Z0-9]{6}$/).first()).toBeVisible();
+  await expect(sheet.getByText("Hangar Univair · Aviation d'affaires")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vos heures" })).toBeVisible();
 
-  const link = await page.getByRole("textbox").first().inputValue();
+  const link = await page.getByRole("textbox", { name: "Lien vers cette confirmation" }).inputValue();
   expect(link).toMatch(/\/c\/[\w-]+\.[\w-]+$/);
   const path = new URL(link).pathname;
 
@@ -29,9 +31,9 @@ test("an owner sends their confirmation, and the link opens it without an accoun
   await page.context().clearCookies({ name: /session/ });
   await page.goto(path);
   await expect(page).toHaveURL(path);
-  await expect(page.getByRole("heading", { level: 1, name: "Cap sur Québec." })).toBeVisible();
-  await expect(page.getByText("Réservé par Jean Tremblay")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pour vous seulement" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Saint-Hubert → Québec" })).toBeVisible();
+  await expect(page.getByText(/Réservé par Jean Tremblay/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Vos heures" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ajouter au calendrier" })).toHaveAttribute("href", `${path}/calendar`);
   const ics = await page.request.get(`${path}/calendar`);
   expect(ics.status()).toBe(200);
