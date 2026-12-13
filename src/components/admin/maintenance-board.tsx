@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, ShieldCheck, Undo2, X } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, MoreHorizontal, ShieldCheck, Undo2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   createContext,
@@ -20,6 +20,7 @@ import type { FormState } from "@/lib/forms";
 import { idle } from "@/lib/forms";
 import { BOARD_COLUMNS, dragRefusal, undoable, type BoardColumn } from "@/lib/maintenance-board";
 import { cn } from "@/lib/utils";
+import { JobMenu, JobSheet, type JobActions, type JobInfo } from "./maintenance-job";
 
 export type BoardItem = {
   id: string;
@@ -29,8 +30,15 @@ export type BoardItem = {
   registration: string;
   /** In review, sent there by this person: someone else approves it. */
   awaitingOther: boolean;
+  /** This person may sign it off (in review). */
+  canApprove: boolean;
+  /** Entered here rather than synced from CAMP, so it can be deleted here. */
+  deletable: boolean;
   /** The card's content, rendered on the server. */
   card: ReactNode;
+  /** What the details sheet shows. */
+  info: JobInfo;
+  actions: JobActions;
 };
 
 type MoveAction = (id: string, status: BoardColumn, prev: FormState) => Promise<FormState>;
@@ -111,8 +119,9 @@ export function MaintenanceBoard({
   const [drag, setDrag] = useState<Drag | null>(null);
   const [over, setOver] = useState<BoardColumn | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [approving, setApproving] = useState<BoardItem | null>(null);
-  const confirmDialog = useRef<HTMLDialogElement>(null);
+  // The job opened from its card, to read about it or to sign it off.
+  const [sheet, setSheet] = useState<{ id: string; mode: "details" | "approve" } | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
   const press = useRef<Press | null>(null);
@@ -198,8 +207,7 @@ export function MaintenanceBoard({
       const refused = refusalText(item.status, to, item.awaitingOther);
       if (refused) return tell(refused);
       if (to === "done") {
-        setApproving(item);
-        requestAnimationFrame(() => confirmDialog.current?.showModal());
+        setSheet({ id: item.id, mode: "approve" });
         return;
       }
       perform(item, to);
@@ -207,7 +215,15 @@ export function MaintenanceBoard({
     [board, refusalText, tell, perform],
   );
 
-  const closeConfirm = () => confirmDialog.current?.close();
+  /** « Mark complete »: finished work goes to review (a colleague signs it off); in review, it is the approval. */
+  const markComplete = useCallback(
+    (id: string) => {
+      const item = board.find((i) => i.id === id);
+      if (!item) return;
+      request(id, item.status === "review" ? "done" : "review");
+    },
+    [board, request],
+  );
 
   const hitColumn = useCallback((x: number, y: number) => {
     const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-column]");
@@ -280,8 +296,8 @@ export function MaintenanceBoard({
   const begin = (e: ReactPointerEvent<HTMLElement>, item: BoardItem) => {
     if (!canWrite || item.status === "done" || press.current) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    // Buttons and fields on the card keep working as they are.
-    if ((e.target as HTMLElement).closest("button, input, select, textarea, label, [role='dialog']")) return;
+    // The card's own buttons and menu keep working as they are; the rest of the card drags.
+    if ((e.target as HTMLElement).closest("[data-no-drag], input, select, textarea, label, a, [role='dialog']")) return;
     const touch = e.pointerType === "touch";
     const p: Press = {
       id: item.id,
@@ -358,6 +374,7 @@ export function MaintenanceBoard({
   useEffect(() => () => detach.current(), []);
 
   const dragged = drag ? board.find((i) => i.id === drag.id) : undefined;
+  const opened = sheet ? board.find((i) => i.id === sheet.id) : undefined;
 
   return (
     <BoardContext.Provider value={{ request }}>
@@ -420,12 +437,58 @@ export function MaintenanceBoard({
                           onPointerDown={draggable ? (e) => begin(e, r) : undefined}
                           onDragStart={draggable ? (e) => e.preventDefault() : undefined}
                           className={cn(
-                            "bg-surface border-border shadow-card hover:border-faint rounded-lg border p-3 transition-[opacity,border-color]",
+                            "bg-surface border-border shadow-card hover:border-faint relative rounded-lg border p-3 transition-[opacity,border-color]",
                             draggable && "cursor-grab select-none [-webkit-touch-callout:none] active:cursor-grabbing",
+                            !draggable && "cursor-pointer",
                             drag?.id === r.id && "opacity-40",
+                            menuFor === r.id && "z-20",
                           )}
                         >
-                          {r.card}
+                          {/* A click anywhere on the card opens it; a press that moves drags it instead. */}
+                          <button
+                            type="button"
+                            className="focus-visible:ring-ring absolute inset-0 z-0 rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+                            aria-label={t("openDetails", { title: r.title })}
+                            onClick={() => setSheet({ id: r.id, mode: "details" })}
+                            draggable={false}
+                          />
+                          <div className="pointer-events-none relative">{r.card}</div>
+                          {canWrite ? (
+                            <button
+                              type="button"
+                              data-no-drag
+                              data-menu-toggle
+                              aria-label={t("moreActions")}
+                              aria-expanded={menuFor === r.id}
+                              onClick={() => setMenuFor((m) => (m === r.id ? null : r.id))}
+                              className="bg-glass-strong border-glass-line absolute top-2 right-2 z-10 flex size-8 items-center justify-center rounded-full border text-white backdrop-blur-md transition-opacity hover:opacity-85"
+                            >
+                              <MoreHorizontal className="size-4" aria-hidden />
+                            </button>
+                          ) : null}
+                          {canWrite && r.status === "review" && r.canApprove ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              data-no-drag
+                              className="relative z-10 mt-3 h-8 w-full text-xs"
+                              onClick={() => request(r.id, "done")}
+                            >
+                              <Check aria-hidden />
+                              {t("next.done")}
+                            </Button>
+                          ) : null}
+                          {menuFor === r.id ? (
+                            <JobMenu
+                              status={r.status}
+                              canApprove={r.canApprove}
+                              deletable={r.deletable}
+                              editHref={r.info.editHref}
+                              actions={r.actions}
+                              onMarkComplete={() => markComplete(r.id)}
+                              onClose={() => setMenuFor(null)}
+                            />
+                          ) : null}
                         </li>
                       );
                     })}
@@ -495,48 +558,26 @@ export function MaintenanceBoard({
           ) : null}
         </div>
       ) : null}
-      <dialog
-        ref={confirmDialog}
-        aria-labelledby="approve-title"
-        aria-describedby="approve-body"
-        onClose={() => setApproving(null)}
-        onClick={(e) => {
-          if (e.target === confirmDialog.current) closeConfirm();
+      <JobSheet
+        info={opened?.info ?? null}
+        status={opened?.status ?? null}
+        statusLabel={opened ? column(opened.status) : ""}
+        mode={sheet?.mode ?? "details"}
+        canWrite={canWrite}
+        canApprove={opened?.canApprove ?? false}
+        onClose={() => setSheet(null)}
+        onAskApproval={() => opened && request(opened.id, "done")}
+        onMarkComplete={() => {
+          if (!opened) return;
+          setSheet(null);
+          markComplete(opened.id);
         }}
-        className="bg-surface text-text border-border shadow-float m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
-      >
-        {approving ? (
-          <div className="flex flex-col gap-5 p-6">
-            <span className="bg-success/12 text-success flex size-11 items-center justify-center rounded-full">
-              <ShieldCheck className="size-5" strokeWidth={1.75} aria-hidden />
-            </span>
-            <div>
-              <h2 id="approve-title" className="text-lg leading-6 font-normal tracking-[-0.01em] text-balance">
-                {t("approve.title", { title: approving.title })}
-              </h2>
-              <p id="approve-body" className="text-muted mt-2 text-sm leading-relaxed">
-                {t("approve.body", { registration: approving.registration })}
-              </p>
-            </div>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button type="button" variant="ghost" onClick={closeConfirm}>
-                {t("approve.cancel")}
-              </Button>
-              <Button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  const item = approving;
-                  closeConfirm();
-                  perform(item, "done");
-                }}
-              >
-                {t("approve.confirm")}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </dialog>
+        onApprove={() => {
+          if (!opened) return;
+          setSheet(null);
+          perform(opened, "done");
+        }}
+      />
     </BoardContext.Provider>
   );
 }

@@ -127,7 +127,7 @@ test("a blocked period shows to the owner as booked, and co-owners' flights by n
 });
 
 test("starting and finishing maintenance takes the aircraft out of service and back", async ({ page }, testInfo) => {
-  const title = `Inspection e2e ${testInfo.project.name}`;
+  const title = `Inspection e2e ${testInfo.project.name} ${Date.now()}`;
   await signIn(page, "dispatch@jet.test");
   await page.goto("/admin/maintenance/new");
   await page.getByLabel("Appareil").selectOption({ label: "C-GJTC · Cessna Citation CJ4" });
@@ -137,35 +137,57 @@ test("starting and finishing maintenance takes the aircraft out of service and b
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("Maintenance enregistrée.")).toBeVisible();
 
-  // The board: each job moves one column at a time.
+  // The board: a card is dragged to start the work, and the server has the move once the page reloads.
   const card = () => page.getByRole("listitem").filter({ hasText: title });
-  await card().getByRole("button", { name: "Commencer" }).click();
+  await dragTo(page, card().getByText(title), page.getByRole("region", { name: /^En cours/ }));
   await expect(page.getByRole("region", { name: /^En cours/ })).toContainText(title);
+  await saved(page, () =>
+    expect(page.getByRole("region", { name: /^En cours/ })).toContainText(title, { timeout: 2000 }),
+  );
   await page.goto("/admin/aircraft");
   await expect(page.getByRole("listitem").filter({ hasText: "C-GJTC" })).toContainText("En maintenance");
 
+  // « ⋯ » opens a small menu over the card; « Marquer comme terminé » sends the work to review.
   await page.goto("/admin/maintenance");
-  await card().getByRole("button", { name: "Envoyer en vérification" }).click();
+  await card().getByRole("button", { name: "Autres actions" }).click();
+  await card().getByRole("button", { name: "Marquer comme terminé" }).click();
   await expect(page.getByRole("region", { name: /^En vérification/ })).toContainText(title);
+  await saved(page, () =>
+    expect(page.getByRole("region", { name: /^En vérification/ })).toContainText(title, { timeout: 2000 }),
+  );
   // Someone else approves: whoever sent the job to review can't sign it off.
   await expect(card().getByRole("button", { name: "Approuver" })).toHaveCount(0);
   await page.context().clearCookies({ name: /session_token|session_data/ });
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/maintenance");
-  // The card says who sent it; approving asks once, since it closes the job for good.
-  await expect(card()).toContainText("Envoyée en vérification par Danielle Morin");
+  // Approving opens the job: the aircraft, the work, who sent it; then it asks once, since it closes the job.
   await card().getByRole("button", { name: "Approuver" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Approuver et fermer" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("C-GJTC");
+  await expect(sheet).toContainText("Danielle Morin");
+  await sheet.getByRole("button", { name: "Approuver et fermer" }).click();
   await expect(page.getByRole("region", { name: /^Terminée/ })).toContainText(title);
-  await expect(
-    page
-      .getByRole("region", { name: /^Terminée/ })
-      .getByRole("listitem")
-      .filter({ hasText: title }),
-  ).toContainText("Approuvée par Alexandre Bouchard");
+  // Clicking the finished card opens it, with who signed it off.
+  await saved(page, () =>
+    expect(page.getByRole("region", { name: /^Terminée/ })).toContainText(title, { timeout: 2000 }),
+  );
+  await page
+    .getByRole("region", { name: /^Terminée/ })
+    .getByRole("button", { name: new RegExp(`^Ouvrir\\W+${title}\\W*$`) })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("Alexandre Bouchard");
+  await page.getByRole("dialog").getByRole("button", { name: "Fermer" }).click();
   await page.goto("/admin/aircraft");
   await expect(page.getByRole("listitem").filter({ hasText: "C-GJTC" })).toContainText("Disponible");
 });
+
+/** Reloads until `check` passes: a move is shown at once, and saved a moment later. */
+async function saved(page: Page, check: () => Promise<void>) {
+  await expect(async () => {
+    await page.reload();
+    await check();
+  }).toPass({ timeout: 15_000 });
+}
 
 /** Presses on `from`, moves in small steps to `to` (a point inside it) and lets go, as a mouse would. */
 async function dragTo(page: Page, from: Locator, to: Locator) {
@@ -287,7 +309,7 @@ test("deleting a job from its « ⋯ » menu", async ({ page }, testInfo) => {
 
   const card = page.getByRole("listitem").filter({ hasText: title });
   await card.getByRole("button", { name: "Autres actions" }).click();
-  await card.getByRole("button", { name: "Supprimer" }).click();
+  await card.getByRole("button", { name: "Supprimer", exact: true }).click();
   await card.getByRole("group", { name: "Supprimer ces travaux?" }).getByRole("button", { name: "Supprimer" }).click();
   await expect(page.getByText("Maintenance supprimée.")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: title })).toHaveCount(0);

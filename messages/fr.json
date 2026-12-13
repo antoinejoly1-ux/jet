@@ -1593,7 +1593,8 @@
       "approved": "Approuvée. La tâche est fermée.",
       "movedShort": "Déplacée dans « {column} ».",
       "undo": "Annuler",
-      "undone": "« {title} » est revenue dans « {column} »."
+      "undone": "« {title} » est revenue dans « {column} ».",
+      "markedComplete": "Marqué comme terminé. Un collègue le vérifie dans « En vérification » et l’approuve."
     },
     "syncedFromCamp": "CAMP",
     "cancelledCount": "{count, plural, one {# travail annulé} other {# travaux annulés}}",
@@ -1625,6 +1626,20 @@
       "mine": "Vous l’avez envoyée : un collègue l’approuve.",
       "yours": "Votre approbation est attendue.",
       "approvedBy": "Approuvée par {name}"
+    },
+    "markComplete": "Marquer comme terminé",
+    "openDetails": "Ouvrir « {title} »",
+    "details": {
+      "dates": "Dates",
+      "due": "Échéance",
+      "sentBy": "Envoyé en vérification",
+      "approvedBy": "Approuvé",
+      "notes": "Notes",
+      "noNotes": "Aucune note de l’équipe.",
+      "aircraft": "Voir l’appareil",
+      "close": "Fermer",
+      "camp": "Synchronisé depuis CAMP",
+      "approveHint": "Vérifiez le travail ci-dessus avant de l’approuver."
     }
   },
   "availability": {

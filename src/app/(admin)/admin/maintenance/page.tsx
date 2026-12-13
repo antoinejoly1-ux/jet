@@ -1,11 +1,10 @@
-import { CalendarDays, ChevronRight, ShieldCheck, Wrench } from "lucide-react";
-import type { Metadata } from "next";
+import { CalendarDays, ChevronRight, Wrench } from "lucide-react";
+import type { Metadata, Route } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { flightFormOptions } from "@/components/admin/flight-options";
 import { MaintenanceBoard, type BoardItem } from "@/components/admin/maintenance-board";
-import { MaintenanceRowActions } from "@/components/admin/maintenance-row-actions";
+import type { JobInfo } from "@/components/admin/maintenance-job";
 import { PlanMaintenanceSheet } from "@/components/admin/plan-maintenance-sheet";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,69 +44,66 @@ export default async function AdminMaintenancePage() {
   const approvalWaiting = open.some((r) => r.status === "review" && signOff.get(r.id)?.canApprove);
   // The aircraft « Plan maintenance » offers, for the sheet that opens over the board.
   const planOptions = canWrite ? (await flightFormOptions(viewer)).aircraft : [];
-  const dt = (d: Date) => format.dateTime(d, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  const hm = (d: Date) => format.dateTime(d, { hour: "numeric", minute: "2-digit" });
-  const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
+  // Days only on the board: « Dec 26 – 29 ». The sheet spells them out: « December 26 – 29, 2026 ».
+  const short = (d: Date) => format.dateTime(d, { month: "short", day: "numeric" });
+  const isoDay = (iso: string) => new Date(`${iso}T12:00:00`);
   type Row = (typeof open)[number];
-  // A window on one day reads « 28 oct., 9 h – 15 h 02 »; a same-minute window is just its time.
-  const range = (a: Date, b: Date) =>
-    Math.abs(b.getTime() - a.getTime()) < 60_000
-      ? dt(a)
-      : zonedDay(a) === zonedDay(b)
-        ? `${dt(a)} – ${hm(b)}`
-        : `${dt(a)} – ${dt(b)}`;
-  /** The dates that matter at each stage; a deadline stays in view until the job is done. */
-  const when = (r: Row) => {
-    const due = r.dueOn ? t("dueOnDate", { date: day(r.dueOn) }) : null;
-    if (r.status === "done") return r.endsAt ? t("doneOn", { date: dt(r.endsAt) }) : (due ?? t("notScheduled"));
-    const window = r.startsAt
-      ? r.endsAt
-        ? range(r.startsAt, r.endsAt)
-        : r.status === "planned"
-          ? t("from", { date: dt(r.startsAt) })
-          : t("startedOn", { date: dt(r.startsAt) })
-      : null;
-    return [window, due].filter(Boolean).join(" · ") || t("notScheduled");
+  const span = (r: Row, style: "short" | "long") => {
+    const opts =
+      style === "short"
+        ? ({ month: "short", day: "numeric" } as const)
+        : ({ month: "long", day: "numeric", year: "numeric" } as const);
+    const one = (d: Date) => format.dateTime(d, opts);
+    if (r.status === "done") return r.endsAt ? t("doneOn", { date: one(r.endsAt) }) : null;
+    if (r.startsAt && r.endsAt)
+      return zonedDay(r.startsAt) === zonedDay(r.endsAt)
+        ? one(r.startsAt)
+        : format.dateTimeRange(r.startsAt, r.endsAt, opts);
+    if (r.startsAt)
+      return r.status === "planned" ? t("from", { date: one(r.startsAt) }) : t("startedOn", { date: one(r.startsAt) });
+    return null;
   };
+  /** What the card shows: the window in days, or the deadline when there's no window yet. */
+  const when = (r: Row) =>
+    span(r, "short") ?? (r.dueOn ? t("dueOnDate", { date: short(isoDay(r.dueOn)) }) : t("notScheduled"));
   const all = [...open, ...closed];
   const byColumn = (c: (typeof COLUMNS)[number]) => all.filter((r) => r.status === c).slice(0, c === "done" ? 30 : 100);
   const cancelled = closed.filter((r) => r.status === "cancelled");
-  const firstName = (name: string | null) => name?.split(" ")[0] ?? "";
-  /** In review: who sent it, when, and who signs it off, as the card says it. */
-  const reviewNote = (r: Row) => {
+  const typeLabel = (r: Row) => (t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type);
+  const photoOf = (r: Row) => aircraftPhotoUrl(r.aircraftId, r.photoFileId) ?? aircraftPhoto(r.model);
+  const info = (r: Row): JobInfo => {
     const so = signOff.get(r.id);
-    if (!so) return undefined;
     return {
-      sentBy: t("signOff.sentBy", { name: so.sentBy ?? "—" }),
-      when: so.sentAt ? dt(so.sentAt) : null,
-      approver: so.mine
-        ? so.canApprove
-          ? t("signOff.yours")
-          : t("signOff.mine")
-        : so.sentBy
-          ? t("signOff.someoneElse", { name: firstName(so.sentBy) })
-          : t("signOff.yours"),
-      canApprove: so.canApprove,
+      registration: r.registration,
+      model: r.model,
+      photo: photoOf(r),
+      type: typeLabel(r),
+      title: r.title,
+      dates: span(r, "long") ?? t("notScheduled"),
+      due: r.dueOn && r.status !== "done" ? format.dateTime(isoDay(r.dueOn), { dateStyle: "long" }) : null,
+      notes: r.notes,
+      sentBy: so?.sentBy ? [so.sentBy, so.sentAt ? short(so.sentAt) : null].filter(Boolean).join(" · ") : null,
+      approvedBy: so?.approvedBy
+        ? [so.approvedBy, so.approvedAt ? short(so.approvedAt) : null].filter(Boolean).join(" · ")
+        : null,
+      camp: r.source === "sync",
+      editHref: `/admin/maintenance/${r.id}/edit` as Route,
+      aircraftHref: `/admin/aircraft/${r.aircraftId}#maintenance` as Route,
     };
   };
-  const card = (r: Row, c: (typeof COLUMNS)[number]) => {
-    const photo = aircraftPhotoUrl(r.aircraftId, r.photoFileId);
+  /** The card: which aircraft (its photo), what work, and the days. Everything else opens with a click. */
+  const card = (r: Row) => {
+    const photo = photoOf(r);
     return (
       <>
-        {/* The aircraft first, as a photograph across the card: which plane this is, at a glance. */}
-        <Link
-          href={`/admin/aircraft/${r.aircraftId}#maintenance`}
-          className="group/photo relative -mx-3 -mt-3 mb-3 block aspect-[2/1] overflow-hidden rounded-t-[8px]"
-          aria-label={`${r.registration} · ${r.model}`}
-          draggable={false}
-        >
+        <span className="relative -mx-3 -mt-3 mb-3 block aspect-[2/1] overflow-hidden rounded-t-[8px]">
           <Image
-            src={photo ?? aircraftPhoto(r.model)}
-            unoptimized={Boolean(photo)}
+            src={photo}
+            unoptimized={typeof photo === "string"}
             alt=""
             fill
             sizes="(min-width: 1024px) 280px, 90vw"
-            className="object-cover transition-transform duration-500 group-hover/photo:scale-[1.03]"
+            className="object-cover"
             draggable={false}
           />
           <span className="theme-dark absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/75 to-transparent px-3 pt-8 pb-2">
@@ -116,47 +112,16 @@ export default async function AdminMaintenancePage() {
               <span className="block truncate text-[11px] text-white/75">{r.model}</span>
             </span>
           </span>
-        </Link>
-        <p className="text-muted text-xs">{t.has(`types.${r.type}`) ? t(`types.${r.type}`) : r.type}</p>
+        </span>
+        <p className="text-muted text-xs">{typeLabel(r)}</p>
         <p className="mt-0.5 text-sm leading-snug font-medium">{r.title}</p>
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="border-border text-muted inline-flex min-h-6 items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs leading-4">
+          <span className="border-border text-muted inline-flex h-6 items-center gap-1.5 rounded-md border px-1.5 text-xs whitespace-nowrap">
             <CalendarDays className="size-3 shrink-0" aria-hidden />
             <span className="first-letter:uppercase">{when(r)}</span>
           </span>
           {r.source === "sync" ? <Badge>{t("syncedFromCamp")}</Badge> : null}
         </div>
-        {c === "done" ? (
-          // Finished work: who signed it off, and the aircraft's history where it's kept.
-          <div className="border-border mt-3 flex flex-col gap-1.5 border-t pt-2.5">
-            {signOff.get(r.id)?.approvedBy ? (
-              <p className="text-muted flex items-center gap-1.5 text-xs">
-                <ShieldCheck className="text-success size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
-                {t("signOff.approvedBy", { name: signOff.get(r.id)!.approvedBy! })}
-              </p>
-            ) : null}
-            <Link
-              href={`/admin/aircraft/${r.aircraftId}#history`}
-              className="text-muted hover:text-text text-xs font-medium underline-offset-4 hover:underline"
-            >
-              {t("seeHistory")}
-            </Link>
-          </div>
-        ) : null}
-        {canWrite && c !== "done" ? (
-          <div className="border-border mt-3 border-t pt-2.5">
-            <MaintenanceRowActions
-              id={r.id}
-              status={r.status}
-              review={r.status === "review" ? reviewNote(r) : undefined}
-              deletable={r.source === "manual"}
-              actions={{
-                cancel: setMaintenanceStatusAction.bind(null, r.id, "cancelled"),
-                remove: deleteMaintenanceAction.bind(null, r.id),
-              }}
-            />
-          </div>
-        ) : null}
       </>
     );
   };
@@ -167,7 +132,14 @@ export default async function AdminMaintenancePage() {
       title: r.title,
       registration: r.registration,
       awaitingOther: c === "review" && signOff.get(r.id)?.canApprove === false,
-      card: card(r, c),
+      canApprove: c === "review" && signOff.get(r.id)?.canApprove === true,
+      deletable: r.source === "manual",
+      card: card(r),
+      info: info(r),
+      actions: {
+        cancel: setMaintenanceStatusAction.bind(null, r.id, "cancelled"),
+        remove: deleteMaintenanceAction.bind(null, r.id),
+      },
     })),
   );
 

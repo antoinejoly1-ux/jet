@@ -1593,7 +1593,8 @@
       "approved": "Approved. The job is closed.",
       "movedShort": "Moved to “{column}”.",
       "undo": "Undo",
-      "undone": "“{title}” is back in “{column}”."
+      "undone": "“{title}” is back in “{column}”.",
+      "markedComplete": "Marked complete. A colleague checks it in “In review” and signs it off."
     },
     "syncedFromCamp": "CAMP",
     "cancelledCount": "{count, plural, one {# cancelled job} other {# cancelled jobs}}",
@@ -1625,6 +1626,20 @@
       "mine": "You sent it: a colleague approves it.",
       "yours": "Your approval is needed.",
       "approvedBy": "Approved by {name}"
+    },
+    "markComplete": "Mark complete",
+    "openDetails": "Open “{title}”",
+    "details": {
+      "dates": "Dates",
+      "due": "Due",
+      "sentBy": "Sent for review",
+      "approvedBy": "Approved",
+      "notes": "Notes",
+      "noNotes": "No notes from the team.",
+      "aircraft": "Open the aircraft",
+      "close": "Close",
+      "camp": "Synced from CAMP",
+      "approveHint": "Check the work above before you sign it off."
     }
   },
   "availability": {
