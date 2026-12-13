@@ -22,7 +22,7 @@ export function SideToggle({ current }: { current: Side }) {
           onClick={() => rememberSide(side)}
           aria-current={current === side ? "page" : undefined}
           className={cn(
-            "text-muted hover:text-text flex h-7 items-center justify-center rounded-full px-3 text-[13px] font-medium transition-colors",
+            "text-muted hover:text-text flex h-7 items-center justify-center rounded-md px-3 text-[13px] font-medium transition-colors",
             current === side && "accent-fill hover:text-on-accent font-semibold",
           )}
         >

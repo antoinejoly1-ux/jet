@@ -178,7 +178,7 @@ export default async function AccountPage() {
                     value={l}
                     aria-pressed={locale === l}
                     className={cn(
-                      "rounded-full px-4 py-1.5 text-sm transition-colors",
+                      "rounded-md px-4 py-1.5 text-sm transition-colors",
                       locale === l ? "accent-fill font-semibold" : "text-muted hover:text-text",
                     )}
                   >

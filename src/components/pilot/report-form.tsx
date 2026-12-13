@@ -218,7 +218,7 @@ function ExpenseItem({
           type="button"
           onClick={onRemove}
           aria-label={t("removeExpense", { n: index + 1 })}
-          className="text-muted hover:text-danger hover:bg-surface-muted -my-2 -mr-2 flex size-10 items-center justify-center rounded-full"
+          className="text-muted hover:text-danger hover:bg-surface-muted -my-2 -mr-2 flex size-10 items-center justify-center rounded-lg"
         >
           <Trash2 className="size-4" aria-hidden />
         </button>
@@ -258,7 +258,7 @@ function ExpenseItem({
                 aria-checked={row.currency === c}
                 onClick={() => onChange({ currency: c })}
                 className={cn(
-                  "text-muted h-full min-w-12 rounded-full px-3 text-[13px] font-medium transition-colors",
+                  "text-muted h-full min-w-12 rounded-md px-3 text-[13px] font-medium transition-colors",
                   row.currency === c && "accent-fill",
                 )}
               >

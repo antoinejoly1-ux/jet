@@ -265,7 +265,7 @@ export function FlightTimeline({
             onClick={() => goTo(day - 1)}
             disabled={day === 0}
             aria-label={t("previous")}
-            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors disabled:opacity-40"
+            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-40"
           >
             <ChevronLeft className="size-4" aria-hidden />
           </button>
@@ -273,7 +273,7 @@ export function FlightTimeline({
             type="button"
             onClick={() => goTo(todayIndex)}
             disabled={day === todayIndex}
-            className="pebble hover:bg-surface-muted inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors disabled:opacity-40"
+            className="pebble hover:bg-surface-muted inline-flex h-8 items-center rounded-lg px-3.5 text-[13px] font-medium transition-colors disabled:opacity-40"
           >
             {t("todayButton")}
           </button>
@@ -282,7 +282,7 @@ export function FlightTimeline({
             onClick={() => goTo(day + 1)}
             disabled={day === days - 1}
             aria-label={t("next")}
-            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-full transition-colors disabled:opacity-40"
+            className="pebble text-muted hover:text-text inline-flex size-8 items-center justify-center rounded-lg transition-colors disabled:opacity-40"
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>

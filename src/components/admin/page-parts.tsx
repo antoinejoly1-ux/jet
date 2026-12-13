@@ -91,7 +91,7 @@ export function FilterPills({
               href={item.href as Route}
               aria-current={item.current ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium whitespace-nowrap transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-md px-4 text-[13px] font-medium whitespace-nowrap transition-colors",
                 item.current ? "accent-fill font-semibold" : "text-muted hover:text-text",
               )}
             >

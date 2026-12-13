@@ -25,7 +25,7 @@ export function YearTabs({
           href={href(y) as Route}
           aria-current={y === year ? "page" : undefined}
           className={cn(
-            "tabular flex h-7 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors",
+            "tabular flex h-7 items-center rounded-md px-3.5 text-[13px] font-medium transition-colors",
             y === year ? "accent-fill font-semibold" : "text-muted hover:text-text",
           )}
         >

@@ -49,7 +49,7 @@ export function FleetViewToggle({
           title={stopLabel}
           onClick={() => setView(value)}
           className={cn(
-            "inline-flex h-[26px] w-8 items-center justify-center rounded-full transition-colors",
+            "inline-flex h-[26px] w-8 items-center justify-center rounded-md transition-colors",
             view === value ? "accent-fill" : "text-muted hover:text-text",
           )}
         >

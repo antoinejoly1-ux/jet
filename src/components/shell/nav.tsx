@@ -39,7 +39,7 @@ function Count({
   return (
     <span
       className={cn(
-        "tabular inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] leading-none font-semibold",
+        "tabular inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-[5px] px-1.5 text-[11px] leading-none font-semibold",
         urgent
           ? "bg-danger text-background"
           : onAccent
@@ -157,7 +157,7 @@ export function Sidebar({
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={cn(
-                    "ai-trigger press text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-full px-3.5 text-sm",
+                    "ai-trigger press text-text/80 hover:bg-surface-muted hover:text-text flex h-9 items-center gap-3 rounded-lg px-3.5 text-sm",
                     // The page you are on: the lime pill of the reference nav.
                     "aria-[current=page]:accent-fill aria-[current=page]:font-semibold",
                     isActive(href) && "is-active",
@@ -270,13 +270,13 @@ function PlanButton({ href, compact }: { href: Route; compact: boolean }) {
           aria-expanded={open}
           aria-label={t("planCompact")}
           onClick={() => setOpen((o) => !o)}
-          className="pebble press hover:bg-surface-muted aria-expanded:bg-surface-muted inline-flex size-9 items-center justify-center rounded-full"
+          className="pebble press hover:bg-surface-muted aria-expanded:bg-surface-muted inline-flex size-9 items-center justify-center rounded-lg"
         >
           <AnimatedIcon name="plus" size={18} className="text-accent" />
         </button>
       ) : (
         // One pill: the action on the left, a hairline, then the chevron that opens the menu.
-        <div className="pebble press flex h-9 items-stretch rounded-full">
+        <div className="pebble press flex h-9 items-stretch rounded-lg">
           <a
             href={href}
             className="ai-trigger hover:bg-surface-muted inline-flex items-center gap-2 rounded-l-full pr-3.5 pl-3.5 text-sm font-medium transition-colors duration-150"
@@ -328,7 +328,7 @@ function RequestOrCall({ fab, compact }: { fab: Fab; compact: boolean }) {
   // The top bar's standing shortcut: a pebble with an accent icon. The accent fill belongs to the
   // page's own primary action (owner home already offers « Demander un vol » in it).
   const className = cn(
-    "ai-trigger pebble press hover:bg-surface-muted inline-flex h-9 items-center justify-center gap-2 rounded-full text-sm font-medium",
+    "ai-trigger pebble press hover:bg-surface-muted inline-flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-medium",
     compact ? "w-9" : "px-4",
   );
   const icon = (
@@ -415,7 +415,7 @@ export function BottomTabs({
     "group ai-trigger flex h-15 w-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted aria-[current=page]:text-text";
   // The tab you are on gets the lime pill; the others stay grey.
   const pill =
-    "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200 group-aria-[current=page]:accent-fill";
+    "flex h-7 w-12 items-center justify-center rounded-lg transition-colors duration-200 group-aria-[current=page]:accent-fill";
   return (
     <>
       {moreOpen ? (
@@ -443,7 +443,7 @@ export function BottomTabs({
                 <li>
                   {center === "request" ? (
                     <button type="button" onClick={() => request?.()} className={tab}>
-                      <span className="accent-fill flex size-10 items-center justify-center rounded-full">
+                      <span className="accent-fill flex size-10 items-center justify-center rounded-xl">
                         <AnimatedIcon name="planeTakeoff" size={20} />
                       </span>
                       <span>{t("tabs.request")}</span>

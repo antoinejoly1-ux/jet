@@ -111,14 +111,14 @@ export async function AvailabilityCalendar({
             <div className="flex gap-1.5">
               <Link
                 href={hrefFor(shiftMonth(month, -1)) as Route}
-                className="border-border bg-surface hover:bg-surface-sunken shadow-card inline-flex size-8 items-center justify-center rounded-full border transition-colors"
+                className="border-border bg-surface hover:bg-surface-sunken shadow-card inline-flex size-8 items-center justify-center rounded-lg border transition-colors"
                 aria-label={t("previousMonth")}
               >
                 <ChevronLeft className="size-4" aria-hidden />
               </Link>
               <Link
                 href={hrefFor(shiftMonth(month, 1)) as Route}
-                className="border-border bg-surface hover:bg-surface-sunken shadow-card inline-flex size-8 items-center justify-center rounded-full border transition-colors"
+                className="border-border bg-surface hover:bg-surface-sunken shadow-card inline-flex size-8 items-center justify-center rounded-lg border transition-colors"
                 aria-label={t("nextMonth")}
               >
                 <ChevronRight className="size-4" aria-hidden />

@@ -85,7 +85,7 @@ export default async function PilotHome() {
           <span className="text-muted text-[13px]">{t("reportDue")}</span>
           <span
             className={cn(
-              "inline-flex h-8 items-center gap-1 rounded-full pr-3 pl-4 text-[13px] transition-[filter,background-color]",
+              "inline-flex h-8 items-center gap-1 rounded-lg pr-3 pl-4 text-[13px] transition-[filter,background-color]",
               f.id === firstId
                 ? "accent-fill font-semibold group-hover:brightness-105"
                 : "pebble group-hover:bg-surface-muted font-medium",

@@ -658,13 +658,13 @@
   }
 }
 
-/* The rail the pills sit in: a full-round, near-black well with a hairline. */
+/* The rail the stops sit in: a softly rounded, near-black well with a hairline. */
 @utility track {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px;
-  border-radius: 9999px;
+  border-radius: var(--radius-xl);
   background-color: var(--track);
   box-shadow: inset 0 0 0 1px var(--border);
   /* Its stops ease between idle and chosen, and give a little when pressed. */

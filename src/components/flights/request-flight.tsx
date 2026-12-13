@@ -229,7 +229,7 @@ function RequestFlightForm({
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="text-muted hover:text-text hover:bg-surface-muted -mt-1.5 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full transition-colors"
+            className="text-muted hover:text-text hover:bg-surface-muted -mt-1.5 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
           >
             <X className="size-[18px]" strokeWidth={1.75} aria-hidden />
           </button>
@@ -267,7 +267,7 @@ function RequestFlightForm({
               aria-checked={roundTrip === rt}
               onClick={() => setRoundTrip(rt)}
               className={cn(
-                "h-full rounded-full px-4 text-[13px] font-medium",
+                "h-full rounded-md px-4 text-[13px] font-medium",
                 roundTrip === rt ? "accent-fill" : "text-muted hover:text-text",
               )}
             >
@@ -375,7 +375,7 @@ function RequestFlightForm({
               onClick={() => setPassengers((p) => Math.max(1, p - 1))}
               disabled={passengers <= 1}
               aria-label={t("fewer")}
-              className="pebble flex size-8 items-center justify-center rounded-full disabled:opacity-40"
+              className="pebble flex size-8 items-center justify-center rounded-lg disabled:opacity-40"
             >
               <Minus className="size-4" aria-hidden />
             </button>
@@ -387,7 +387,7 @@ function RequestFlightForm({
               onClick={() => setPassengers((p) => Math.min(19, p + 1))}
               disabled={passengers >= 19}
               aria-label={t("more")}
-              className="pebble flex size-8 items-center justify-center rounded-full disabled:opacity-40"
+              className="pebble flex size-8 items-center justify-center rounded-lg disabled:opacity-40"
             >
               <Plus className="size-4" aria-hidden />
             </button>

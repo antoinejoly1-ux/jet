@@ -27,7 +27,7 @@ export async function LocaleToggle({ className }: { className?: string }) {
             aria-pressed={current === l}
             aria-label={t(l)}
             className={cn(
-              "press h-7 rounded-full px-1.5 text-[11px] font-semibold tracking-wide uppercase",
+              "press h-7 rounded-md px-1.5 text-[11px] font-semibold tracking-wide uppercase",
               current === l ? "text-accent" : "text-muted hover:text-text",
             )}
           >

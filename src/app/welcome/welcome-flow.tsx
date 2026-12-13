@@ -276,7 +276,7 @@ export function WelcomeFlow({
                       type="button"
                       aria-pressed={locale === l}
                       onClick={() => chooseLocale(l)}
-                      className="text-muted aria-pressed:accent-fill h-full rounded-full px-4 text-sm font-medium transition-colors"
+                      className="text-muted aria-pressed:accent-fill h-full rounded-md px-4 text-sm font-medium transition-colors"
                     >
                       {l === "fr" ? "Français" : "English"}
                     </button>

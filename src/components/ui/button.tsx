@@ -4,13 +4,13 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Buttons are full pills, after the reference nav. `primary` is the one accent action on a view,
+ * Buttons are softly rounded rectangles (the radius scale in globals.css), never pills. `primary` is the one accent action on a view,
  * filled with the lime gradient and near-black type; `secondary` and `outline` are dark "pebbles"
  * whose icons sit in grey until hovered. Every one answers with the shared `press` motion
  * (globals.css): a quick colour ease on hover and a slight give when pressed.
  */
 const buttonVariants = cva(
-  "group press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-colors [&_svg]:duration-150",
+  "group press inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-colors [&_svg]:duration-150",
   {
     variants: {
       variant: {

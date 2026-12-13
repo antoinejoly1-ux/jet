@@ -96,7 +96,7 @@ export function Toast({
         type="button"
         onClick={leave}
         aria-label={closeLabel}
-        className="text-muted hover:text-text hover:bg-surface-muted flex size-9 items-center justify-center rounded-full"
+        className="text-muted hover:text-text hover:bg-surface-muted flex size-9 items-center justify-center rounded-lg"
       >
         <X className="size-4" aria-hidden />
       </button>

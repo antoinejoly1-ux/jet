@@ -47,7 +47,7 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
           {phone ? (
             <a
               href={telHref(phone)}
-              className="group pebble hover:text-text inline-flex items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 transition-colors"
+              className="group pebble hover:text-text inline-flex items-center gap-2.5 rounded-lg py-1.5 pr-4 pl-1.5 transition-colors"
             >
               <span className="flex -space-x-2" aria-hidden>
                 {team.slice(0, 3).map((person) => (

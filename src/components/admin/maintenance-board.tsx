@@ -461,7 +461,7 @@ export function MaintenanceBoard({
                               aria-label={t("moreActions")}
                               aria-expanded={menuFor === r.id}
                               onClick={() => setMenuFor((m) => (m === r.id ? null : r.id))}
-                              className="bg-glass-strong border-glass-line absolute top-2 right-2 z-10 flex size-8 items-center justify-center rounded-full border text-white backdrop-blur-md transition-opacity hover:opacity-85"
+                              className="bg-glass-strong border-glass-line absolute top-2 right-2 z-10 flex size-8 items-center justify-center rounded-lg border text-white backdrop-blur-md transition-opacity hover:opacity-85"
                             >
                               <MoreHorizontal className="size-4" aria-hidden />
                             </button>
@@ -544,7 +544,7 @@ export function MaintenanceBoard({
             type="button"
             onClick={() => setNotice(null)}
             aria-label={tt("close")}
-            className="text-muted hover:text-text hover:bg-surface-muted flex size-9 shrink-0 items-center justify-center rounded-full"
+            className="text-muted hover:text-text hover:bg-surface-muted flex size-9 shrink-0 items-center justify-center rounded-lg"
           >
             <X className="size-4" aria-hidden />
           </button>

@@ -46,7 +46,7 @@ export function TeamInviteDialog() {
               type="button"
               onClick={() => dialog.current?.close()}
               aria-label={ti("close")}
-              className="text-muted hover:text-text hover:bg-surface-muted -mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full"
+              className="text-muted hover:text-text hover:bg-surface-muted -mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-lg"
             >
               <X className="size-5" strokeWidth={1.5} aria-hidden />
             </button>

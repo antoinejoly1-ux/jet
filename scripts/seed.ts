@@ -997,9 +997,10 @@ async function main() {
 
   console.log("Maintenance…");
   // One job at every stage of the board, in windows where the aircraft has no flight:
-  // C-GJTA's 600-hour inspection between its trips (before Jean's holidays), C-FJTB down for a
-  // starter-generator with last week's 100-hour inspection waiting for a second signature,
-  // brakes on C-GUVR signed off, and the next inspections further out.
+  // One job per aircraft, so the board shows each plane once: C-GJTA's 600-hour inspection between
+  // its trips (before Jean's holidays), C-FJTB down for a starter-generator, C-FUNV's 100-hour
+  // inspection waiting for a second signature, brakes on C-GUVR signed off, and C-GJTC's next
+  // inspection further out.
   const job = async (
     a: number,
     values: Omit<typeof s.maintenanceEvents.$inferInsert, "aircraftId" | "startsAt" | "endsAt">,
@@ -1033,7 +1034,7 @@ async function main() {
     new Date(now + 3 * 86_400_000),
   );
   await job(
-    1,
+    4,
     {
       type: "inspection",
       title: "Inspection de 100 heures",
@@ -1058,13 +1059,12 @@ async function main() {
     dayAt(-12, "08:00"),
     dayAt(-11, "15:30"),
   );
-  for (const a of [2, 3, 4])
-    await job(
-      a,
-      { type: "inspection", title: "Inspection de 600 heures", status: "planned" },
-      dayAt(18 + a * 5, "08:00"),
-      dayAt(21 + a * 5, "17:00"),
-    );
+  await job(
+    2,
+    { type: "inspection", title: "Inspection de 600 heures", status: "planned" },
+    dayAt(28, "08:00"),
+    dayAt(31, "17:00"),
+  );
 
   console.log("Jean's next trips, messages and notifications…");
   // Jean's own next trips on C-GJTA: a day in Québec City he asked for from the portal, and the

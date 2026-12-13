@@ -82,7 +82,7 @@ export default async function OwnerAvailabilityPage({ searchParams }: PageProps<
               href={href(month, a.id)}
               aria-current={a.id === chosen.id ? "page" : undefined}
               className={cn(
-                "inline-flex h-8 items-center rounded-full px-4 text-[13px] font-medium transition-colors",
+                "inline-flex h-8 items-center rounded-md px-4 text-[13px] font-medium transition-colors",
                 a.id === chosen.id ? "accent-fill font-semibold" : "text-muted hover:text-text",
               )}
             >

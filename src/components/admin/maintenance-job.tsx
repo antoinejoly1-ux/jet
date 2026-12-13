@@ -233,7 +233,7 @@ export function JobSheet({
               type="button"
               onClick={onClose}
               aria-label={t("details.close")}
-              className="bg-glass-strong border-glass-line absolute top-3 right-3 flex size-9 items-center justify-center rounded-full border text-white backdrop-blur-md"
+              className="bg-glass-strong border-glass-line absolute top-3 right-3 flex size-9 items-center justify-center rounded-lg border text-white backdrop-blur-md"
             >
               <X className="size-4" aria-hidden />
             </button>
