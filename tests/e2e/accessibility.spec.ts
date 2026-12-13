@@ -12,6 +12,15 @@ test.describe.configure({ timeout: 120_000 });
 async function audit(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
+  // Let the fade-ins finish: axe measures contrast on text that is still half transparent otherwise.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const problems = results.violations.map(
     (v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
