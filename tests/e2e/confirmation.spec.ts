@@ -20,7 +20,9 @@ test("an owner sends their confirmation, and the link opens it without an accoun
   const sheet = page.getByRole("article", { name: "Confirmation" });
   await expect(page.getByRole("heading", { level: 1, name: "Préparez-vous pour votre vol." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Parlez à l'équipe" })).toBeVisible();
-  await expect(page.getByText("YHU", { exact: true })).toBeVisible();
+  // The cities under the heading, with the codes travellers know.
+  await expect(page.locator("h1 + p")).toContainText(/Saint-Hubert\s*YHU/);
+  await expect(page.locator("h1 + p")).toContainText(/Québec\s*YQB/);
   await expect(page.getByRole("link", { name: /Nous écrire/ })).toHaveAttribute("href", "/messages");
   await expect(sheet.getByText(/^UVR-[A-Z0-9]{6}$/).first()).toBeVisible();
   await expect(sheet.getByText("Hangar Univair · Aviation d'affaires")).toBeVisible();

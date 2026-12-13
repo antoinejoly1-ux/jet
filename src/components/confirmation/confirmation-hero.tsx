@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { FlapCode, type FlapTone } from "@/components/flights/route-codes";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { travelCode } from "@/lib/airport-code";
 import type { ConfirmationDoc } from "@/lib/services/confirmation";
@@ -22,6 +23,8 @@ export async function ConfirmationHero({
   const t = await getTranslations("confirmation");
   const format = await getFormatter();
   const cancelled = c.state === "cancelled";
+  // Same tiles as the itinerary below: lime while the flight is ahead or in the air.
+  const tone = c.state === "confirmed" || c.state === "in_air" ? "lime" : "ink";
   const heading = c.state === "flown" ? t("hero.flown", { city: c.to.city }) : t(`hero.${c.state}`);
   const when = format.dateTime(c.departsAt, {
     weekday: "long",
@@ -48,24 +51,31 @@ export async function ConfirmationHero({
       </h1>
       <p
         className={cn(
-          "mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[20px] leading-tight tracking-[-0.015em] sm:mt-5 sm:text-[26px]",
+          "mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[20px] leading-tight tracking-[-0.015em] sm:mt-5 sm:gap-x-3 sm:text-[26px]",
           cancelled && "text-muted",
         )}
       >
-        <Place city={c.from.city} code={travelCode(c.from.icao)} />
+        <Place city={c.from.city} code={travelCode(c.from.icao)} tone={tone} muted={cancelled} />
         <ArrowRight className="text-muted size-5 shrink-0 sm:size-6" aria-label="→" />
-        <Place city={c.to.city} code={travelCode(c.to.icao)} />
+        <Place city={c.to.city} code={travelCode(c.to.icao)} tone={tone} muted={cancelled} />
       </p>
       <p className="text-muted tabular mt-2 text-[15px] first-letter:uppercase sm:text-base">{when}</p>
     </header>
   );
 }
 
-function Place({ city, code }: { city: string; code: string }) {
+function Place({ city, code, tone, muted }: { city: string; code: string; tone: FlapTone; muted: boolean }) {
   return (
-    <span className="inline-flex items-baseline gap-2 whitespace-nowrap">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
       {city}
-      <span className="text-muted tabular text-[0.62em] font-medium tracking-[0.06em]">{code}</span>
+      <span className="sr-only">{code}</span>
+      {/* Smaller tiles on a phone, so both cities fit on one line. */}
+      <span aria-hidden className="sm:hidden">
+        <FlapCode code={code} tone={tone} muted={muted} size="sm" />
+      </span>
+      <span aria-hidden className="hidden sm:inline">
+        <FlapCode code={code} tone={tone} muted={muted} />
+      </span>
     </span>
   );
 }
