@@ -3,13 +3,10 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import {
-  ConfirmationHero,
-  ConfirmationSheet,
-  ConfirmationSummary,
-  TeamCard,
-} from "@/components/confirmation/confirmation-sheet";
+import { ConfirmationSheet, ConfirmationSummary } from "@/components/confirmation/confirmation-sheet";
 import { ShareCard } from "@/components/confirmation/share-card";
+import { TeamCard } from "@/components/confirmation/team-card";
+import { ConfirmationHero } from "@/components/confirmation/confirmation-hero";
 import { CardHeader } from "@/components/ui/card";
 import { ForbiddenError } from "@/lib/auth/policy";
 import { requireAccess } from "@/lib/auth/session";
@@ -52,7 +49,7 @@ export default async function OwnerConfirmationPage({ params }: PageProps<"/flig
         <ChevronLeft className="size-4" aria-hidden />
         {t("back")}
       </Link>
-      <ConfirmationHero c={c} firstName={viewer.name.split(" ")[0] || null} shareUrl={shareUrl} />
+      <ConfirmationHero c={c} shareUrl={shareUrl} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last">
           <ConfirmationSummary c={c} calendarHref={`/flights/${id}/calendar`} />

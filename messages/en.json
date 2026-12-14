@@ -1727,7 +1727,7 @@
   },
   "messages": {
     "title": "Messages",
-    "subtitle": "Write to our dispatch team. A real person answers.",
+    "subtitle": "Write to the Univair team. A real person answers.",
     "conversationLabel": "Conversation",
     "threadLabel": "Messages in the conversation",
     "ownerEmpty": "Ask a question or request a flight: our team answers here.",
@@ -1741,7 +1741,7 @@
     "yesterday": "Yesterday",
     "you": "You",
     "previewBy": "{name}:",
-    "dispatchName": "Dispatch · {name}",
+    "dispatchName": "Univair · {name}",
     "team": "Team",
     "read": "Read",
     "attachment": "Attachment",
@@ -1782,7 +1782,7 @@
     "responseHintClosed": "Outside office hours: we'll reply from 7 a.m. Urgent? Call us.",
     "replyAndResolve": "Reply and resolve",
     "assignedTo": "Assigned to",
-    "dispatchTeam": "Dispatch team",
+    "dispatchTeam": "Univair team",
     "conversations": "Conversations",
     "officeHours": "Office hours: 7 a.m. to 7 p.m., every day.",
     "aboutInvoice": "About invoice {number} ({amount}): "
@@ -3317,7 +3317,7 @@
       "code": "Confirmation",
       "addToCalendar": "Add to calendar",
       "cancelled": "This flight was cancelled",
-      "cancelledNoReason": "The team cancelled it. Nothing to do on your side.",
+      "cancelledNoReason": "The Univair team cancelled it. Nothing to do on your side.",
       "flown": "Landed {date}. Thanks for flying with Univair."
     },
     "sheet": {
@@ -3354,10 +3354,10 @@
       "changes": "Changes",
       "changesBody": "To move or cancel the flight, call or write to the team.",
       "updates": "Always current",
-      "updatesBody": "Times and terminal come straight from the team. If anything changes, this page does too.",
+      "updatesBody": "Times and terminal come from the Univair team. If anything changes, this page does too.",
       "questions": "Questions about this flight?",
       "dispatch": "Call the Univair team · {phone}",
-      "dispatchNoPhone": "Write to the Univair team"
+      "dispatchNoPhone": "The Univair team"
     },
     "share": {
       "title": "Share with passengers",
@@ -3385,21 +3385,20 @@
       "body": "Confirmation links stop working 30 days after the flight. Ask whoever sent it for a new one."
     },
     "hero": {
-      "confirmed": "Get ready, {name}.",
-      "confirmedAnon": "Get ready.",
+      "confirmed": "Get ready for your flight.",
       "in_air": "You're on your way.",
       "flown": "Welcome to {city}.",
-      "cancelled": "This flight was cancelled."
+      "cancelled": "This flight was cancelled.",
+      "share": "Share private link",
+      "shareShort": "Share link",
+      "copied": "Link copied"
     },
-    "shareLink": "Share private link",
-    "linkCopied": "Link copied",
     "team": {
       "title": "Talk with the team",
-      "body": "Real people who know this flight, every day of the year.",
-      "names": "{first}, {second} and {third}",
-      "call": "Call",
-      "text": "Text",
-      "write": "Write"
+      "body": "{names} know this flight. A real person answers.",
+      "call": "Call the team",
+      "write": "Write to us",
+      "writeHint": "Messages in the portal"
     }
   }
 }

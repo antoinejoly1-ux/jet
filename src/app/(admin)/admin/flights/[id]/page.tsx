@@ -108,8 +108,9 @@ export default async function FlightDetailPage({ params }: PageProps<"/admin/fli
         }
       />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5">
-        <div className="border-border bg-surface shadow-card relative h-72 overflow-hidden rounded-xl border sm:h-96 lg:h-[420px]">
+      {/* From 1024px the map stretches to the flight card's height, so the two end level. */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch lg:gap-5">
+        <div className="border-border bg-surface shadow-card relative h-72 overflow-hidden rounded-xl border sm:h-96 lg:h-auto lg:min-h-[420px]">
           {route ? (
             <RouteMap route={route} label={`${flight.fromAirport} → ${flight.toAirport}`} />
           ) : (

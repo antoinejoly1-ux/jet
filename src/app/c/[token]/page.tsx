@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LogoHorizontal } from "@/components/brand/logo";
-import {
-  ConfirmationHero,
-  ConfirmationSheet,
-  ConfirmationSummary,
-  TeamCard,
-} from "@/components/confirmation/confirmation-sheet";
+import { ConfirmationSheet, ConfirmationSummary } from "@/components/confirmation/confirmation-sheet";
+import { ConfirmationHero } from "@/components/confirmation/confirmation-hero";
+import { TeamCard } from "@/components/confirmation/team-card";
 import { LocaleToggle } from "@/components/shell/locale-toggle";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -33,7 +30,7 @@ function Frame({ children }: { children: ReactNode }) {
     <div className="bg-background text-text min-h-dvh">
       <header className="border-border bg-surface border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
+          <LogoHorizontal className="h-[18px] w-auto" />
           <LocaleToggle />
         </div>
       </header>
@@ -71,7 +68,7 @@ export default async function SharedConfirmationPage({ params }: PageProps<"/c/[
 
   return (
     <Frame>
-      <ConfirmationHero c={c} firstName={null} />
+      <ConfirmationHero c={c} />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:order-last">
           <ConfirmationSummary c={c} calendarHref={c.state === "confirmed" ? `/c/${token}/calendar` : null} />

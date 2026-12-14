@@ -184,7 +184,7 @@ export function WelcomeFlow({
 
       <div className="flex flex-1 flex-col px-5 py-5 sm:px-10 lg:min-h-dvh lg:px-14 xl:px-20">
         <header className="hidden min-h-11 items-center lg:flex">
-          <LogoHorizontal className="text-text h-[18px] w-auto" title="Univair Management" />
+          <LogoHorizontal className="text-text h-[18px] w-auto" />
         </header>
         {/* Progress: the step in words, thin segments, and "Passer" straight to the end. */}
         <div className="mx-auto flex w-full max-w-md items-center gap-4 lg:mt-10">

@@ -9,7 +9,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <header className="border-border border-b">
         <div className="mx-auto flex h-16 max-w-2xl items-center px-5 sm:px-6">
           <Link href="/" className="-m-1 p-1">
-            <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
+            <LogoHorizontal className="h-[18px] w-auto" />
           </Link>
         </div>
       </header>

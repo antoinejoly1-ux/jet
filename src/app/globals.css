@@ -161,7 +161,7 @@
 }
 :root[data-accent="blue"] {
   --acc-d: #4f9dff;
-  --acc-d-fg: #06121f;
+  --acc-d-fg: #05070d;
   --acc-d-soft: rgb(79 157 255 / 0.14);
   --acc-l: #1f6feb;
   --acc-l-fg: #ffffff;
@@ -215,6 +215,64 @@
 :root[data-accent="white"] .theme-dark {
   --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
   --accent-fill-fg: #111113;
+}
+
+/*
+ * The navy look (staging, /look/navy): Mercury's first dark UI leaned purple; this one leans
+ * near-black with a blue tint, with a vivid blue accent whatever accent is chosen. Primary buttons are a blue gradient
+ * with white type, every stop at least 4.6:1 (blue to indigo to deep blue) against white (WCAG AA). Muted type keeps 6:1 or
+ * more on every surface, field outlines 3:1. Statuses keep their own colours; "info" moves to
+ * cyan so a scheduled badge never reads as the accent.
+ */
+/* Both brands' logos are in the page; the brand cookie (data-brand) shows one. */
+:root:not([data-brand="univair"]) .brand-univair,
+:root[data-brand="univair"] .brand-hexstone {
+  display: none !important;
+}
+
+:root[data-look="navy"],
+:root[data-look="navy"] .theme-dark {
+  --background: #0a0c12;
+  --sidebar: #0b0e15;
+  --surface: #0e1118;
+  --surface-muted: #171b26;
+  --surface-sunken: #0c0f16;
+  --text: #ecf0f8;
+  --text-muted: #98a0b3;
+  --text-faint: #858da1;
+  --border: #1e2330;
+  --card-border: #1e2330;
+  --input-border: #646d82;
+  --primary: #ecf0f8;
+  --primary-foreground: #0a0c12;
+  --info: #67d4f0;
+  --glass: rgb(10 12 18 / 0.6);
+  --glass-strong: rgb(10 12 18 / 0.82);
+  --shadow-card: 0 1px 2px rgb(2 6 18 / 0.45);
+  --shadow-float: 0 16px 48px -12px rgb(2 6 18 / 0.8), 0 0 0 1px rgb(148 178 255 / 0.08);
+  --shadow-pebble:
+    inset 0 1px 0 rgb(170 195 255 / 0.07), inset 0 0 0 1px rgb(170 195 255 / 0.04), 0 1px 3px rgb(2 6 18 / 0.55);
+  --track: #07090e;
+  --map-water: #080a10;
+  --map-land: #0e1118;
+  --acc-d: #3d85ff;
+  --acc-d-fg: #05070d;
+  --acc-d-soft: rgb(61 133 255 / 0.16);
+  --accent: #3d85ff;
+  --accent-foreground: #05070d;
+  --accent-soft: rgb(61 133 255 / 0.16);
+  --ring: #3d85ff;
+  --accent-fill: linear-gradient(120deg, #2b6bf3 0%, #2f5ff2 35%, #3b49e0 70%, #1e3aa8 100%);
+  --accent-fill-fg: #ffffff;
+}
+/* On the deep blue fill, a softer top light than on lime. */
+:root[data-look="navy"] .accent-fill {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(2 6 18 / 0.45),
+    0 0 0 1px rgb(61 133 255 / 0.18),
+    0 4px 14px -6px rgb(43 107 243 / 0.55);
 }
 
 @theme inline {

@@ -31,7 +31,7 @@ test("an owner and dispatch talk in the portal", async ({ page, browser }) => {
 
   // The owner's open page picks up the reply on its own.
   await expect(owner.getByText(answer)).toBeVisible({ timeout: 15_000 });
-  await expect(owner.getByText(/Répartition · /).last()).toBeVisible();
+  await expect(owner.getByText(/Hexstone · /).last()).toBeVisible();
 
   // Resolving moves it out of the open list.
   await page.getByRole("button", { name: "Marquer comme résolue" }).click();

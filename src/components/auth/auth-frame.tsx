@@ -26,7 +26,7 @@ export async function AuthFrame({ children, corner }: { children: ReactNode; cor
             href="/"
             className="text-text -m-1 inline-flex items-center rounded-lg p-1 transition-opacity duration-200 ease-out hover:opacity-70"
           >
-            <LogoHorizontal className="h-[17px] w-auto sm:h-[19px]" title="Univair Management" />
+            <LogoHorizontal className="h-[17px] w-auto sm:h-[19px]" />
           </Link>
           <div className="flex items-center gap-2">
             <span className="border-border text-muted hidden rounded-full border px-3 py-1.5 text-xs font-medium min-[380px]:inline">
