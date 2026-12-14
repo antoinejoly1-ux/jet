@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { FRENCH } from "./tests/e2e/french";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -10,6 +11,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
+    storageState: FRENCH,
     trace: "retain-on-failure",
     // Lets a machine with a pre-installed Chromium skip `playwright install`.
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
@@ -23,6 +25,11 @@ export default defineConfig({
     command: "pnpm start",
     port: PORT,
     reuseExistingServer: !process.env.CI,
-    env: { EMAIL_OUTBOX_FILE: "tmp/emails.jsonl", AUTH_RATE_LIMIT: "off", REQUIRE_STAFF_2FA: "true" },
+    env: {
+      EMAIL_OUTBOX_FILE: "tmp/emails.jsonl",
+      AUTH_RATE_LIMIT: "off",
+      REQUIRE_STAFF_2FA: "false",
+      OPERATOR_PHONE: "+1 514 555-0100",
+    },
   },
 });

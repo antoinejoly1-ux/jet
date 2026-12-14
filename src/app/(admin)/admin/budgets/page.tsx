@@ -1,4 +1,4 @@
-import { BarChart3 } from "lucide-react";
+import { BarChart3, ChevronRight, PieChart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
@@ -6,7 +6,9 @@ import { AddHoursForm, BudgetEditor, CopyBudgetButton } from "@/components/admin
 import { shareOptions } from "@/components/admin/share-options";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
+import { BackLink, DataList, DataRow, DetailList } from "@/components/admin/page-parts";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DownloadLink } from "@/components/ui/download-link";
 import { PageHeader } from "@/components/ui/page-header";
@@ -18,12 +20,12 @@ import { formatHours, formatMoney } from "@/lib/format";
 import { getBudget, listBudgetStatuses } from "@/lib/services/budgets";
 import { listHours } from "@/lib/services/ledger";
 import { addHoursAction, copyBudgetAction, saveBudgetAction } from "./actions";
+import { lang } from "@/lib/locale";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("nav.items"))("budgets") };
 }
-
-const TONE = { published: "success", draft: "warning" } as const;
 
 export default async function BudgetsPage({ searchParams }: PageProps<"/admin/budgets">) {
   const viewer = await requireStaff();
@@ -36,7 +38,7 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
       </>
     );
   }
-  const locale = await getLocale();
+  const locale = lang(await getLocale());
   const format = await getFormatter();
   const sp = await searchParams;
   const thisYear = new Date().getFullYear();
@@ -48,11 +50,24 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
   const canWrite = can(viewer, "finance:write");
   const money = (cents: number) => formatMoney(cents, "CAD", locale);
 
+  const counts = { published: 0, draft: 0, none: 0 };
+  for (const s of shares) counts[statuses.get(s.id) ?? "none"]++;
+
   return (
     <>
+      {selected ? (
+        <div className="mb-3">
+          <BackLink href={`/admin/budgets?year=${year}`}>{t("allBudgets")}</BackLink>
+        </div>
+      ) : null}
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <form className="mb-6 flex flex-wrap gap-2">
-        <Select name="share" defaultValue={shareId} aria-label={t("share")} className="w-full sm:w-96">
+      <form className="mb-5 flex flex-wrap items-center gap-2">
+        <Select
+          name="share"
+          defaultValue={shareId}
+          aria-label={t("share")}
+          className="h-9 w-full rounded-md pl-4 text-sm sm:w-96"
+        >
           <option value="">{t("chooseShare")}</option>
           {shares.map((s) => (
             <option key={s.id} value={s.id}>
@@ -60,35 +75,63 @@ export default async function BudgetsPage({ searchParams }: PageProps<"/admin/bu
             </option>
           ))}
         </Select>
-        <Select name="year" defaultValue={String(year)} aria-label={t("year")} className="w-28">
+        <Select
+          name="year"
+          defaultValue={String(year)}
+          aria-label={t("year")}
+          className="h-9 w-28 rounded-md pl-4 text-sm"
+        >
           {[thisYear + 1, thisYear, thisYear - 1, thisYear - 2].map((y) => (
             <option key={y} value={y}>
               {y}
             </option>
           ))}
         </Select>
-        <Button type="submit" variant="secondary">
+        <Button type="submit" variant="secondary" size="sm" className="h-9">
           {t("open")}
         </Button>
       </form>
 
       {!selected ? (
-        <ul className="border-border bg-surface divide-border divide-y rounded-lg border">
-          {shares.map((s) => {
-            const status = statuses.get(s.id);
-            return (
-              <li key={s.id}>
-                <Link
-                  href={`/admin/budgets?share=${s.id}&year=${year}`}
-                  className="hover:bg-surface-muted flex items-center gap-3 px-4 py-3"
-                >
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.label}</span>
-                  <Badge tone={status ? TONE[status] : "neutral"}>{t(`statuses.${status ?? "none"}`, { year })}</Badge>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <InstrumentStrip className="mb-5 lg:grid-cols-3 [&>:last-child]:col-span-2 lg:[&>:last-child]:col-span-1">
+            <Instrument label={t("counts.published")} value={counts.published} />
+            <Instrument label={t("counts.draft")} value={counts.draft} />
+            <Instrument label={t("counts.none", { year })} value={counts.none} />
+          </InstrumentStrip>
+          <DataList
+            label={t("listLabel", { year })}
+            columns="minmax(0,1fr) 11rem 1.5rem"
+            head={[{ label: t("share") }, { label: t("statusColumn") }, { label: "" }]}
+          >
+            {shares.map((s) => {
+              const status = statuses.get(s.id);
+              return (
+                <DataRow key={s.id}>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="bg-surface-muted text-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+                      <PieChart className="size-4" strokeWidth={1.75} aria-hidden />
+                    </span>
+                    <Link
+                      href={`/admin/budgets?share=${s.id}&year=${year}`}
+                      className="min-w-0 text-sm font-medium after:absolute after:inset-0"
+                    >
+                      {s.label}
+                    </Link>
+                  </div>
+                  <div>
+                    {status ? (
+                      <StatusBadge kind="budget" status={status} />
+                    ) : (
+                      <Badge>{t("statuses.none", { year })}</Badge>
+                    )}
+                  </div>
+                  <ChevronRight className="text-faint hidden size-4 shrink-0 md:block" aria-hidden />
+                </DataRow>
+              );
+            })}
+          </DataList>
+        </>
       ) : (
         <SelectedShare
           shareId={selected.id}
@@ -137,28 +180,40 @@ async function SelectedShare({
   }));
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <Card>
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <CardTitle className="text-text text-base">{t("budgetFor", { year })}</CardTitle>
-          <Badge tone={view.budget ? TONE[view.budget.status] : "neutral"}>
-            {t(`statuses.${view.budget?.status ?? "none"}`, { year })}
-          </Badge>
-          <span className="text-muted min-w-0 flex-1 text-sm">{label}</span>
-          <DownloadLink href={`/admin/statements?share=${shareId}&year=${year}`}>{t("statementPdf")}</DownloadLink>
-        </div>
-        <div className="mb-4 grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-5">
+      <Card aria-labelledby="budget-title">
+        <CardHeader
+          id="budget-title"
+          title={
+            <span className="flex flex-wrap items-center gap-2">
+              {t("budgetFor", { year })}
+              {view.budget ? (
+                <StatusBadge kind="budget" status={view.budget.status} />
+              ) : (
+                <Badge>{t("statuses.none", { year })}</Badge>
+              )}
+            </span>
+          }
+          description={label}
+          actions={
+            <DownloadLink href={`/admin/statements?share=${shareId}&year=${year}`}>{t("statementPdf")}</DownloadLink>
+          }
+        />
+        <dl className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
           {[
             [t("planned"), view.totals.plannedCents],
             [t("spent"), view.totals.spentCents],
             [t("remaining"), view.totals.plannedCents - view.totals.spentCents],
           ].map(([name, cents]) => (
-            <div key={name as string} className="bg-surface-muted rounded-md px-3 py-2">
-              <p className="text-muted text-xs">{name}</p>
-              <p className="tabular font-semibold">{money(cents as number)}</p>
+            <div
+              key={name as string}
+              className="bg-surface-sunken flex min-w-0 items-baseline justify-between gap-3 rounded-lg px-4 py-2.5 sm:block"
+            >
+              <dt className="text-muted text-[13px]">{name}</dt>
+              <dd className="tabular truncate text-[15px] sm:text-lg">{money(cents as number)}</dd>
             </div>
           ))}
-        </div>
+        </dl>
         {canWrite ? (
           <>
             {!view.budget ? (
@@ -174,29 +229,29 @@ async function SelectedShare({
             />
           </>
         ) : (
-          <ul className="divide-border divide-y text-sm">
-            {rows.map((r) => (
-              <li key={r.categoryId} className="flex justify-between py-2">
-                <span>{r.name}</span>
-                <span className="tabular">{money(r.plannedCents)}</span>
-              </li>
-            ))}
-          </ul>
+          <DetailList
+            items={rows.map((r) => ({
+              label: r.name,
+              value: <span className="tabular">{money(r.plannedCents)}</span>,
+            }))}
+          />
         )}
       </Card>
 
-      <Card className="self-start">
-        <CardTitle className="mb-1">{t("hoursTitle")}</CardTitle>
-        <p className="tabular mb-4 text-2xl font-bold tracking-tight">{formatHours(hours.balanceMinutes, locale)}</p>
+      <Card aria-labelledby="hours-title">
+        <CardHeader id="hours-title" title={t("hoursTitle")} />
+        <p className="tabular -mt-2 mb-5 text-[28px] leading-9 tracking-[-0.01em]">
+          {formatHours(hours.balanceMinutes, locale)}
+        </p>
         {canWrite ? <AddHoursForm action={addHoursAction.bind(null, shareId)} /> : null}
-        <ol className="divide-border mt-4 divide-y text-sm">
+        <ol className="divide-border border-border mt-5 divide-y border-t text-sm">
           {hours.entries.slice(0, 12).map((e) => (
-            <li key={e.id} className="flex items-baseline justify-between gap-3 py-2">
+            <li key={e.id} className="flex items-baseline justify-between gap-3 py-2.5 last:pb-0">
               <span className="min-w-0">
                 <span className="block truncate">{e.note ?? t(`hoursKinds.${e.kind}`)}</span>
-                <span className="text-muted text-xs">{format.dateTime(e.createdAt, { dateStyle: "medium" })}</span>
+                <span className="text-muted text-[13px]">{format.dateTime(e.createdAt, { dateStyle: "medium" })}</span>
               </span>
-              <span className={`tabular shrink-0 font-medium ${e.minutes < 0 ? "text-muted" : "text-success"}`}>
+              <span className={`tabular shrink-0 ${e.minutes < 0 ? "text-muted" : "text-success"}`}>
                 {e.minutes > 0 ? "+" : "−"}
                 {formatHours(Math.abs(e.minutes), locale)}
               </span>

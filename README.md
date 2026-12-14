@@ -17,7 +17,7 @@ budgets, spreadsheet import, and the owner's Finances and Invoices screens).
 | Auth        | Better Auth: Google, email + password, magic link, 2FA (authenticator)   |
 | Permissions | `src/lib/auth/policy.ts`: one `can(actor, permission, scope)` for all    |
 | UI          | Tailwind CSS 4 with design tokens in `src/app/globals.css`, Lucide icons |
-| Languages   | next-intl, French by default, English second (`messages/*.json`)         |
+| Languages   | next-intl, English by default, French one click away (`messages/*.json`) |
 | Email       | Resend (printed to the console when no API key is set)                   |
 | Tests       | Vitest (unit + integration on real Postgres), Playwright (end-to-end)    |
 | CI          | GitHub Actions: types, lint, format, migration drift, tests, build, e2e  |
@@ -37,18 +37,45 @@ pnpm dev                            # http://localhost:3000
 
 Demo logins created by the seed (password `demo-password-2026`):
 
-| Email               | Role                   | 2FA                                     |
-| ------------------- | ---------------------- | --------------------------------------- |
-| `admin@jet.test`    | Admin                  | On (demo key printed by `pnpm db:seed`) |
-| `dispatch@jet.test` | Dispatcher             | On (same demo key)                      |
-| `finance@jet.test`  | Finance                | Not set up: signing in shows the setup  |
-| `owner@jet.test`    | Owner of 25% of C-GJTA | Not required for owners                 |
+| Email                | Role                                          | 2FA                                     |
+| -------------------- | --------------------------------------------- | --------------------------------------- |
+| `admin@jet.test`     | Admin                                         | On (demo key printed by `pnpm db:seed`) |
+| `dispatch@jet.test`  | Dispatcher                                    | On (same demo key)                      |
+| `finance@jet.test`   | Finance                                       | Not set up (offered, not required)      |
+| `owner@jet.test`     | Owner of 25% of C-GJTA                        | Not required for owners                 |
+| `assistant@jet.test` | The owner's executive assistant (no finances) | Not required for owners                 |
+
+The seed also gives most other owners and the rest of the team a login, as `firstname.lastname@jet.test` (for example
+`marie.gagnon@jet.test`, `catherine.leblanc@jet.test` for Groupe Laurentides, `olivier.cloutier@jet.test`), with the
+same password, and profile photos from `public/images/people/` (sources in its README).
+
+Who gets which role at Univair:
+
+- **Staff.** Directors are `admin`. `finance` handles invoices, budgets and owners; `dispatcher` handles flights and
+  maintenance and answers owners. Only directors get access at first.
+- **Owner logins.** Each login has a role for the owner it acts for: `owner` sees everything and can make requests;
+  `assistant` (an executive assistant) sees the schedule and can make requests, and sees finances only when staff turn
+  on "Sees finances"; `read_only` can look but not make requests. Staff set this on the invitation and can change it
+  on the owner's page.
+- **Holding companies.** Each aircraft belongs to a holding company (Admin → Holding companies); the owners holding
+  shares in the aircraft are its shareholders.
 
 Add the demo key to any authenticator app, or use one of the printed backup codes.
 
 Without `RESEND_API_KEY`, emails (verification, magic links, invitations) are printed in the terminal running
-`pnpm dev`; copy the link from there. Google sign-in appears once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are
-set (redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`).
+`pnpm dev`; copy the link from there.
+
+### Sign-in providers
+
+Google, Outlook (Microsoft) and Apple are the main way in: older owners sign in with the account they already use,
+and the password stays with the provider. All three buttons always show; one whose keys aren't set yet says so when
+pressed and points to email (password or a one-time link).
+
+| Provider          | Variables                                                                                                    | Redirect URI                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Google            | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                                                   | `{BETTER_AUTH_URL}/api/auth/callback/google`    |
+| Outlook/Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`                                                             | `{BETTER_AUTH_URL}/api/auth/callback/microsoft` |
+| Apple             | `APPLE_CLIENT_ID` (Services ID), `APPLE_CLIENT_SECRET` (JWT signed with the .p8 key, renewed every 6 months) | `{BETTER_AUTH_URL}/api/auth/callback/apple`     |
 
 ## How access works
 
@@ -60,11 +87,13 @@ set (redirect URI: `{BETTER_AUTH_URL}/api/auth/callback/google`).
   `src/lib/auth/policy.ts` and is tested permission by permission in `tests/unit/policy.test.ts`.
 - **The toggle** switches staff between the Client and Admin sides. It is a view switch only: every page, action and
   service checks permissions on the server.
-- **2FA** is required for staff when `REQUIRE_STAFF_2FA=true` (on by default; keep it on everywhere but local
-  experiments). It applies to **every** sign-in method: Better Auth only challenges password sign-ins, so
-  `src/lib/auth/second-factor-everywhere.ts` applies the same challenge to magic links, Google and email verification.
-  Staff without 2FA are guided through `/setup-2fa` (QR code, one code, backup codes) on their first visit to Admin.
-  Codes submit at the sixth digit, devices are trusted for 30 days by default, and backup codes are one tap away.
+- **2FA** (an authenticator app) is offered to everyone and **recommended** to staff: the welcome tour's last step
+  and Settings → Security suggest it, but it isn't forced by default, since Google, Outlook and Apple are the main way
+  in. Set `REQUIRE_STAFF_2FA=true` to require it: staff without it are then guided through `/setup-2fa` (QR code, one
+  code, backup codes) before reaching Admin or the pilot pages. Once set up, it applies to **every** sign-in method:
+  Better Auth only challenges password sign-ins, so `src/lib/auth/second-factor-everywhere.ts` applies the same
+  challenge to magic links, Google, Outlook, Apple and email verification. Codes submit at the sixth digit, devices are
+  trusted for 30 days by default, and backup codes are one tap away.
 - **View as owner** (owner page → "View as this owner") shows the Client side exactly as that owner sees it, read-only,
   with a banner to exit. It uses a signed cookie bound to the staff member and expiring after an hour, and every start
   and end is written to the audit log.

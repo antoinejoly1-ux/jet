@@ -6,7 +6,7 @@ import { notifications, ownerMembers, user } from "@/lib/db/schema";
 import type { Email } from "@/lib/email/send";
 import { addShare, createAircraft } from "@/lib/services/aircraft";
 import { sendDueMessageEmails } from "@/lib/services/delayed-emails";
-import { completeFlight, scheduleFlight } from "@/lib/services/flights";
+import { cancelFlight, completeFlight, scheduleFlight, updateFlight } from "@/lib/services/flights";
 import { addHours } from "@/lib/services/ledger";
 import { planMaintenance } from "@/lib/services/maintenance";
 import { listInbox, replyAsStaff, getOwnerThread, sendOwnerMessage } from "@/lib/services/messages";
@@ -18,6 +18,7 @@ import {
   unreadNotificationCount,
 } from "@/lib/services/notification-center";
 import { createOwner } from "@/lib/services/owners";
+import { notificationValues } from "@/lib/notification-types";
 import { createTestDb } from "../support/db";
 
 const sent: Email[] = [];
@@ -74,7 +75,15 @@ describe("email preferences", () => {
     expect((await getEmailPreferences(db, anne.actor)).every((p) => p.email)).toBe(true);
     await saveEmailPreferences(db, anne.actor, { on: ["invoice.issued", "budget.published", "hours.low"] });
     const prefs = await getEmailPreferences(db, anne.actor);
-    expect(prefs.filter((p) => !p.email).map((p) => p.type)).toEqual(["maintenance.planned", "message.from_dispatch"]);
+    expect(prefs.filter((p) => !p.email).map((p) => p.type)).toEqual([
+      "invoice.payment_received",
+      "maintenance.planned",
+      "message.from_dispatch",
+      "flight.confirmed",
+      "flight.declined",
+      "flight.scheduled",
+      "flight.changed",
+    ]);
 
     await planMaintenance(db, dispatcher, {
       aircraftId: planeId,
@@ -95,7 +104,8 @@ describe("email preferences", () => {
       endsAt: "",
     });
     expect(sent.map((e) => e.subject)).toEqual(["Maintenance prévue sur C-GJTA"]);
-    expect(sent[0]!.text).toContain("Inspection de phase");
+    expect(sent[0]!.text).toContain("C-GJTA sera en maintenance à partir du 10 janvier 2027");
+    expect(sent[0]!.text).not.toContain("Inspection de phase");
   });
 
   it("refuses types that can't be turned off", async () => {
@@ -103,10 +113,71 @@ describe("email preferences", () => {
   });
 });
 
+describe("flight notices", () => {
+  // Far enough ahead to be the owner's business, whatever day the tests run.
+  const year = new Date().getUTCFullYear() + 1;
+  const trip = (overrides: Partial<Record<string, string>> = {}) => ({
+    aircraftId: planeId,
+    shareId: anne.shareId,
+    fromAirport: "CYHU",
+    toAirport: "TNCM",
+    departsAt: `${year}-01-20T10:00`,
+    arrivesAt: `${year}-01-20T16:00`,
+    ...overrides,
+  });
+
+  it("tells the owner when staff plan, move or cancel a flight, with raw values", async () => {
+    const f = await scheduleFlight(db, dispatcher, trip());
+    const [planned] = await ofType(anne.actor.id, "flight.scheduled");
+    // Stored raw: an instant and its airport's zone, formatted only when read.
+    expect(planned!.data).toMatchObject({
+      flightId: f.id,
+      route: "CYHU → TNCM",
+      aircraft: "C-GJTA",
+      when: `${year}-01-20T15:00:00.000Z`,
+      whenTz: "America/Montreal",
+    });
+    expect(sent.map((e) => e.subject)).toEqual([expect.stringContaining("CYHU → TNCM")]);
+
+    await updateFlight(db, dispatcher, f.id, trip({ departsAt: `${year}-01-20T11:30`, arrivesAt: "" }));
+    const [moved] = await ofType(anne.actor.id, "flight.changed");
+    expect(moved!.data).toMatchObject({ what: "time", beforeWhen: `${year}-01-20T15:00:00.000Z` });
+    expect(moved!.data).toMatchObject({ when: `${year}-01-20T16:30:00.000Z` });
+
+    // Nothing the owner would notice (the arrival estimate) changes nothing.
+    await updateFlight(
+      db,
+      dispatcher,
+      f.id,
+      trip({ departsAt: `${year}-01-20T11:30`, arrivesAt: `${year}-01-20T17:00` }),
+    );
+    expect(await ofType(anne.actor.id, "flight.changed")).toHaveLength(1);
+
+    await cancelFlight(db, dispatcher, f.id, "Météo");
+    const [cancelled] = await ofType(anne.actor.id, "flight.cancelled");
+    expect(cancelled!.data).toMatchObject({ reason: "Météo", hasReason: "yes" });
+  });
+
+  it("stays quiet about flights already flown and flights no owner is billed for", async () => {
+    await scheduleFlight(db, dispatcher, trip({ departsAt: "2025-01-20T10:00", arrivesAt: "" }));
+    await scheduleFlight(db, dispatcher, trip({ shareId: "" }));
+    expect(await ofType(anne.actor.id, "flight.scheduled")).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("formats the stored instant in the reader's language, in the airport's zone", () => {
+    const data = { when: "2026-12-16T12:45:00.000Z", whenTz: "America/Montreal", route: "CYHU → CYQB" };
+    expect(notificationValues(data, "en").when).toMatch(/Dec 16.*7:45/);
+    expect(notificationValues(data, "fr").when).toMatch(/16 déc.*7 h 45/);
+    const abroad = notificationValues({ when: "2027-01-03T20:00:00.000Z", whenTz: "America/Lower_Princes" }, "en");
+    expect(abroad.when).toMatch(/4:00.*AST/);
+  });
+});
+
 describe("low hours", () => {
   it("warns once when the balance crosses 10% of the annual hours", async () => {
     await addHours(db, finance, anne.shareId, { kind: "purchase", hours: "3" }); // 180 min; the line is 120
-    const fly = async (block: string) => {
+    const fly = async (flown: string) => {
       const f = await scheduleFlight(db, dispatcher, {
         aircraftId: planeId,
         shareId: anne.shareId,
@@ -115,7 +186,7 @@ describe("low hours", () => {
         departsAt: "2026-09-01T08:00",
         arrivesAt: "",
       });
-      await completeFlight(db, dispatcher, f.id, { blockTime: block, arrivesAt: "" });
+      await completeFlight(db, dispatcher, f.id, { flightTime: flown, arrivesAt: "" });
     };
     await fly("0:30"); // 150 left: still above
     expect(await ofType(anne.actor.id, "hours.low")).toHaveLength(0);
@@ -123,7 +194,7 @@ describe("low hours", () => {
     expect(await ofType(anne.actor.id, "hours.low")).toHaveLength(1);
     expect(await ofType(finance.id, "hours.low_staff")).toHaveLength(1);
     expect(await ofType(dispatcher.id, "hours.low_staff")).toHaveLength(0);
-    expect(sent.map((e) => e.subject)).toEqual(["Il vous reste 1,8 h sur C-GJTA"]);
+    expect(sent.map((e) => e.subject)).toEqual(["Il vous reste 1\u00a0h\u00a045 sur C-GJTA"]);
     await fly("0:30"); // already below: no second warning
     expect(await ofType(anne.actor.id, "hours.low")).toHaveLength(1);
   });

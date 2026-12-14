@@ -3,13 +3,18 @@ import { getFormatter } from "next-intl/server";
 import type { Actor } from "@/lib/auth/policy";
 import { db } from "@/lib/db";
 import { listAircraft } from "@/lib/services/aircraft";
-import { listFlightShareOptions } from "@/lib/services/flights";
+import { listFlightShareOptions, listPilotOptions } from "@/lib/services/flights";
 
-/** Aircraft and their active shares, for the flight form. */
+/** Aircraft and their active shares, and the team's pilots, for the flight form. */
 export async function flightFormOptions(viewer: Actor) {
   const format = await getFormatter();
-  const [fleet, shares] = await Promise.all([listAircraft(db, viewer), listFlightShareOptions(db, viewer)]);
+  const [fleet, shares, pilots] = await Promise.all([
+    listAircraft(db, viewer),
+    listFlightShareOptions(db, viewer),
+    listPilotOptions(db, viewer),
+  ]);
   return {
+    pilots: pilots.map((p) => ({ id: p.id, label: p.name })),
     aircraft: fleet
       .filter((a) => a.status !== "inactive")
       .map((a) => ({ id: a.id, label: `${a.registration} · ${a.model}` })),

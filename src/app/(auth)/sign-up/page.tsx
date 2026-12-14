@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import { googleEnabled } from "@/lib/env";
+import { socialButtons } from "@/lib/env";
 import { safeNext } from "@/lib/safe-next";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +13,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/sign-up">
   return (
     <SignUpForm
       next={safeNext(typeof next === "string" ? next : null)}
-      googleEnabled={googleEnabled}
+      social={socialButtons}
       defaultEmail={typeof email === "string" ? email : undefined}
     />
   );

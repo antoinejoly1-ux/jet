@@ -1,11 +1,14 @@
 "use client";
 
+import { zonedDay } from "@/lib/time";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { idle, submitted, type FormState } from "@/lib/forms";
 
 type Option = { id: string; label: string };
@@ -67,7 +70,7 @@ export function AddTransactionForm({
           name="occurredOn"
           type="date"
           label={t("date")}
-          defaultValue={submitted(state, "occurredOn", new Date().toISOString().slice(0, 10))}
+          defaultValue={submitted(state, "occurredOn", zonedDay(new Date()))}
           error={err("occurredOn")}
         />
         <SelectField id="kind" name="kind" label={t("kind")} defaultValue={submitted(state, "kind", "cost")}>
@@ -77,25 +80,19 @@ export function AddTransactionForm({
             </option>
           ))}
         </SelectField>
-        <Field
-          ref={amount}
-          id="amount"
-          name="amount"
-          inputMode="decimal"
-          label={t("amount")}
-          defaultValue={submitted(state, "amount")}
-          error={err("amount")}
-          required
-        />
-        <SelectField
-          id="currency"
-          name="currency"
-          label={t("currency")}
-          defaultValue={submitted(state, "currency", "CAD")}
-        >
-          <option value="CAD">CAD</option>
-          <option value="USD">USD</option>
-        </SelectField>
+        <div className="col-span-2">
+          <Field
+            ref={amount}
+            id="amount"
+            name="amount"
+            inputMode="decimal"
+            label={t("amount")}
+            hint={t("amountHint")}
+            defaultValue={submitted(state, "amount")}
+            error={err("amount")}
+            required
+          />
+        </div>
       </div>
       <SelectField
         id="categoryId"
@@ -146,7 +143,7 @@ export function ReverseButton({ action }: { action: (s: FormState, d: FormData) 
         name="reason"
         autoFocus
         placeholder={t("reverseReason")}
-        className="border-border bg-surface h-9 w-48 rounded-md border px-2 text-sm"
+        className={cn(fieldClass, "h-9 w-48")}
       />
       <Button type="submit" size="sm" variant="danger" disabled={pending}>
         {t("reverse")}

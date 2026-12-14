@@ -11,24 +11,41 @@
     "items": {
       "home": "Home",
       "flights": "Flights",
-      "availability": "Availability",
+      "availability": "Calendar",
       "finances": "Finances",
       "invoices": "Invoices",
-      "aircraft": "Aircraft",
+      "aircraft": "Fleet",
       "messages": "Messages",
-      "dashboard": "Dashboard",
+      "dashboard": "Home",
       "maintenance": "Maintenance",
       "owners": "Owners",
       "invitations": "Invitations",
       "budgets": "Budgets",
       "transactions": "Transactions",
       "imports": "Imports",
-      "settings": "Settings"
+      "settings": "Settings",
+      "holdingCompanies": "Holding companies",
+      "flightReports": "Flight reports",
+      "billing": "Billing"
     },
     "tabs": {
-      "dashboard": "Dashboard"
+      "dashboard": "Home",
+      "availability": "Calendar",
+      "request": "Request",
+      "owners": "Clients"
     },
-    "unread": "{count} unread"
+    "unread": "{count} unread",
+    "fabCall": "Call the team",
+    "fabNewFlight": "Schedule a flight",
+    "fabRequest": "Request a flight",
+    "expand": "Show labels",
+    "collapse": "Collapse",
+    "pending": "{count, plural, one {# to handle} other {# to handle}}",
+    "overdue": "{count, plural, one {# past due} other {# past due}}",
+    "planMore": "More to schedule",
+    "planFlight": "A flight",
+    "planMaintenance": "A maintenance",
+    "planCompact": "Schedule"
   },
   "toggle": {
     "label": "Switch view",
@@ -38,7 +55,8 @@
   "userMenu": {
     "open": "Open account menu",
     "account": "My account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "tour": "See the tour again"
   },
   "comingSoon": {
     "title": "This screen is coming soon",
@@ -46,7 +64,6 @@
   },
   "auth": {
     "signInTitle": "Sign in",
-    "signInSubtitle": "Access your owner portal.",
     "or": "or",
     "email": "Email",
     "password": "Password",
@@ -55,12 +72,10 @@
     "signIn": "Sign in",
     "sending": "Sending…",
     "emailMeALink": "Email me a sign-in link",
-    "noAccount": "No account yet?",
-    "createAccount": "Create an account",
+    "noAccount": "Got an invitation from Univair?",
+    "createAccount": "Create my account",
     "magicLinkSent": "A sign-in link was sent to {email}.",
-    "continueWithGoogle": "Continue with Google",
-    "signUpTitle": "Create an account",
-    "signUpSubtitle": "Your access turns on once your invitation is linked to the account.",
+    "signUpTitle": "Create your account",
     "name": "Full name",
     "passwordHint": "At least 10 characters.",
     "creating": "Creating…",
@@ -84,8 +99,35 @@
       "generic": "Something went wrong. Try again.",
       "passwordTooShort": "Your password needs at least 10 characters.",
       "emailTaken": "An account already exists for this email. Sign in instead.",
-      "invalidLink": "This link is invalid or expired. Ask for a new one."
-    }
+      "invalidLink": "This link is invalid or expired. Ask for a new one.",
+      "fillBoth": "Enter your email and password.",
+      "fillAll": "Enter your name and email.",
+      "linkUsed": "This link was already used or has expired. Ask for a new one below.",
+      "linkExpired": "This link was already used or has expired. Sign in below; if needed, we'll send you a new confirmation link."
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "emailHint": "The same email as your invitation.",
+    "resetInvalidTitle": "This link no longer works",
+    "resetInvalidBody": "Reset links expire after an hour and work only once. Ask for a new one: it only takes a second.",
+    "requestNewLink": "Ask for a new link",
+    "resetSuccess": "Your password was changed. Sign in with the new one.",
+    "wrongAddress": "Wrong address?",
+    "startOver": "Start over",
+    "continueWith": "Continue with {provider}",
+    "signInLead": "Welcome back.",
+    "signInStrong": "Your aircraft awaits.",
+    "signUpLead": "Welcome aboard.",
+    "signUpStrong": "Join the portal.",
+    "continueWithEmail": "Continue with email",
+    "continue": "Continue",
+    "emailPlaceholder": "you@example.com",
+    "finePrintSignIn": "By continuing, you agree to our <privacy>privacy policy</privacy>. The portal is for Univair's owners and team, by invitation.",
+    "finePrintSignUp": "By continuing, you agree to our <privacy>privacy policy</privacy>. Access is by invitation: use the email your invitation was sent to, and the team links your account to your aircraft.",
+    "finePrintInvited": "By continuing, you agree to our <privacy>privacy policy</privacy>. Your invitation is linked to this account as soon as you confirm your email.",
+    "emailOnlyHint": "Then your password, or a one-time link by email.",
+    "emailOnlyHintSignUp": "Then your name and a password; a link confirms the address.",
+    "socialSoon": "Sign-in with {provider} is almost ready. Continue with email for now."
   },
   "twoFactor": {
     "invalidCode": "Invalid code. Try again.",
@@ -125,19 +167,22 @@
     "copyKey": "Copy key",
     "next": "Continue",
     "confirmTitle": "Enter the code shown",
-    "confirmBody": "Type the 6-digit code the app is showing for Jet right now.",
+    "confirmBody": "Type the 6-digit code the app is showing for Univair right now.",
     "back": "Back to the QR code",
     "codesTitle": "Keep your backup codes",
     "codesBody": "If you lose your phone, each of these codes signs you in once. Store them in a password manager.",
     "copyCodes": "Copy",
     "downloadCodes": "Download",
     "codesSaved": "I've stored my backup codes somewhere safe",
-    "codesFileHeader": "Jet backup codes: each works only once.",
+    "codesFileHeader": "Univair backup codes: each works only once.",
     "disabledBody": "Add a code from your phone on top of your password to protect your account.",
     "setUp": "Turn on",
     "openInApp": "Open in authenticator app",
     "enableFailed": "Couldn't start setup. Try again.",
-    "tooManyAttempts": "Too many attempts. Sign in again to start a new check."
+    "tooManyAttempts": "Too many attempts. Sign in again to start a new check.",
+    "notYou": "Not you?",
+    "signOut": "Sign out",
+    "codesFileName": "univair-backup-codes.txt"
   },
   "invite": {
     "unavailableTitle": "Invitation unavailable",
@@ -151,7 +196,8 @@
     "staffRoles": {
       "admin": "the team (admin)",
       "finance": "the team (finance)",
-      "dispatcher": "the team (dispatch)"
+      "dispatcher": "the team (dispatch)",
+      "pilot": "the team (pilot)"
     },
     "title": "You're invited",
     "body": "This invitation gives {email} access to {target}.",
@@ -166,7 +212,9 @@
   },
   "pending": {
     "title": "Your access is being set up",
-    "body": "Your account ({email}) exists but isn't linked to an aircraft yet. Our team has been notified and will turn on your access shortly."
+    "body": "Your account ({email}) exists but isn't linked to an aircraft yet. Our team has been notified and will turn on your access shortly.",
+    "delay": "It's usually done within one business day.",
+    "refresh": "Check my access"
   },
   "home": {
     "greeting": "Hello, {name}",
@@ -182,27 +230,88 @@
     },
     "shareOf": "{percent} share",
     "hoursRemaining": "Hours remaining",
-    "ofAnnual": "of {hours} per year",
+    "ofAnnual": "of {hours} this year",
     "budget": "{year} budget",
     "ofPlanned": "spent of {amount} planned",
     "budgetEmpty": "This year's budget will be published by our team.",
     "nextFlight": "Next flight",
     "nextFlightEmpty": "No upcoming flights.",
-    "nextMaintenance": "Next maintenance",
+    "nextMaintenance": "Maintenance",
     "nextMaintenanceEmpty": "No maintenance planned.",
-    "dueOn": "Due {date}",
     "latestInvoice": "Latest invoice",
     "latestInvoiceEmpty": "Your first invoice will appear here after your first flight.",
-    "availability": "Availability",
-    "freeDays": "{count, plural, =0 {No free days} one {# free day} other {# free days}} in the next {days}",
+    "availability": "Calendar",
+    "freeDays": "{count, plural, =0 {No free days} one {# free day} other {# free days}}{partly, plural, =0 {} one {, # partly booked,} other {, # partly booked,}} in the next {days}",
     "seeCalendar": "See the calendar",
     "insights": {
       "label": "At a glance",
       "hoursPace": "At this year's pace, your remaining hours will last about {months} months, until {until}.",
       "hoursUnused": "You haven't flown yet this year: all your hours are available.",
       "budgetOnTrack": "You've spent {spent} of the budget with {year} of the year gone: on track.",
-      "budgetAhead": "You've spent {spent} of the budget with only {year} of the year gone: faster than planned."
-    }
+      "budgetAhead": "You've spent {spent} of the budget with only {year} of the year gone: faster than planned.",
+      "details": "See details"
+    },
+    "maintenanceStarts": "From {date}",
+    "maintenanceEnds": "Until {date}",
+    "greetings": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "heroOne": "Your aircraft,",
+    "heroMany": "Your aircraft,",
+    "heroNow": "right now",
+    "flownThisYear": "Flown in {year}",
+    "spentThisYear": "Spent in {year}",
+    "freeDaysShort": "{count, plural, one {# day} other {# days}}",
+    "freeDaysLabel": "free in the next {days}",
+    "seeInvoices": "See invoices",
+    "activityTitle": "Activity",
+    "activityAll": "Flight history",
+    "activityEmpty": "Flights, invoices and news from the team will show up here.",
+    "flightCompleted": "Flight completed",
+    "flightLength": "{hours} h {minutes}",
+    "teamEyebrow": "Your Univair team",
+    "teamTitle": "We take care of everything.",
+    "teamBody": "A flight to plan, a hotel, a question? Call or text and we'll answer.",
+    "ofPlannedShort": "of {amount} planned",
+    "hero": {
+      "flying": "Your {model} is in the air",
+      "flyingTo": "to {city} · expected at {time}",
+      "maintenance": "Your {model} is in maintenance",
+      "maintenanceUntil": "until {date}",
+      "waiting": "Your {model} is waiting for you",
+      "waitingAt": "in {city}, ready for your next departure",
+      "nextDeparture": "next departure {date} · {route}",
+      "factHours": "{hours} left",
+      "factFree": "Free {count} of {days} days"
+    },
+    "flownCaption": "since January 1",
+    "legendFree": "Free",
+    "legendMine": "Your flight",
+    "legendBooked": "Booked",
+    "legendMaintenance": "Maintenance",
+    "upcomingTitle": "Your next flights",
+    "allFlights": "All your flights",
+    "inTheAir": "In flight",
+    "planNext": "Thinking of your next trip? Tell us where and when; we take care of the rest.",
+    "planNextCta": "Or call us",
+    "seeInvoice": "View invoice",
+    "writeTeam": "Write to the team",
+    "books": {
+      "title": "Your bookkeeping space",
+      "body": "You keep the books of an aircraft-owning company: flight billing and the year's results are here.",
+      "billing": "Billing",
+      "billingBody": "Flights approved by Univair, ready to bill, and the invoices already issued.",
+      "results": "Results",
+      "resultsBody": "The company's revenue, expenses and net result, month by month."
+    },
+    "staff": {
+      "title": "No share in your name",
+      "admin": "Admin side",
+      "adminBody": "Operations, owners and the live fleet."
+    },
+    "legendPartly": "Partly booked"
   },
   "account": {
     "title": "My account",
@@ -221,8 +330,8 @@
       "en": "English"
     },
     "security": "Security",
-    "twoFactorOn": "Two-step verification is on",
-    "twoFactorOff": "Two-step verification is off",
+    "twoFactorOn": "On: a code is asked on each new device.",
+    "twoFactorOff": "Off — recommended to protect your finances.",
     "emailsTitle": "Emails",
     "emailsBody": "Choose what we send you by email. Everything stays visible in the portal.",
     "emailsAlwaysOn": "Security emails (sign-in links, password changes) are always sent.",
@@ -233,6 +342,10 @@
         "issued": {
           "label": "New invoices",
           "hint": "When an invoice is issued."
+        },
+        "payment_received": {
+          "label": "Payments received",
+          "hint": "When the team records your payment of an invoice."
         }
       },
       "budget": {
@@ -258,18 +371,36 @@
           "label": "Messages from the team",
           "hint": "If you haven't read them in the portal after 5 minutes."
         }
+      },
+      "flight": {
+        "confirmed": {
+          "label": "Confirmed flights",
+          "hint": "When the team schedules a flight you requested."
+        },
+        "declined": {
+          "label": "Declined requests",
+          "hint": "When the team can't schedule a flight you requested."
+        },
+        "scheduled": {
+          "label": "Flights booked by the team",
+          "hint": "When the team books a flight on your share, by phone for instance."
+        },
+        "changed": {
+          "label": "Flight changes",
+          "hint": "When one of your flights changes time, route or aircraft."
+        }
       }
     },
     "privacyTitle": "Your personal information",
     "privacyBody": "Download everything the portal keeps about you, or make a request: we answer within {days} days. See the <policy>privacy policy</policy>.",
-    "downloadData": "Download my data (JSON)",
+    "downloadData": "Download my data",
     "privacyKind": "Request",
     "privacyDetails": "Details (optional)",
     "privacySend": "Send the request",
     "privacySent": "Request sent. We'll answer here and by email.",
     "privacyKinds": {
       "correction": "Correct some information",
-      "access": "Know what you hold",
+      "access": "Access my information",
       "deletion": "Delete information",
       "portability": "Receive my data"
     },
@@ -277,19 +408,76 @@
       "open": "open",
       "done": "handled",
       "refused": "refused"
-    }
+    },
+    "settingsTitle": "Settings",
+    "settingsBody": "Your profile, how the portal looks, your security and your preferences.",
+    "sections": {
+      "profile": "Profile",
+      "appearance": "Appearance and language",
+      "security": "Security",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "team": "Your team"
+    },
+    "sectionsLabel": "Settings sections",
+    "profileBody": "Your name and photo, as the Univair team sees them.",
+    "photo": "Photo",
+    "saveProfile": "Save",
+    "profileSaved": "Profile saved.",
+    "appearanceBody": "The portal adapts to you, day or night.",
+    "theme": "Theme",
+    "themes": {
+      "dark": {
+        "label": "Dark",
+        "hint": "Univair's signature"
+      },
+      "light": {
+        "label": "Light",
+        "hint": "Bright, for daytime"
+      },
+      "system": {
+        "label": "System",
+        "hint": "Follows your device"
+      }
+    },
+    "securityBody": "Protect access to your aircraft and your finances.",
+    "password": "Password",
+    "passwordHint": "Get a link by email to choose a new one.",
+    "changePassword": "Change",
+    "twoFactor": "Two-step verification",
+    "manage": "Manage",
+    "teamBody": "A flight to plan, a question, something unexpected: call or text, 7 days a week.",
+    "readOnly": "Read-only while viewing as an owner.",
+    "enable": "Turn on"
   },
   "adminDashboard": {
-    "title": "Dashboard",
+    "title": "Home",
     "subtitle": "The fleet and clients at a glance.",
     "owners": "Owners",
     "aircraft": "Aircraft",
     "pendingInvitations": "Pending invitations",
-    "accountsWaiting": "Accounts without access",
+    "accountsWaiting": "Accounts created, no access",
     "flightsToday": "Flights today",
-    "flightsThisWeek": "Flights this week",
-    "inMaintenance": "Aircraft in maintenance",
-    "ownersWithoutAccess": "Owners without access"
+    "ownersWithoutAccess": "Owners never invited",
+    "queue": {
+      "title": "To do",
+      "empty": "Nothing to do right now. Have a good day.",
+      "flightsToClose": "{count, plural, one {flight to close} other {flights to close}} (flight time to enter)",
+      "flightRequests": "{count, plural, one {flight request to plan} other {flight requests to plan}}",
+      "awaitingReply": "{count, plural, one {conversation waiting for a reply} other {conversations waiting for a reply}}",
+      "maintenanceOverdue": "{count, plural, one {maintenance past its planned end} other {maintenance jobs past their planned end}}",
+      "maintenanceSoon": "{count, plural, one {maintenance starting within 48 h} other {maintenance jobs starting within 48 h}}",
+      "lowHours": "{count, plural, one {share under 10% of its hours} other {shares under 10% of their hours}}",
+      "ownersNeverInvited": "{count, plural, one {owner never invited} other {owners never invited}}",
+      "flightReports": "{count, plural, one {flight report to check} other {flight reports to check}}",
+      "toInvoice": "{count, plural, one {approved flight to invoice} other {approved flights to invoice}}",
+      "overdueInvoices": "{count, plural, one {invoice past due} other {invoices past due}}",
+      "urgent": "Urgent",
+      "unreportedFlights": "{count, plural, one {flight flown with no report (not invoiced yet)} other {flights flown with no report (not invoiced yet)}}"
+    },
+    "greeting": "Hey {name},",
+    "greetingEvening": "Evening, {name},",
+    "greetingRest": "here's everything for today."
   },
   "owners": {
     "title": "Owners",
@@ -336,8 +524,9 @@
     "loginsTitle": "Portal access",
     "noLogins": "Nobody has access yet. Send an invitation.",
     "memberRoles": {
-      "primary": "Primary",
-      "viewer": "Read-only"
+      "owner": "Owner",
+      "assistant": "Executive assistant",
+      "read_only": "Read-only"
     },
     "removeLogin": "Remove {name}'s access",
     "invitationPending": "Invitation sent",
@@ -346,7 +535,36 @@
     "archiveBody": "The owner disappears from lists and their access is removed. Their history is kept.",
     "archive": "Archive",
     "archiveConfirm": "Archive this owner?",
-    "write": "Message"
+    "write": "Message",
+    "memberRoleFor": "{name}'s role",
+    "seesFinances": "Sees finances",
+    "saveAccess": "Save",
+    "back": "Owners",
+    "accounts": "{count, plural, one {# account} other {# accounts}}",
+    "notInvited": "Not invited yet",
+    "accessFilter": "Portal access",
+    "accessFilters": {
+      "all": "All",
+      "not_invited": "Not invited yet",
+      "invited": "Invitation sent",
+      "active": "With an account"
+    },
+    "noResultsFilterBody": "No owners match this filter.",
+    "noLoginsYet": "Nobody has portal access yet.",
+    "formSections": {
+      "identity": "Identity",
+      "contact": "Contact details",
+      "contactBody": "For invoices, notices and the language we write in.",
+      "team": "For the team",
+      "teamBody": "Only the Univair team sees this."
+    },
+    "groups": {
+      "noShare": "No current share",
+      "summary": "{owners, plural, one {# owner} other {# owners}} · {accounts, plural, =0 {no accounts yet} other {# with an account}}",
+      "allocated": "{percent} allocated",
+      "faces": "Owners",
+      "members": "Co-owners"
+    }
   },
   "invitations": {
     "title": "Invitations",
@@ -361,9 +579,10 @@
     "ownersGroup": "Owner",
     "staffGroup": "Team",
     "staffRoles": {
-      "admin": "Admin",
+      "admin": "Administration",
       "finance": "Finance",
-      "dispatcher": "Dispatcher"
+      "dispatcher": "Dispatch",
+      "pilot": "Pilot"
     },
     "sending": "Sending…",
     "send": "Send invitation",
@@ -379,17 +598,29 @@
       "revoked": "Cancelled",
       "not_found": "Not found"
     },
-    "revoke": "Cancel",
+    "revoke": "Revoke",
     "withoutAccessTitle": "{count, plural, one {# owner without access} other {# owners without access}}",
     "withoutAccessBody": "No login linked and no open invitation. Launch is complete when this list is empty.",
     "noEmail": "no email",
     "bulkInvite": "Invite {count, plural, one {# owner} other {the # owners}} with an email",
     "bulkSent": "{count, plural, =0 {No invitations sent.} one {# invitation sent.} other {# invitations sent.}}",
-    "bulkMissing": "{count, plural, one {# owner has no email: add it on their page.} other {# owners have no email: add it on their page.}}"
+    "bulkMissing": "{count, plural, one {# owner has no email: add it on their page.} other {# owners have no email: add it on their page.}}",
+    "memberRole": "Role",
+    "memberRoleHints": {
+      "owner": "Sees everything, finances included, and can make requests.",
+      "assistant": "Sees the schedule and can make requests for the owner.",
+      "read_only": "Can look, but not make requests."
+    },
+    "canSeeFinances": "Can see finances",
+    "chooseOwner": "Choose the owner",
+    "chooseTarget": "Choose the owner or the role",
+    "sentTitle": "Sent invitations",
+    "stateColumn": "Status"
   },
   "common": {
     "confirm": "Confirm",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loading": "Loading…"
   },
   "viewAs": {
     "banner": "You're viewing the portal as {name} · read-only",
@@ -424,7 +655,7 @@
       "status": "Choose a status.",
       "locale": "Choose a language.",
       "notes": "Notes too long.",
-      "shareId": "Choose a share.",
+      "shareId": "Choose who pays for the hours, or “None — ferry flight”.",
       "number": "Enter the invoice number.",
       "total": "Invalid amount (e.g. 8,297.00).",
       "issuedOn": "Choose a date.",
@@ -443,7 +674,7 @@
       "toAirport": "3 or 4 character ICAO code, e.g. KPBI.",
       "departsAt": "Choose a date and time.",
       "arrivesAt": "Arrival must be after departure.",
-      "blockTime": "Enter a time like 2:15 or 2.25.",
+      "flightTime": "Enter a time like 2:15 or 2.25.",
       "title": "Describe the work (at least 2 characters).",
       "startsAt": "Invalid date and time.",
       "endsAt": "End must be after start.",
@@ -457,7 +688,39 @@
       "url": "A valid HTTPS address is required.",
       "scopes": "Choose at least one access.",
       "events": "Choose at least one event.",
-      "name": "Enter a name (at least 2 characters)."
+      "name": "Enter a name (at least 2 characters).",
+      "registrationNumber": "Use 500 characters at most.",
+      "holdingCompanyId": "Choose a company from the list.",
+      "from": "Choose the departure airport.",
+      "to": "Choose a destination, different from the departure.",
+      "date": "Choose the flight date.",
+      "time": "Enter a valid time, or leave it empty.",
+      "returnDate": "The return must come after the outbound flight.",
+      "passengers": "From 1 to 19 passengers.",
+      "fuelLitres": "Invalid number of litres.",
+      "expenses": "Check the expenses: each line needs an amount (e.g. 412.50).",
+      "effectiveFrom": "Choose a date.",
+      "fuel": "Invalid amount (e.g. 750.00).",
+      "engine": "Invalid amount.",
+      "propeller": "Invalid amount.",
+      "airframe": "Invalid amount.",
+      "avionics": "Invalid amount.",
+      "pilot": "Invalid amount.",
+      "flightId": "Flight not found.",
+      "address": "Address too long.",
+      "gstNumber": "Number too long.",
+      "qstNumber": "Number too long.",
+      "invoicePrefix": "2 to 8 letters or digits, e.g. UNI.",
+      "paymentTermsDays": "Between 0 and 120 days.",
+      "paymentInstructions": "Text too long.",
+      "category": "Choose a type.",
+      "target": "Invalid amount (e.g. 200,000).",
+      "component": "Choose a reserve.",
+      "usdRate": "Enter the rate, e.g. 1.3850.",
+      "returnTime": "The return must leave after the outbound flight.",
+      "reason": "Say why, in a few words.",
+      "method": "Choose how it was paid.",
+      "paidOn": "Choose a date."
     },
     "file_type_not_allowed": "This file type isn't accepted.",
     "file_too_large": "The file is too large.",
@@ -470,7 +733,7 @@
     "invoice_not_open": "This invoice is no longer open.",
     "void_reason_required": "Give a reason for voiding.",
     "invoice_already_void": "This invoice is already void.",
-    "already_reversed": "This entry has already been reversed.",
+    "already_reversed": "This entry is already cancelled.",
     "cannot_reverse_a_reversal": "A reversal can't be reversed.",
     "purchase_must_be_positive": "An hours purchase must be positive.",
     "no_previous_budget": "No budget last year for this share.",
@@ -483,6 +746,7 @@
     "share_ended": "This share has ended by that date.",
     "arrival_before_departure": "Arrival must be after departure.",
     "maintenance_closed": "This work is already done or cancelled.",
+    "maintenance_is_synced": "This job comes from CAMP; delete it there.",
     "maintenance_aircraft_fixed": "A maintenance job's aircraft can't change.",
     "invalid_transition": "That status change isn't possible.",
     "block_is_synced": "This block comes from the scheduling software; change it there.",
@@ -496,11 +760,47 @@
     "webhook_disabled": "This webhook is disabled.",
     "webhook_private_address": "This address leads to a private network; use a public one.",
     "webhook_test_failed": "The test wasn't received.",
-    "too_many_uploads": "Too many uploads in an hour. Try again later."
+    "too_many_uploads": "Too many uploads in an hour. Try again later.",
+    "holding_company_has_aircraft": "This company still owns an aircraft. Attach it to another company first.",
+    "date_in_past": "Choose a date that's still ahead.",
+    "unknown_airport": "We can't find that airport. Pick it from the list.",
+    "flight_cancelled": "This flight was cancelled.",
+    "report_approved": "This report is already approved and can no longer change.",
+    "report_already_filed": "Another pilot already sent the report for this flight.",
+    "invalid_receipt": "One of the receipts is invalid. Take the photo again.",
+    "report_not_waiting": "This report was already handled.",
+    "rate_empty": "Enter at least one amount.",
+    "no_holding_company": "The aircraft belongs to no company.",
+    "no_rate": "The aircraft has no hourly rate for the flight's date.",
+    "share_required": "Choose who flew before invoicing.",
+    "report_not_approved": "The report needs approving first.",
+    "report_already_invoiced": "This flight is already invoiced.",
+    "prefix_taken": "Another company already uses this prefix.",
+    "no_account_for_email": "No account with this email. Ask the person to sign up first.",
+    "staff_already_has_access": "This person is on the Univair team: they already have access.",
+    "maintenance_self_review": "You sent this work to review: someone else on the team has to approve it.",
+    "fx_rate_missing": "Some US-dollar receipts have no exchange rate yet.",
+    "flight_already_invoiced": "This flight already has a live invoice: void it before issuing another.",
+    "invoice_paid": "A paid invoice can't be voided: issue a credit or a refund instead.",
+    "paid_in_future": "The payment date can't be in the future.",
+    "reserve_insufficient": "The reserve doesn't hold that much. Check the amount or tick 'Pay anyway'.",
+    "duplicate_request": "You've already asked for this flight. You'll find it under Flights, where you can change it.",
+    "aircraft_in_maintenance": "The aircraft is in maintenance on that day. Choose another day.",
+    "request_not_open": "This request has already been answered.",
+    "request_already_scheduled": "This leg of the request is already planned.",
+    "request_share_mismatch": "Bill this flight to the owner who asked for it.",
+    "request_leg_not_ready": "Plan the outbound flight first.",
+    "payment_over_balance": "That's more than the balance left on this invoice.",
+    "invoice_has_payments": "Payments were recorded on this invoice: reverse them first, then void it.",
+    "not_a_pilot": "Choose a pilot from the team's pilots.",
+    "schedule_conflict": "This flight clashes with something already planned (see below). Save again to keep it anyway.",
+    "not_your_flight": "This flight is assigned to another pilot.",
+    "maintenance_needs_review": "Send the work to review first: someone else on the team approves it before it is done.",
+    "maintenance_undo_expired": "Too late to undo: the job has moved on since."
   },
   "aircraft": {
     "title": "Aircraft",
-    "subtitle": "The fleet and how each plane's shares are split.",
+    "subtitle": "Each aircraft, its company, owners, flights and maintenance, in one place.",
     "new": "New aircraft",
     "emptyTitle": "No aircraft yet",
     "emptyBody": "Add the first aircraft in the fleet.",
@@ -547,7 +847,40 @@
     "addShare": "Add share",
     "endsOn": "End date",
     "endConfirm": "End {name}'s share?",
-    "endShare": "End"
+    "endShare": "Close the share",
+    "holdingCompany": "Holding company",
+    "noHoldingCompany": "No company",
+    "ownedBy": "Owned by",
+    "assignedWarning": "Shares assigned: {percent} (not 100%)",
+    "owners": "Owners",
+    "columns": {
+      "aircraft": "Aircraft",
+      "company": "Company",
+      "owners": "Owners",
+      "status": "Status"
+    },
+    "stats": {
+      "fleet": "Fleet",
+      "fleetCaption": "{count, plural, one {# aircraft managed} other {# aircraft managed}}",
+      "available": "Available",
+      "flying": "In flight",
+      "maintenance": "In maintenance",
+      "toComplete": "{count, plural, =0 {All shares at 100%} one {# aircraft to complete} other {# aircraft to complete}}"
+    },
+    "listLabel": "The fleet",
+    "formSections": {
+      "identity": "Identification",
+      "identityBody": "How the aircraft is registered and named across the portal.",
+      "operations": "Operations",
+      "operationsBody": "Its base, its status and its transponder for live tracking.",
+      "ownership": "Ownership",
+      "ownershipBody": "The company that owns the aircraft and invoices its owners."
+    },
+    "layout": {
+      "label": "Layout",
+      "list": "List",
+      "grid": "Grid"
+    }
   },
   "team": {
     "settingsTitle": "Settings",
@@ -557,24 +890,32 @@
     "title": "Team",
     "invite": "Invite a member",
     "you": "You",
-    "twoFactorOn": "2-step on",
-    "twoFactorOff": "2-step not set up",
+    "twoFactorOn": "Two-step verification: on",
+    "twoFactorOff": "Two-step verification: not set up",
     "lastSignIn": "Last signed in {date}",
     "neverSignedIn": "Never signed in",
     "auditTitle": "Audit log",
     "auditBody": "Who did what, and when.",
     "roleFor": "Role for {name}",
     "roles": {
-      "admin": "Admin",
+      "admin": "Administration",
       "finance": "Finance",
-      "dispatcher": "Dispatcher"
+      "dispatcher": "Dispatch",
+      "pilot": "Pilot"
     },
     "removeFromTeam": "Remove from team",
     "save": "Save",
     "privacyTitle": "Personal information (Law 25)",
     "privacyBody": "Owners' requests and the incident register.",
     "developersTitle": "Developers",
-    "developersBody": "API keys and webhooks to connect other software."
+    "developersBody": "API keys and webhooks to connect other software.",
+    "members": "{count, plural, one {# person} other {# people}} on the Univair team",
+    "profileBody": "Your name, photo, appearance and security.",
+    "sectionsNav": "Admin settings sections",
+    "groupOrganization": "Univair",
+    "groupPersonal": "You",
+    "privacyShort": "Privacy",
+    "securedCount": "{count} of {total} with 2-step verification"
   },
   "audit": {
     "empty": "Nothing to show yet.",
@@ -591,7 +932,9 @@
       "team": "Team",
       "invoice": "Invoices",
       "transaction": "Transactions",
-      "budget": "Budgets"
+      "budget": "Budgets",
+      "flight": "Flights",
+      "maintenance": "Maintenance"
     },
     "older": "Older entries",
     "actions": {
@@ -622,8 +965,97 @@
       "hours_add": "added hours",
       "budget_save": "saved a budget",
       "budget_publish": "published a budget",
-      "import_commit": "imported a spreadsheet"
-    }
+      "import_commit": "imported a spreadsheet",
+      "holding_company_create": "created the company",
+      "holding_company_update": "edited the company",
+      "holding_company_archive": "archived the company",
+      "owner_member_update": "changed an access",
+      "profile_update": "updated their profile",
+      "profile_avatar_set": "changed their photo",
+      "profile_avatar_remove": "removed their photo",
+      "profile_onboarded": "finished the welcome tour",
+      "profile_tour_restarted": "asked to see the tour again",
+      "account_email_preferences": "changed their email preferences",
+      "aircraft_photo": "changed the aircraft photo",
+      "aircraft_rate_set": "set the hourly rate",
+      "api_key_create": "created an API key",
+      "api_key_revoke": "revoked an API key",
+      "availability_block": "blocked a period",
+      "availability_unblock": "removed a block",
+      "company_expense_add": "added a company expense",
+      "company_expense_reverse": "reversed a company expense",
+      "conversation_assign": "assigned a conversation",
+      "flight_cancel": "cancelled a flight",
+      "flight_complete": "completed a flight",
+      "flight_request": "requested a flight",
+      "flight_schedule": "scheduled a flight",
+      "flight_update": "edited a flight",
+      "flight_report_approve": "approved a flight report",
+      "flight_report_resubmit": "resubmitted a flight report",
+      "flight_report_return": "returned a flight report to the pilot",
+      "flight_report_submit": "submitted a flight report",
+      "holding_company_billing": "changed the company's billing",
+      "holding_company_manager_add": "added a manager",
+      "holding_company_manager_remove": "removed a manager",
+      "integration_link_share": "linked a share to the scheduling software",
+      "invoice_issue": "issued an invoice",
+      "maintenance_delete": "deleted maintenance",
+      "maintenance_plan": "planned maintenance",
+      "maintenance_status": "moved maintenance to another stage",
+      "maintenance_status_undo": "undid a maintenance stage change",
+      "maintenance_update": "edited maintenance",
+      "privacy_export": "exported their personal information",
+      "privacy_incident": "logged a privacy incident",
+      "privacy_incident_reporting": "updated an incident's reporting",
+      "privacy_request": "made a Law 25 request",
+      "privacy_request_close": "closed a Law 25 request",
+      "privacy_retention": "applied the retention policy",
+      "reserve_target": "set a reserve target",
+      "reserve_work": "paid for work from the reserve",
+      "sync_block_created": "imported a block",
+      "sync_block_updated": "updated a block",
+      "sync_block_unchanged": "checked a block (no change)",
+      "sync_flight_created": "imported a flight",
+      "sync_flight_updated": "updated a flight",
+      "sync_flight_unchanged": "checked a flight (no change)",
+      "sync_maintenance_created": "imported maintenance",
+      "sync_maintenance_updated": "updated maintenance",
+      "sync_maintenance_unchanged": "checked maintenance (no change)",
+      "webhook_create": "created a webhook",
+      "webhook_disable": "disabled a webhook",
+      "webhook_enable": "enabled a webhook",
+      "auth_switch_role": "switched role (demo)",
+      "flight_request_update": "changed a flight request",
+      "flight_request_withdraw": "withdrew a flight request",
+      "flight_request_decline": "declined a flight request",
+      "invoice_payment": "recorded a payment",
+      "invoice_payment_reverse": "cancelled a payment"
+    },
+    "entities": {
+      "aircraft": "aircraft",
+      "api_key": "API key",
+      "conversation": "conversation",
+      "file": "file",
+      "flight": "flight",
+      "flight_report": "flight report",
+      "holding_company": "company",
+      "import": "import",
+      "incident": "incident",
+      "invitation": "invitation",
+      "invoice": "invoice",
+      "maintenance": "maintenance",
+      "message": "message",
+      "owner": "owner",
+      "privacy_request": "Law 25 request",
+      "session": "session",
+      "share": "share",
+      "transaction": "transaction",
+      "user": "user",
+      "webhook": "webhook"
+    },
+    "when": "Date",
+    "what": "Action",
+    "ip": "IP address"
   },
   "files": {
     "uploading": "Uploading {name}…",
@@ -650,11 +1082,12 @@
     "statuses": {
       "issued": "Issued",
       "paid": "Paid",
-      "void": "Void"
+      "void": "Void",
+      "partial": "Partially paid"
     },
     "viewPdf": "View PDF",
     "markPaid": "Mark paid",
-    "void": "Void",
+    "void": "Void invoice",
     "voidReason": "Reason for voiding",
     "noAccessTitle": "Restricted",
     "noAccessBody": "Invoices are for finance and admins.",
@@ -662,7 +1095,7 @@
     "chooseShare": "Choose the aircraft and owner",
     "number": "Invoice number",
     "total": "Total amount",
-    "totalHint": "e.g. 8,297.00",
+    "totalHint": "e.g. 8,297.00, in Canadian dollars",
     "issuedOn": "Issue date",
     "dueOn": "Due date",
     "currency": "Currency",
@@ -671,7 +1104,47 @@
     "saving": "Issuing…",
     "issue": "Issue invoice",
     "cancel": "Cancel",
-    "exportCsv": "Export (CSV)"
+    "exportCsv": "Export (CSV)",
+    "viewDetail": "View",
+    "overdue": "Overdue",
+    "receivable": "Receivable",
+    "openCount": "{count, plural, =0 {No invoices} one {# invoice} other {# invoices}}",
+    "overdueTotal": "Overdue",
+    "noneOverdue": "Nothing overdue",
+    "dueShort": "due {date}",
+    "paidShort": "paid {date}",
+    "open": "Open",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "paidOn": "Payment date",
+    "paymentReference": "Reference (optional)",
+    "paymentReferencePlaceholder": "Cheque or transfer number",
+    "recordPayment": "Record payment",
+    "close": "Close",
+    "voidHint": "The invoice stays visible, marked voided, and its entries are reversed.",
+    "keepInvoice": "Keep the invoice",
+    "actionsFor": "Actions for invoice {number}",
+    "payments": "Payments",
+    "recordPaymentTitle": "Record a payment",
+    "totalShort": "total {amount}",
+    "balanceShort": "{amount} left to pay",
+    "paymentRecorded": "Payment of {amount} recorded.",
+    "paidInFull": "The invoice is paid in full.",
+    "balanceLeft": "{amount} left to pay.",
+    "reversedOn": "reversed {date}",
+    "reversePayment": "Reverse",
+    "reverseHint": "Reversing adds an opposite entry to the ledger; the payment stays visible.",
+    "amountReceived": "Amount received",
+    "partialHint": "Part payment: {amount} will be left to pay.",
+    "fullHint": "The whole balance. Lower it for a part payment.",
+    "method": "Paid by",
+    "recording": "Recording…",
+    "recordPartial": "Record part payment",
+    "voidTitle": "Void invoice {number}",
+    "voided": "Invoice voided.",
+    "paidOfTotal": "{paid} paid of {total}"
   },
   "ownerInvoices": {
     "title": "Invoices",
@@ -683,7 +1156,28 @@
     "download": "Download",
     "viewNumber": "View invoice {number}",
     "downloadNumber": "Download invoice {number}",
-    "exportCsv": "Export (CSV)"
+    "exportCsv": "Download for Excel",
+    "statuses": {
+      "issued": "To pay",
+      "overdue": "Overdue",
+      "paid": "Paid",
+      "void": "Voided",
+      "partial": "Partially paid"
+    },
+    "dueBefore": "due by {date}",
+    "paidTotal": "Paid",
+    "count": "{count, plural, =0 {No invoices} one {# invoice} other {# invoices}}",
+    "noneOverdue": "None overdue",
+    "columns": {
+      "number": "Number",
+      "aircraft": "Aircraft",
+      "date": "Date",
+      "due": "Due",
+      "amount": "Amount",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "left": "{amount} left"
   },
   "transactions": {
     "title": "Transactions",
@@ -712,6 +1206,7 @@
     "newEntry": "New entry",
     "date": "Date",
     "amount": "Amount",
+    "amountHint": "In Canadian dollars, e.g. 1,234.56",
     "currency": "Currency",
     "category": "Category",
     "noCategory": "None",
@@ -719,7 +1214,26 @@
     "add": "Add",
     "added": "Entry added.",
     "ledgerRule": "Entries are never edited: to correct one, reverse it and enter the right one.",
-    "exportCsv": "Export (CSV)"
+    "exportCsv": "Export (CSV)",
+    "truncated": "Showing the {count} most recent entries. Choose a share to see the others.",
+    "totals": {
+      "cost": "Costs {year}",
+      "revenue": "Revenue {year}",
+      "payment": "Payments {year}",
+      "count": "{count, plural, =0 {No entries} one {# entry} other {# entries}}",
+      "entries": "Entries shown",
+      "truncated": "Most recent only"
+    },
+    "openInvoice": "{label}, open invoice {number}",
+    "openDetails": "{label}, details",
+    "closeDetails": "Close",
+    "detail": {
+      "source": "Source",
+      "manual": "Entered by hand",
+      "importedRef": "Imported · {ref}",
+      "by": "Entered by",
+      "status": "Status"
+    }
   },
   "budgets": {
     "title": "Budgets and hours",
@@ -758,7 +1272,15 @@
     "hoursHint": "Negative to remove",
     "note": "Note",
     "addHours": "Add",
-    "statementPdf": "PDF statement"
+    "statementPdf": "PDF statement",
+    "allBudgets": "All budgets",
+    "counts": {
+      "published": "Published",
+      "draft": "Drafts",
+      "none": "No {year} budget"
+    },
+    "listLabel": "{year} budgets",
+    "statusColumn": "Status"
   },
   "imports": {
     "title": "Imports",
@@ -801,7 +1323,16 @@
       "invalid_kind": "Unknown type (cost, revenue or payment)",
       "invalid_amount": "Unreadable or zero amount",
       "unknown_category": "Unknown category"
-    }
+    },
+    "dateOrderTitle": "Which order are the dates in?",
+    "dateOrderBody": "A date like {example} reads two ways, and no row in the file settles it.",
+    "dateOrders": {
+      "dmy": "Day/month/year (31/01/2026)",
+      "mdy": "Month/day/year (01/31/2026)"
+    },
+    "sampleCaption": "The first {count} rows, as they'll be imported",
+    "columnsTitle": "Expected columns",
+    "columnsBody": "Names can differ: you match them in step 2. Type, category and description are optional."
   },
   "finances": {
     "title": "Finances",
@@ -816,15 +1347,46 @@
     "byCategory": "By category",
     "byMonth": "Spending by month",
     "peak": "Highest month: {amount}",
-    "exportCsv": "Export (CSV)",
-    "statementPdf": "{year} statement (PDF)"
+    "exportCsv": "Download for Excel",
+    "statementPdf": "{year} statement (PDF)",
+    "billed": "Invoiced",
+    "billedHint": "Invoices issued in {year}, taxes included",
+    "spentIn": "Spent in {year}",
+    "ofPlanned": "of {amount} planned",
+    "budgetUsed": "{percent} of the budget used",
+    "noBudgetYet": "{year} budget coming",
+    "transactions": "Transactions",
+    "transactionsBody": "Costs recorded on your share in {year}, newest first.",
+    "date": "Date",
+    "description": "Description",
+    "category": "Category",
+    "amount": "Amount",
+    "uncategorized": "Uncategorized",
+    "reversal": "Reversal",
+    "showAll": "Show all ({count})",
+    "showLess": "Show less",
+    "noTransactions": "No transactions in {year}.",
+    "reservesMine": "Reserves · your part",
+    "reservesMineCaption": "of {total} in reserve",
+    "howFiguresFit": "How the figures fit",
+    "toPay": "To pay",
+    "fit": {
+      "fromInvoices": "From invoices",
+      "direct": "Entered directly (hangar, insurance…)",
+      "beforeTaxes": "Before taxes",
+      "taxes": "GST/QST",
+      "invoiced": "Invoiced",
+      "paid": "Paid"
+    },
+    "fitNote": "“Spent” is your costs before taxes, from invoices or entered directly. “Invoiced” is the invoices issued in {year}, taxes included. “To pay” is what's left on them once your payments are counted.",
+    "toDate": "to date"
   },
   "flights": {
     "title": "Flights",
-    "subtitle": "Schedule flights, then complete them with block time to deduct hours.",
+    "subtitle": "Schedule flights, then complete them with flight time to deduct hours.",
     "new": "Schedule a flight",
     "newTitle": "Schedule a flight",
-    "newSubtitle": "Hours are deducted from the chosen share when the flight is completed.",
+    "newSubtitle": "Hours come off the billed share when the flight is completed.",
     "editTitle": "Edit flight",
     "saved": "Flight saved.",
     "view": "Period",
@@ -838,35 +1400,119 @@
     "filter": "Filter",
     "emptyUpcomingTitle": "No upcoming flights",
     "emptyUpcomingBody": "Flights in the next 30 days will appear here.",
-    "emptyPastTitle": "No recent flights",
-    "emptyPastBody": "Flights from the last 60 days will appear here.",
+    "emptyPastTitle": "No past flights",
+    "emptyPastBody": "Flights flown will appear here, newest first.",
     "today": "Today",
     "statuses": {
       "scheduled": "Scheduled",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "in_flight": "In flight",
+      "to_close": "To close"
     },
     "synced": "Synced",
-    "noShare": "No owner (positioning)",
-    "block": "{hours} block",
-    "share": "Hours from",
+    "noShare": "None — ferry flight",
+    "share": "Billed to",
     "from": "From",
     "to": "To",
     "airportHint": "ICAO code, e.g. CYUL.",
     "departsAt": "Departure time",
     "arrivesAt": "Arrival time (optional)",
-    "localTimeHint": "Montreal time.",
+    "localTimeHint": "Montréal time (EDT/EST).",
     "saving": "Saving…",
     "save": "Save",
     "cancel": "Cancel",
-    "blockTime": "Block time",
-    "blockTimePlaceholder": "e.g. 2:15",
+    "flightTime": "Flight time",
+    "flightTimePlaceholder": "2:15",
     "complete": "Complete",
     "cancelReason": "Reason (optional)",
     "cancelFlight": "Cancel flight",
     "cancelCompleted": "Cancel and return hours",
     "edit": "Edit",
-    "exportCsv": "Export (CSV)"
+    "exportCsv": "Export (CSV)",
+    "flown": "{hours} flown",
+    "planRequestTitle": "Plan {owner}'s request",
+    "planRequestSubtitle": "Everything the owner asked for is filled in. Saving sends the owner a confirmation.",
+    "moreActions": "More actions",
+    "flightTimeRead": "= {hours}",
+    "flightTimeReadOwner": "= {hours} · charged to {owner}",
+    "flightTimeInvalid": "E.g. 2:15, 2h15 or 2.25",
+    "toCloseTitle": "To close",
+    "toCloseBody": "These flights have landed: enter the flight time to charge it to the hour bank.",
+    "saveAndReturn": "Save and plan the return",
+    "returnTitle": "The return · {route}",
+    "returnSubtitle": "Same aircraft, same owner, airports swapped. Only the time is left to choose.",
+    "chooseShare": "Choose who pays for the hours",
+    "close": "Close",
+    "older": "Older",
+    "cancelledCount": "{count, plural, one {# cancelled flight} other {# cancelled flights}}",
+    "formSections": {
+      "aircraft": "Aircraft and billing",
+      "aircraftBody": "The flight’s hours come off the chosen share.",
+      "route": "Route",
+      "schedule": "Schedule",
+      "trip": "Day of travel",
+      "tripBody": "Where the owner meets the aircraft. They see it on their flight page."
+    },
+    "columns": {
+      "time": "Time",
+      "route": "Route",
+      "aircraft": "Aircraft",
+      "billedTo": "Billed to"
+    },
+    "planReturnTitle": "Plan the return · {owner}",
+    "planReturnSubtitle": "The outbound flight is planned. Saving this leg closes the request and confirms it to the owner.",
+    "saveOutboundOnly": "Save the outbound only",
+    "requests": {
+      "title": "Requests",
+      "body": "Owners waiting for an answer. They're told the team usually answers within the hour.",
+      "schedule": "Schedule",
+      "planReturn": "Plan the return",
+      "decline": "Decline",
+      "declineReason": "Reason the owner will read",
+      "declinePlaceholder": "e.g. the aircraft is booked that day; Dec 21 is open",
+      "declineConfirm": "Decline the request",
+      "declining": "Declining…",
+      "close": "Close",
+      "needsAnswer": "Needs an answer",
+      "outboundPlanned": "Outbound planned",
+      "roundTrip": "Round trip",
+      "returning": "return {when}",
+      "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+      "asked": "asked {ago}",
+      "flexible": "flexible time",
+      "thread": "Open the thread",
+      "summaryTitle": "The request",
+      "requestedBy": "From {owner}, {ago}",
+      "localAt": "{time} local time at {code}",
+      "closed": "This request is no longer waiting ({status}). Saving plans a flight without touching it.",
+      "status": {
+        "scheduled": "already scheduled",
+        "declined": "declined",
+        "withdrawn": "withdrawn by the owner"
+      },
+      "legOutbound": "Outbound",
+      "legReturn": "Return"
+    },
+    "pilot": "Pilot",
+    "noPilot": "Not assigned yet",
+    "passengers": "Passengers (optional)",
+    "fboName": "FBO (optional)",
+    "fboNamePlaceholder": "e.g. Skyservice FBO",
+    "fboAddress": "FBO address (optional)",
+    "fboAddressPlaceholder": "Street, city",
+    "conflicts": {
+      "title": "{registration} already has something planned around this time",
+      "titleAircraft": "This aircraft already has something planned around this time",
+      "titlePilot": "The pilot is already flying around this time",
+      "flight": "Flight {route}",
+      "pilot": "{name} flies {registration} {route}",
+      "maintenance": "Maintenance · {title}",
+      "block": "Booked (blocked period)",
+      "blockMaintenance": "Blocked for maintenance",
+      "from": "From {when}, no end set",
+      "canSave": "You can still save: check with the owner and the pilot first."
+    }
   },
   "maintenance": {
     "title": "Maintenance",
@@ -874,6 +1520,7 @@
     "new": "Plan",
     "newTitle": "Plan maintenance",
     "newSubtitle": "Give a window to block availability, or just a due date.",
+    "close": "Close",
     "editTitle": "Edit maintenance",
     "saved": "Maintenance saved.",
     "emptyTitle": "No open maintenance",
@@ -883,7 +1530,8 @@
       "planned": "Planned",
       "in_progress": "In progress",
       "done": "Done",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "review": "In review"
     },
     "synced": "Synced",
     "types": {
@@ -913,11 +1561,88 @@
     "finish": "Finish",
     "edit": "Edit",
     "cancelQuestion": "Cancel this work?",
-    "cancelJob": "Cancel work"
+    "cancelJob": "Cancel work",
+    "delete": "Delete",
+    "deleteQuestion": "Delete this job?",
+    "next": {
+      "start": "Start work",
+      "review": "Send for review",
+      "done": "Approve"
+    },
+    "moreActions": "More actions",
+    "sendBack": "Send back to in progress",
+    "columns": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "review": "In review",
+      "done": "Done"
+    },
+    "columnEmpty": "Nothing here.",
+    "boardSubtitle": "Each job moves from column to column, from planning to sign-off.",
+    "boardSubtitleDrag": "Drag a card to another column, or use its buttons. On a phone, hold it for a moment before dragging.",
+    "board": {
+      "picked": "“{title}” picked up. Drop it in a column, or press Escape to cancel.",
+      "dropped": "“{title}” stays where it was.",
+      "moved": "“{title}” moved to “{column}”.",
+      "reverted": "“{title}” went back to “{column}”. {reason}",
+      "noWayBack": "This job can't go back to “{column}”.",
+      "needsReviewTitle": "Approval happens in review",
+      "needsReview": "Send the work to “In review” first: someone else on the team checks it, then approves it.",
+      "approved": "Approved. The job is closed.",
+      "movedShort": "Moved to “{column}”.",
+      "undo": "Undo",
+      "undone": "“{title}” is back in “{column}”.",
+      "markedComplete": "Marked complete. A colleague checks it in “In review” and signs it off."
+    },
+    "syncedFromCamp": "CAMP",
+    "cancelledCount": "{count, plural, one {# cancelled job} other {# cancelled jobs}}",
+    "doneOn": "Completed {date}",
+    "startedOn": "Started {date}",
+    "seeHistory": "See in the aircraft's history",
+    "awaitingOther": "Waiting for someone else to approve.",
+    "formSections": {
+      "work": "The work",
+      "when": "When",
+      "whenBody": "A window blocks the aircraft’s availability; a due date alone does not.",
+      "notes": "For the team"
+    },
+    "columnHints": {
+      "planned": "Booked. The aircraft still flies.",
+      "in_progress": "Under way. The aircraft is grounded.",
+      "review": "Someone else checks and signs off.",
+      "done": "Signed off and closed."
+    },
+    "approve": {
+      "title": "Approve “{title}”?",
+      "body": "You confirm the work on {registration} was checked. The job closes for good, and the aircraft returns to service once no other work is open.",
+      "confirm": "Approve and close",
+      "cancel": "Not yet"
+    },
+    "signOff": {
+      "sentBy": "Sent for review by {name}",
+      "someoneElse": "Approval: anyone on the team but {name}.",
+      "mine": "You sent it: a colleague approves it.",
+      "yours": "Your approval is needed.",
+      "approvedBy": "Approved by {name}"
+    },
+    "markComplete": "Mark complete",
+    "openDetails": "Open “{title}”",
+    "details": {
+      "dates": "Dates",
+      "due": "Due",
+      "sentBy": "Sent for review",
+      "approvedBy": "Approved",
+      "notes": "Notes",
+      "noNotes": "No notes from the team.",
+      "aircraft": "Open the aircraft",
+      "close": "Close",
+      "camp": "Synced from CAMP",
+      "approveHint": "Check the work above before you sign it off."
+    }
   },
   "availability": {
-    "title": "Availability",
-    "subtitle": "Your aircraft's free days. Your flights are in blue.",
+    "title": "Calendar",
+    "subtitle": "Your aircraft's free days. Tap a free day to request a flight.",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "legendLabel": "Legend",
@@ -925,7 +1650,9 @@
       "free": "Free",
       "mine": "Your flight",
       "booked": "Booked",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "flight": "Flight",
+      "partly": "Partly booked"
     },
     "takenTitle": "Taken periods",
     "allFree": "Free all month.",
@@ -933,9 +1660,9 @@
     "noAircraftTitle": "No aircraft",
     "noAircraftBody": "The calendar will appear once your share is recorded.",
     "chooseAircraft": "Choose the aircraft",
-    "callToBook": "Call to book",
-    "bookingHint": "To book a flight, call our team: we'll confirm availability with you.",
-    "bookingHintNoPhone": "To book a flight, message our team: we'll confirm availability with you.",
+    "callToBook": "Call",
+    "bookingHint": "Tap a free day or “Request a flight”: the team confirms availability with you. In a hurry? Call us.",
+    "bookingHintNoPhone": "Tap a free day or “Request a flight”: the team confirms availability with you.",
     "blockTitle": "Block a period",
     "blockBody": "For lending the aircraft out or a known outage.",
     "blockAdded": "Period blocked.",
@@ -944,22 +1671,29 @@
     "blockKind": "Shown as",
     "addBlock": "Block",
     "removeQuestion": "Remove this block?",
-    "remove": "Remove"
+    "remove": "Remove",
+    "requestOn": "Request a flight on {date}",
+    "upcomingTitle": "Coming up",
+    "allFreeRest": "Nothing planned for the rest of the month.",
+    "requestOnPartly": "Request a flight on {date} (booked {hours})"
   },
   "ownerFlights": {
     "title": "Your flights",
-    "subtitle": "Flights on your share. Block time is deducted from your hours.",
+    "subtitle": "Flights on your share. Flight time is deducted from your hours.",
     "upcoming": "Upcoming",
     "past": "Past",
     "noUpcomingTitle": "No upcoming flights",
     "noUpcomingBody": "Your next flights will appear here once they're scheduled.",
     "noPastTitle": "No past flights",
     "noPastBody": "Your flight history will appear here.",
-    "exportCsv": "Export (CSV)"
+    "exportCsv": "Download for Excel",
+    "inFlight": "In flight",
+    "count": "{count, plural, one {# flight} other {# flights}}",
+    "requestsTitle": "Your requests"
   },
   "ownerAircraft": {
     "title": "Your aircraft",
-    "subtitle": "Aircraft details and maintenance tracking.",
+    "subtitle": "Aircraft details and maintenance periods.",
     "model": "Model",
     "serialNumber": "Serial number",
     "homeBase": "Home base",
@@ -968,7 +1702,13 @@
     "since": "Since",
     "seeAvailability": "See availability",
     "maintenance": "Maintenance",
-    "noMaintenance": "No maintenance recorded."
+    "noMaintenance": "No maintenance recorded.",
+    "window": "Maintenance from {from} to {to}",
+    "windowOpen": "Maintenance from {from}",
+    "ownedBy": "Owned by",
+    "annualHours": "Hours per year",
+    "details": "Details",
+    "maintenanceBody": "When the aircraft is not available."
   },
   "integrations": {
     "title": "Integrations",
@@ -987,8 +1727,7 @@
   },
   "messages": {
     "title": "Messages",
-    "subtitle": "Write to our dispatch team. A real person answers.",
-    "callUs": "Call us",
+    "subtitle": "Write to the Univair team. A real person answers.",
     "conversationLabel": "Conversation",
     "threadLabel": "Messages in the conversation",
     "ownerEmpty": "Ask a question or request a flight: our team answers here.",
@@ -996,10 +1735,13 @@
     "ownerPlaceholder": "Write your message…",
     "staffPlaceholder": "Reply…",
     "viewAsReadOnly": "You're viewing the portal as this owner: sending is turned off.",
-    "responseHint": "We answer during business hours, usually within an hour.",
+    "responseHint": "The team usually replies within the hour.",
     "noOwner": "Messages will be available once your account is linked to an owner.",
     "today": "Today",
-    "dispatchName": "Dispatch · {name}",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "previewBy": "{name}:",
+    "dispatchName": "Univair · {name}",
     "team": "Team",
     "read": "Read",
     "attachment": "Attachment",
@@ -1013,6 +1755,7 @@
     "inboxSubtitle": "Conversations with owners.",
     "filters": "Filter conversations",
     "filterNames": {
+      "waiting": "To answer",
       "open": "Open",
       "mine": "Mine",
       "resolved": "Resolved"
@@ -1020,7 +1763,8 @@
     "emptyFilter": {
       "open": "No open conversations.",
       "mine": "No conversations are assigned to you.",
-      "resolved": "No resolved conversations."
+      "resolved": "No resolved conversations.",
+      "waiting": "Nobody is waiting for a reply. Nice work."
     },
     "unassigned": "Unassigned",
     "unreadSuffix": "unread",
@@ -1032,8 +1776,16 @@
     "backToInbox": "Back to messages",
     "assignTo": "Assign to",
     "me": "{name} (me)",
-    "resolve": "Resolved",
-    "reopen": "Reopen"
+    "resolve": "Mark resolved",
+    "reopen": "Reopen",
+    "readOnlyMember": "Your access is read-only: call or text the team with any request.",
+    "responseHintClosed": "Outside office hours: we'll reply from 7 a.m. Urgent? Call us.",
+    "replyAndResolve": "Reply and resolve",
+    "assignedTo": "Assigned to",
+    "dispatchTeam": "Univair team",
+    "conversations": "Conversations",
+    "officeHours": "Office hours: 7 a.m. to 7 p.m., every day.",
+    "aboutInvoice": "About invoice {number} ({amount}): "
   },
   "notifications": {
     "title": "Notifications",
@@ -1044,7 +1796,8 @@
     "bellUnread": "Notifications, {count} unread",
     "types": {
       "invoice": {
-        "issued": "New invoice {number} of {amount} for {aircraft}"
+        "issued": "New invoice {number} of {amount} for {aircraft}",
+        "payment_received": "Payment of {amount} received on invoice {number}"
       },
       "budget": {
         "published": "Your {year} budget for {aircraft} is published"
@@ -1054,7 +1807,7 @@
         "low_staff": "{ownerName} has only {hours} left on {aircraft}"
       },
       "maintenance": {
-        "planned": "{title} planned on {aircraft} on {when}"
+        "planned": "Maintenance planned on {aircraft} from {when}"
       },
       "message": {
         "from_dispatch": "New message from the team: “{preview}”",
@@ -1064,11 +1817,38 @@
         "uninvited_sign_up": "{email} signed up without an invitation"
       },
       "sync": {
-        "failed": "The scheduling software sync had {failed} error(s)"
+        "failed": "The scheduling software sync had {failed, plural, one {# error} other {# errors}}"
       },
       "privacy": {
         "request": "Privacy request from {email} ({kind})"
+      },
+      "flight": {
+        "confirmed": "Flight confirmed: {route} on {aircraft}, {when}",
+        "scheduled": "Flight booked: {route} on {aircraft}, {when}",
+        "changed": "{what, select, time {Flight {route} moved to {when} (was {beforeWhen})} route {Flight of {when} now {route} (was {beforeRoute})} aircraft {Flight {route} of {when} now on {aircraft} (was {beforeAircraft})} other {Flight changed: now {route} on {aircraft}, {when}}}",
+        "cancelled": "{hasReason, select, yes {Flight cancelled: {route} on {aircraft}, {when}. Reason: {reason}} other {Flight cancelled: {route} on {aircraft}, {when}}}",
+        "declined": "Flight request declined: {route}, {when}. {reason}"
+      },
+      "report": {
+        "submitted": "{pilot} sent the report for {route} on {aircraft}",
+        "returned": "Your report for {route} on {aircraft} was sent back: {note}"
       }
+    },
+    "emptyBodyStaff": "Owners' messages, flight requests and alerts will appear here.",
+    "today": "Today",
+    "earlier": "Earlier",
+    "open": "View",
+    "kinds": {
+      "invoice": "Invoice",
+      "budget": "Budget",
+      "hours": "Flight hours",
+      "maintenance": "Maintenance",
+      "message": "Message",
+      "access": "Access",
+      "sync": "Sync",
+      "privacy": "Privacy",
+      "flight": "Flight",
+      "report": "Flight report"
     }
   },
   "exports": {
@@ -1090,7 +1870,7 @@
     "arrival": "Arrival",
     "from": "From",
     "to": "To",
-    "blockHours": "Block hours",
+    "flightHours": "Flight hours",
     "hours": "Hours",
     "kinds": {
       "cost": "Cost",
@@ -1114,7 +1894,7 @@
     },
     "statement": {
       "title": "{year} annual statement",
-      "generated": "Produced on {date}",
+      "generated": "Prepared on {date}",
       "footer": "Statement produced by the owner portal. Amounts reflect your ledger as of the production date.",
       "summary": "Summary",
       "planned": "Planned",
@@ -1139,7 +1919,7 @@
   "privacyPolicy": {
     "title": "Privacy policy",
     "updated": "Last updated: {date}",
-    "intro": "{operator} manages aircraft for their owners. This portal gives owners access to their flights, hours, finances and invoices. This policy explains what personal information we collect, why, where it is kept and how to exercise your rights, under Quebec's Act respecting the protection of personal information in the private sector.",
+    "intro": "{operator} manages aircraft for their owners. This portal gives owners access to their flights, hours, finances and invoices. This policy explains what personal information we collect, why, where it is kept and how to exercise your rights, under Québec's Act respecting the protection of personal information in the private sector.",
     "officerTitle": "Person in charge of protecting personal information",
     "officerBody": "For any question or request: {officer}, <mail>{email}</mail>.",
     "officerMissing": "Our privacy officer's contact details will be published here before the portal opens.",
@@ -1159,7 +1939,7 @@
         "items": [
           "To manage your aircraft share, schedule your flights and keep your accounts.",
           "To invoice you and send you budgets, statements and notices.",
-          "To protect your account: two-factor authentication for our team, attempt limits, an audit log.",
+          "To protect your account: two-step verification for our team, attempt limits, an audit log.",
           "To meet our legal and tax obligations.",
           "We don't use your information for advertising and we don't sell it."
         ]
@@ -1170,13 +1950,13 @@
           "The database and files (invoices, attachments) are hosted in Canada, in Amazon Web Services' Montreal region, encrypted at rest.",
           "The portal itself is served by Vercel; pages are built on servers in the United States, which process your information while showing a page without keeping it.",
           "Emails (notices, sign-in links) are sent by Resend, in the United States, which receives your email address and the message content.",
-          "Before communicating information outside Quebec, we assess the privacy factors and bind these providers by contract."
+          "Before communicating information outside Québec, we assess the privacy factors and bind these providers by contract."
         ]
       },
       {
         "title": "Who can see it",
         "items": [
-          "You, and the other people authorised on your owner account.",
+          "You, and the other people authorized on your owner account.",
           "Our team, according to their role (dispatch, finance, administration). Every “view as owner” session and every change is logged.",
           "Co-owners of the same aircraft never see your flights or finances: only that the aircraft is booked."
         ]
@@ -1186,7 +1966,7 @@
         "items": [
           "Financial records (entries, invoices, budgets) are kept at least six years after the end of the tax year, as tax law requires.",
           "Expired sessions and sign-in links are deleted automatically; unused invitations after 90 days; read notices after a year.",
-          "When our relationship ends, other information is deleted or anonymised once legal periods have passed."
+          "When our relationship ends, other information is deleted or anonymized once legal periods have passed."
         ]
       },
       {
@@ -1196,7 +1976,7 @@
           "Have inaccurate information corrected.",
           "Ask us to delete information that is no longer needed, subject to our legal obligations.",
           "Withdraw consent to optional emails from My account.",
-          "File a complaint with Quebec's Commission d'accès à l'information.",
+          "File a complaint with Québec's Commission d'accès à l'information.",
           "We answer every request within 30 days."
         ]
       },
@@ -1220,7 +2000,7 @@
     "markDone": "Mark handled",
     "refuse": "Refuse",
     "newIncident": "Record an incident",
-    "newIncidentBody": "Any unauthorised access, use, disclosure or loss of personal information must be recorded, even a minor one.",
+    "newIncidentBody": "Any unauthorized access, use, disclosure or loss of personal information must be recorded, even a minor one.",
     "incidentSaved": "Incident recorded.",
     "occurredOn": "Occurred on",
     "discoveredOn": "Discovered on",
@@ -1239,7 +2019,15 @@
     "mustReport": "Report to the CAI",
     "reportedToCaiOn": "Reported to the CAI on",
     "peopleNotifiedOn": "People notified on",
-    "saveReporting": "Save"
+    "saveReporting": "Save",
+    "stats": {
+      "open": "Open requests",
+      "closed": "Closed requests",
+      "closedCaption": "Handled or refused",
+      "incidents": "Incidents recorded",
+      "toReport": "{count, plural, one {# to report to the CAI} other {# to report to the CAI}}",
+      "nothingToReport": "Nothing to report"
+    }
   },
   "developers": {
     "title": "Developers",
@@ -1272,7 +2060,7 @@
     "active": "Active",
     "disabled": "Disabled",
     "delivered": "delivered",
-    "retrying": "retrying ({attempts} failed)",
+    "retrying": "retrying ({attempts, plural, one {# failure} other {# failures}})",
     "gaveUp": "gave up",
     "sendTest": "Send a test",
     "testOk": "Test received ({status}).",
@@ -1286,5 +2074,1331 @@
     "createHook": "Create the webhook",
     "secretCreated": "Copy this signing secret now: it won't be shown again.",
     "docsHint": "Keys and webhooks are for admins only. The integration guide is docs/api.md in the repository."
+  },
+  "contact": {
+    "call": "Call",
+    "text": "Text"
+  },
+  "holdingCompanies": {
+    "title": "Holding companies",
+    "subtitle": "The companies that own the aircraft. Their shareholders are the owners.",
+    "new": "New company",
+    "newTitle": "New holding company",
+    "newSubtitle": "Add the company, then attach its aircraft from the aircraft's page.",
+    "editTitle": "Edit company",
+    "edit": "Edit",
+    "emptyTitle": "No companies",
+    "emptyBody": "Add each aircraft's holding company.",
+    "noAircraft": "No aircraft",
+    "legalName": "Legal name",
+    "registrationNumber": "NEQ",
+    "registrationNumberHint": "Quebec enterprise number, or other registration.",
+    "neq": "NEQ {number}",
+    "email": "Email",
+    "phone": "Phone",
+    "notes": "Notes",
+    "contact": "Contact",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "aircraftTitle": "Aircraft",
+    "noAircraftBody": "No aircraft is attached to this company.",
+    "aircraftHint": "To attach an aircraft, edit it and choose the company.",
+    "shareholders": "Shareholders",
+    "noShareholders": "No shareholders yet: add shares on the aircraft.",
+    "history": "History",
+    "archiveTitle": "Archive the company",
+    "archiveBody": "Only possible when no aircraft is attached to it.",
+    "archive": "Archive",
+    "archiveConfirm": "Archive this company?",
+    "formSections": {
+      "identity": "The company",
+      "contact": "Contact details",
+      "team": "For the team",
+      "teamBody": "Only the Univair team sees this."
+    },
+    "columns": {
+      "name": "Company"
+    },
+    "aircraftCount": "{count, plural, =0 {No aircraft} one {# aircraft} other {# aircraft}}"
+  },
+  "brand": {
+    "footer": "Univair · Saint-Hubert, Québec",
+    "eyebrow": "Aircraft management · Univair",
+    "taglineLight": "Your aircraft,",
+    "taglineBold": "wherever it is.",
+    "description": "The Univair owner portal"
+  },
+  "live": {
+    "states": {
+      "in_flight": "In flight",
+      "on_ground": "On the ground",
+      "maintenance": "In maintenance",
+      "unknown": "Position unknown"
+    },
+    "inFlight": "In flight",
+    "coOwnerFlight": "{name}'s flight",
+    "inMaintenance": "In maintenance",
+    "onGroundAt": "On the ground in {city}",
+    "unknown": "Position unknown",
+    "signalLost": "Signal lost",
+    "progress": "{percent}% of the way there",
+    "altitude": "Altitude",
+    "speed": "Speed",
+    "heading": "Heading",
+    "arrival": "Expected arrival",
+    "feet": "{value} ft",
+    "knots": "{value} kt",
+    "inMinutes": "{minutes, plural, =0 {now} one {in # min} other {in # min}}",
+    "nextFlight": "Next flight",
+    "maintenanceBody": "The aircraft is in maintenance. We'll let you know as soon as it's back in service.",
+    "parkedBody": "The aircraft is parked and ready for your next flight.",
+    "seenSeconds": "Seen {seconds} s ago",
+    "seenMinutes": "Seen {minutes} min ago",
+    "noSignal": "No signal received yet",
+    "sources": {
+      "demo": "Simulation",
+      "opensky": "ADS-B data · OpenSky",
+      "flightaware": "FlightAware data"
+    },
+    "mapLabel": "Live map",
+    "fleetTitle": "The fleet, live",
+    "fleetSubtitle": "Every aircraft, where it is now.",
+    "whereIs": "Where is {registration}",
+    "inDuration": "{hours, plural, =0 {in {minutes} min} other {in # h {minutes} min}}",
+    "airborneCount": "{count, plural, =0 {Nothing in the air} one {# in the air} other {# in the air}} of {total}",
+    "unknownBody": "We're not receiving its position right now.",
+    "askTeam": "Ask the team",
+    "staleBody": "Last position received {minutes} min ago. That's common at low altitude or over water; it comes back on its own."
+  },
+  "shell": {
+    "client": "Owner portal",
+    "admin": "Administration"
+  },
+  "authFrame": {
+    "footer": "Univair · Montréal Metropolitan Airport, Saint-Hubert",
+    "invite": {
+      "eyebrow": "Invitation",
+      "light": "Your seat",
+      "strong": "is ready."
+    },
+    "password": {
+      "eyebrow": "Access",
+      "light": "A new password,",
+      "strong": "and you're off."
+    },
+    "security": {
+      "eyebrow": "Security",
+      "light": "Your account, protected",
+      "strong": "like your aircraft."
+    },
+    "pending": {
+      "eyebrow": "Your access",
+      "light": "Almost there.",
+      "strong": "We'll take care of the rest."
+    },
+    "pill": "By invitation",
+    "story": {
+      "hangar": {
+        "title": "Cared for between every flight.",
+        "body": "Inspections, maintenance and the next due date of each aircraft, tracked by the Univair team at Saint-Hubert."
+      },
+      "live": {
+        "title": "Know where it is. Right now.",
+        "body": "Follow every flight live on the map, from engine start to shutdown."
+      },
+      "finances": {
+        "title": "Fly. We handle the rest.",
+        "body": "Statements, reserves and every expense, explained month after month."
+      }
+    },
+    "callTeam": "Call the team"
+  },
+  "welcome": {
+    "metaTitle": "Welcome",
+    "progress": "Step {n} of {total}",
+    "continue": "Continue",
+    "next": "Next",
+    "back": "Back",
+    "welcome": {
+      "eyebrow": "Univair Management",
+      "title": "Welcome to Univair, {name}.",
+      "body": "Your aircraft, your hours, your flights and your team: everything is here, at hand, wherever you are.",
+      "time": "Less than a minute to get acquainted.",
+      "start": "Begin",
+      "titleStaff": "Welcome to the team, {name}.",
+      "bodyStaff": "Aircraft, flights, maintenance, owners and billing: the whole day's work is here.",
+      "titlePilot": "Welcome aboard, {name}.",
+      "bodyPilot": "Here you report each flight in two minutes, from your phone: flight time, fuel and receipts.",
+      "titleManager": "Welcome, {name}.",
+      "bodyManager": "Your company's billing and results, prepared by Univair and ready to send."
+    },
+    "name": {
+      "eyebrow": "Your profile",
+      "title": "Let's get acquainted.",
+      "body": "Your photo and name, as the Univair team will see them. The photo is optional.",
+      "first": "First name",
+      "last": "Last name",
+      "language": "Language",
+      "required": "Enter your first name.",
+      "failed": "Couldn't save. Try again."
+    },
+    "tour": {
+      "eyebrow": "What you'll find here",
+      "count": "{n} of {total}",
+      "live": {
+        "caption": "Always know where it is.",
+        "title": "Your aircraft, live",
+        "body": "Its position on the map, altitude, speed and arrival time, updated continuously.",
+        "a": "In the air or on the ground, you see it at a glance",
+        "b": "Every flight drawn on the map, from departure to arrival"
+      },
+      "hours": {
+        "caption": "Your hours, no math.",
+        "title": "Your hours and availability",
+        "body": "The hours you have left, the ones flown, and the days the aircraft is free.",
+        "a": "The next 14 days at a glance",
+        "b": "A reminder when your hours run low"
+      },
+      "finances": {
+        "caption": "Every dollar in its place.",
+        "title": "Your finances, clear",
+        "body": "What's spent, what's planned and your invoices, always up to date.",
+        "a": "Your budget for the year and where you stand",
+        "b": "Invoices and statements as PDFs, in one click"
+      },
+      "flights": {
+        "caption": "Your departures, handled.",
+        "title": "Your flights",
+        "body": "Your next departures and your whole history, in one place.",
+        "a": "Every flight with its route and flight time",
+        "b": "Your history to export whenever you like"
+      },
+      "eyebrowStaff": "Your day, in short",
+      "todo": {
+        "caption": "What's waiting on someone, first.",
+        "title": "\"To do\", every morning",
+        "body": "The dashboard starts with what needs action: flight requests, reports to review, unanswered messages, maintenance coming up.",
+        "a": "Each line takes you straight to the right screen",
+        "b": "The map shows the fleet live, with today's flights"
+      },
+      "fleet": {
+        "caption": "Everything, aircraft by aircraft.",
+        "title": "Aircraft: everything is filed by plane",
+        "body": "Open an aircraft to find its owners and their shares, its rates, maintenance, reserves and photo.",
+        "a": "Invite an owner from their page",
+        "b": "Search (⌘K or Ctrl+K) finds an aircraft, an owner or a flight."
+      },
+      "ops": {
+        "caption": "Flights and the shop, in one place.",
+        "title": "Flights and maintenance",
+        "body": "Plan a flight in a few fields, then close it on arrival. Maintenance moves across columns, from planned to done.",
+        "a": "Each flight opens with its route on the map and the pilot's report",
+        "b": "A job goes to review before it's approved"
+      },
+      "billing": {
+        "caption": "From flight report to invoice.",
+        "title": "Flight reports and invoices",
+        "body": "The pilot reports the flight; you check the figures and receipts, then the invoice is prepared with the right rates and taxes.",
+        "a": "Maintenance reserves fill with every hour billed",
+        "b": "Nothing is erased: every correction leaves a trace."
+      },
+      "report": {
+        "caption": "After each flight, two minutes.",
+        "title": "Report your flights",
+        "body": "Your recent flights wait in \"Flight reports\". Enter the flight time and fuel, then send.",
+        "a": "Flight time is written like your logbook: 1:35",
+        "b": "Flights waiting for your report are always at the top of the list"
+      },
+      "receipts": {
+        "caption": "The receipt, as a photo.",
+        "title": "Your expenses and receipts",
+        "body": "Fuel, landing fees, hotel: add the expense and take a photo of the receipt, straight from your phone.",
+        "a": "Say whether you paid it or used Univair's card",
+        "b": "What you paid is reimbursed to you"
+      },
+      "returned": {
+        "caption": "A question? We'll tell you.",
+        "title": "Checked by accounting",
+        "body": "Each report is checked before invoicing. If something's missing, it comes back to you with a note: fix it and send it again.",
+        "a": "You see where each of your reports stands",
+        "b": "An approved report goes to invoicing with nothing more to do"
+      },
+      "approved": {
+        "caption": "Ready to invoice.",
+        "title": "Approved flights, ready to invoice",
+        "body": "Every flight checked by Univair arrives in \"Billing\", with its flight time and expenses.",
+        "a": "An invoice in one click, numbered for your company",
+        "b": "The PDF is ready to send"
+      },
+      "taxes": {
+        "caption": "Taxes, already worked out.",
+        "title": "GST and QST included",
+        "body": "Taxes are calculated by the flight's rules, with your registration numbers on every invoice.",
+        "a": "Rates come from the aircraft, up to date",
+        "b": "Nothing is erased: every correction leaves a trace."
+      },
+      "results": {
+        "caption": "Where the company stands.",
+        "title": "The company's results",
+        "body": "The year's revenue, expenses and maintenance reserves, updated with every invoice.",
+        "a": "What's set aside for the big inspections",
+        "b": "Company expenses are added in a few fields"
+      }
+    },
+    "team": {
+      "eyebrow": "Always here for you",
+      "title": "A real team, one call away.",
+      "body": "A flight to plan, a hotel, a question about your aircraft? Call or text: these are the people who answer, 7 days a week.",
+      "inApp": "You can also write to us right in the app.",
+      "eyebrowStaff": "Your colleagues",
+      "titleStaff": "The team you work with.",
+      "bodyStaff": "Owners see these faces when they call or write to us."
+    },
+    "ready": {
+      "eyebrow": "All set",
+      "title": "Over to you, {name}.",
+      "body": "Your space is waiting.",
+      "bodyAircraft": "{registration} is waiting for you.",
+      "enter": "Enter my space",
+      "request": "Request my first flight",
+      "bodySecurity": "One last step: protect your account with a sign-in code. It's required for the team and takes a minute.",
+      "secure": "Protect my account",
+      "bodyStaff": "Your dashboard is waiting.",
+      "enterStaff": "Open the dashboard",
+      "bodyPilot": "Your flights to report are waiting.",
+      "enterPilot": "See my flight reports",
+      "bodyManager": "Your company's billing is waiting.",
+      "enterManager": "Open billing",
+      "securityOptional": "Recommended: add a sign-in code from your phone, so your account stays yours even if your password leaks. It takes a minute, and you can also do it later in Settings."
+    },
+    "skip": "Skip",
+    "settings": {
+      "replayTour": "See the tour again",
+      "replayTourBody": "The welcome guide, from the start."
+    }
+  },
+  "avatar": {
+    "choose": "Choose a photo",
+    "change": "Change",
+    "remove": "Remove",
+    "zoom": "Zoom",
+    "save": "Save photo",
+    "saving": "Saving…",
+    "hint": "Drop a photo here, or tap the circle.",
+    "notAnImage": "Choose an image (JPG, PNG or HEIC).",
+    "failed": "The photo couldn't be saved. Try again.",
+    "hintTouch": "Tap the circle to add a photo."
+  },
+  "teamReach": {
+    "title": "Always here for you",
+    "body": "A call or a text, 7 days a week. We take care of the rest."
+  },
+  "emails": {
+    "greeting": "Hello,",
+    "signature": "The Univair team",
+    "help": "Questions? Call or text us at {phone}.",
+    "preferences": "You're receiving this email based on your preferences. Change them in the portal.",
+    "preferencesLink": "Manage my emails",
+    "linkFallback": "Button not working? Copy this link:",
+    "templates": {
+      "verify": {
+        "subject": "Confirm your email address",
+        "body": "Confirm your address to activate your account.",
+        "cta": "Confirm my address"
+      },
+      "reset": {
+        "subject": "Reset your password",
+        "body": "You asked for a new password. This link expires in one hour.",
+        "cta": "Choose a new password"
+      },
+      "magicLink": {
+        "subject": "Your sign-in link",
+        "body": "Use this link to sign in. It expires in 10 minutes.",
+        "cta": "Sign me in"
+      },
+      "invitation": {
+        "subject": "Your access to the owner portal",
+        "body": "Univair is opening your access to the owner portal. This link expires in 7 days.",
+        "cta": "Accept the invitation"
+      },
+      "invoiceIssued": {
+        "subject": "New invoice {number}",
+        "body": "A new invoice for {amount} for {aircraft} is ready in your portal.",
+        "cta": "View the invoice"
+      },
+      "budgetPublished": {
+        "subject": "Your {year} budget is ready",
+        "body": "The {year} budget for {aircraft} has been published. You can review it in your portal.",
+        "cta": "View my finances"
+      },
+      "newMessage": {
+        "subject": "New message from our team",
+        "body": "Our team replied: “{preview}”",
+        "cta": "Read and reply"
+      },
+      "hoursLow": {
+        "subject": "{hours} left on {aircraft}",
+        "body": "Your hours on {aircraft} are below 10% of your annual allotment: {hours} remain.",
+        "cta": "See my balance"
+      },
+      "maintenancePlanned": {
+        "subject": "Maintenance planned on {aircraft}",
+        "body": "{aircraft} will be in maintenance from {when}. The aircraft won't be available during that time.",
+        "cta": "View the aircraft"
+      },
+      "flightConfirmed": {
+        "subject": "Your flight {route} is scheduled",
+        "body": "Your flight {route} aboard {aircraft}, departing {when} (local time), is scheduled. You'll find it in your upcoming flights.",
+        "cta": "View the flight"
+      },
+      "flightScheduled": {
+        "subject": "Flight booked: {route} on {when}",
+        "body": "The team booked your flight {route} aboard {aircraft}, departing {when} (local time). You'll find it in your upcoming flights.",
+        "cta": "View the flight"
+      },
+      "flightChanged": {
+        "subject": "Your flight {route} has changed",
+        "body": "Your flight has changed. It is now {route} aboard {aircraft}, departing {when} (local time). Before: {before}.",
+        "cta": "View the flight"
+      },
+      "flightCancelled": {
+        "subject": "Flight cancelled: {route} on {when}",
+        "body": "Your flight {route} aboard {aircraft}, planned for {when} (local time), is cancelled. Reply or call us to plan another one.",
+        "cta": "View the flight"
+      },
+      "flightCancelledReason": {
+        "subject": "Flight cancelled: {route} on {when}",
+        "body": "Your flight {route} aboard {aircraft}, planned for {when} (local time), is cancelled. Reason: {reason}. Reply or call us to plan another one.",
+        "cta": "View the flight"
+      },
+      "flightDeclined": {
+        "subject": "We can't schedule your flight {route}",
+        "body": "We're sorry: your flight request {route} on {when} aboard {aircraft} can't be scheduled. {reason} Write to us in Messages and we'll find another option.",
+        "cta": "View my flights"
+      },
+      "invoicePaymentReceived": {
+        "subject": "Payment received: invoice {number}",
+        "body": "We received your payment of {amount} for invoice {number}. Balance left: {balance}.",
+        "cta": "View the invoice"
+      }
+    },
+    "greetingName": "Hello {name},"
+  },
+  "requestFlight": {
+    "open": "Request a flight",
+    "title": "Request a flight",
+    "body": "Tell us where and when. The team confirms the flight, usually within the hour, here and by email.",
+    "aircraft": "Aircraft",
+    "from": "From",
+    "to": "To",
+    "toPlaceholder": "City or code, e.g. Teterboro",
+    "date": "Date",
+    "time": "Preferred time",
+    "timeHint": "Leave a time empty if you're flexible.",
+    "returnDate": "Return date",
+    "passengers": "Passengers",
+    "notes": "Details (optional)",
+    "notesPlaceholder": "Catering, ground transport, luggage…",
+    "send": "Send the request",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "pending": "Requested",
+    "card": {
+      "title": "Flight request",
+      "return": "Returning {date}",
+      "flexible": "Flexible time",
+      "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+      "plan": "Plan this flight",
+      "scheduled": "Flight scheduled",
+      "viewFlight": "View the flight",
+      "requested": "Requested",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "outboundPlanned": "Outbound planned",
+      "planReturn": "Plan the return",
+      "reason": "Reason: {reason}"
+    },
+    "fewer": "One passenger fewer",
+    "more": "One more passenger",
+    "editTitle": "Change your request",
+    "editBody": "The team hasn't planned it yet, so you can still change anything.",
+    "saveChanges": "Save changes",
+    "tripType": "Trip",
+    "oneWay": "One way",
+    "roundTrip": "Round trip",
+    "departure": "Departure",
+    "outbound": "Outbound",
+    "return": "Return",
+    "localTimeAt": "Times are local time at {code}.",
+    "localTime": "Times are local time at the departure airport.",
+    "count": "{count, plural, one {# request} other {# requests}}",
+    "answersSoon": "the team usually answers within the hour",
+    "answersSoonLong": "Requested · the team usually answers within the hour.",
+    "returning": "return {when}",
+    "change": "Change",
+    "withdraw": "Withdraw",
+    "withdrawQuestion": "Withdraw this request?",
+    "withdrawConfirm": "Withdraw",
+    "withdrawing": "Withdrawing…",
+    "keep": "Keep it",
+    "askAgain": "Ask for another date",
+    "stages": {
+      "requested": "Requested",
+      "outboundPlanned": "Being planned",
+      "declined": "Declined"
+    },
+    "statusLine": {
+      "requested": "Requested · the team usually answers within the hour.",
+      "outboundPlanned": "Outbound confirmed · the team is planning the return.",
+      "declined": "The team couldn't schedule this flight.",
+      "declinedWhy": "Declined: {reason}"
+    },
+    "calendar": {
+      "free": "The aircraft is free that day.",
+      "booked": "Booked {range} by another owner. You can still ask: the team will suggest alternatives.",
+      "bookedBy": "Booked {range} by {name}. You can still ask: the team will suggest alternatives.",
+      "maintenance": "The aircraft is in maintenance {range} that day. You can still ask: the team will tell you what's possible.",
+      "maintenanceBlocking": "The aircraft is in maintenance then. Choose another day.",
+      "mine": "You already fly that day: {route} at {time}.",
+      "range": "{from}–{to}",
+      "until": "until {date}"
+    }
+  },
+  "toasts": {
+    "flightScheduled": "Flight saved.",
+    "flightUpdated": "Flight updated.",
+    "flightClosed": "Flight closed: the hours are charged.",
+    "flightCancelled": "Flight cancelled.",
+    "maintenanceSaved": "Maintenance saved.",
+    "maintenanceStatus": "Maintenance status updated.",
+    "maintenanceDeleted": "Maintenance deleted.",
+    "invitationSent": "Invitation sent.",
+    "invitationRevoked": "Invitation revoked.",
+    "profileSaved": "Profile saved.",
+    "close": "Close",
+    "reportSent": "Report sent to finance.",
+    "reportApproved": "Report approved.",
+    "reportReturned": "Report sent back to the pilot.",
+    "rateSaved": "Rate saved.",
+    "invoiceIssued": "Invoice issued and sent to the owner.",
+    "billingSaved": "Billing profile saved.",
+    "flightRequested": "Request sent. The team usually answers within the hour.",
+    "requestUpdated": "Request updated.",
+    "requestWithdrawn": "Request withdrawn.",
+    "requestDeclined": "Request declined. The owner has been told.",
+    "reportApprovedInvoiced": "Report approved. Invoice created and sent to the owner."
+  },
+  "search": {
+    "open": "Search",
+    "placeholder": "Owner, registration, company, invoice…",
+    "actionsTitle": "Quick actions",
+    "resultsTitle": "Results",
+    "empty": "No results.",
+    "actions": {
+      "newFlight": "Schedule a flight",
+      "newOwner": "New owner",
+      "invite": "Invite an owner"
+    },
+    "kinds": {
+      "owner": "Owner",
+      "company": "Company",
+      "aircraft": "Aircraft",
+      "invoice": "Invoice",
+      "conversation": "Conversation",
+      "flight": "Flight"
+    },
+    "pagesTitle": "Pages"
+  },
+  "pilot": {
+    "side": "Pilot",
+    "title": "Flight reports",
+    "hello": "Hello {name}",
+    "body": "After each flight: the flight time, the fuel and your expenses, with a photo of each receipt. The report goes to finance, who bill the right owner.",
+    "toReport": "Flights to report",
+    "nothingToReport": "All reported",
+    "nothingToReportBody": "Flights from the last 14 days show up here once they've landed.",
+    "returnedNote": "Sent back by finance:",
+    "fix": "Fix",
+    "report": "Fill in",
+    "sent": "Reports sent",
+    "statuses": {
+      "submitted": "Sent",
+      "returned": "To fix",
+      "approved": "Approved"
+    },
+    "reportTitle": "Flight report",
+    "back": "Flight reports",
+    "form": {
+      "flightTime": "Flight time",
+      "flightTimeHint": "1:35 or 1h35",
+      "fuelLitres": "Fuel added (litres)",
+      "expenses": "Expenses",
+      "expensesBody": "One line per receipt. Take a photo of the receipt: it's attached to the report.",
+      "addExpense": "Add an expense",
+      "notes": "Remarks (optional)",
+      "notesPlaceholder": "Passengers, surprises, aircraft condition…",
+      "sending": "Sending…",
+      "send": "Send the report",
+      "expenseN": "Expense {n}",
+      "removeExpense": "Remove expense {n}",
+      "category": "Type",
+      "categories": {
+        "fuel": "Fuel",
+        "handling": "Handling and parking",
+        "airport_fees": "Airport fees",
+        "hotel": "Hotel",
+        "per_diem": "Per diem",
+        "catering": "Catering",
+        "other": "Other"
+      },
+      "amount": "Amount",
+      "paidBy": "Paid by",
+      "payers": {
+        "company_card": "Company card",
+        "pilot": "Me (to reimburse)"
+      },
+      "expenseNote": "Detail (optional)",
+      "uploading": "Sending photo…",
+      "receiptAttached": "Receipt attached",
+      "addReceipt": "Receipt photo",
+      "viewReceipt": "View",
+      "uploadFailed": "The photo couldn't be sent. Try again.",
+      "flightTimeEcho": "= {time}",
+      "currency": "Currency"
+    },
+    "toFix": "To fix ({count})",
+    "toFixTitle": "To fix",
+    "reportDue": "Flight time, fuel and receipts",
+    "upcomingTitle": "Your next flights",
+    "upcomingEmpty": "No flights assigned to you in the next 30 days.",
+    "passengers": "{count, plural, one {# passenger} other {# passengers}}",
+    "fleetUnassigned": "{count, plural, one {# fleet flight with no pilot assigned} other {# fleet flights with no pilot assigned}}",
+    "fleetUnassignedBody": "Landed without a pilot on the schedule. File one only if you flew it."
+  },
+  "rates": {
+    "title": "Hourly rate",
+    "body": "What one flight hour of this aircraft costs: fuel, maintenance reserves per component, and the pilot. The rate in force on the day of the flight applies.",
+    "perHour": "per hour",
+    "perHourShort": "/ h",
+    "since": "since {date}",
+    "parts": {
+      "fuel": "Fuel",
+      "engine": "Engine reserve",
+      "propeller": "Propeller reserve",
+      "airframe": "Airframe and cabin reserve",
+      "avionics": "Avionics reserve",
+      "pilot": "Pilot"
+    },
+    "reserve": "reserve",
+    "none": "No rate yet. Set one so flight reports can be priced.",
+    "upcoming": "{total} / h from {date}",
+    "setTitle": "New rate",
+    "effectiveFrom": "In force from",
+    "perHourHint": "$ per flight hour",
+    "save": "Save the rate"
+  },
+  "flightReports": {
+    "title": "Flight reports",
+    "subtitle": "What pilots declare after each flight. Check who flew, then approve or send back with a note.",
+    "noAccessTitle": "Finance only",
+    "noAccessBody": "Flight reports contain amounts: the finance team sees them.",
+    "unknownPilot": "Unknown pilot",
+    "noOwner": "Owner to confirm",
+    "expensesSummary": "{count, plural, one {# expense} other {# expenses}} · {total}",
+    "noExpenses": "No expenses",
+    "statuses": {
+      "submitted": "To check",
+      "returned": "To fix",
+      "approved": "Approved"
+    },
+    "waiting": "To check ({count})",
+    "emptyTitle": "No reports waiting",
+    "emptyBody": "Pilots' reports arrive here as soon as they send them.",
+    "decided": "Recently handled",
+    "detailTitle": "Flight report",
+    "filedBy": "Report by {pilot} · flight on {date}",
+    "declared": "Declared by the pilot",
+    "expensesLabel": "Expenses",
+    "lastNote": "Note sent to the pilot:",
+    "openReceipt": "Open the receipt: {category}",
+    "noReceipt": "No receipt",
+    "chargesTitle": "What the flight comes to",
+    "chargesBody": "Flight time at the aircraft's rate on the day, plus expenses rebilled at cost (in Canadian dollars).",
+    "expensesAtCost": "Expenses rebilled at cost",
+    "beforeTaxes": "Total before taxes",
+    "noRate": "This aircraft has no hourly rate yet.",
+    "setRate": "Set the rate",
+    "decision": "Decision",
+    "approvedFor": "Approved, billed to {owner}.",
+    "returnedToPilot": "Sent back to the pilot, who will fix it from their phone.",
+    "readOnly": "Only the finance team can approve a report.",
+    "billedTo": "Billed to (who flew)",
+    "chooseShare": "Choose the owner",
+    "approve": "Approve the report",
+    "returnNote": "What to fix",
+    "returnNotePlaceholder": "E.g. the fuel receipt at KTEB is missing.",
+    "sendBack": "Send back to the pilot",
+    "cancel": "Cancel",
+    "sendBackOpen": "Send back to the pilot with a note",
+    "toInvoice": "To invoice ({count})",
+    "noCompanyShort": "No company",
+    "toInvoiceCta": "Invoice",
+    "invoiceTitle": "Invoice",
+    "openInvoice": "Open the invoice",
+    "noCompany": "The aircraft belongs to no company: there's nobody to issue the invoice.",
+    "setCompany": "Choose the company",
+    "payers": {
+      "company_card": "Company card",
+      "pilot": "Paid by the pilot, to reimburse"
+    },
+    "fuelIncluded": "Fuel included in the hourly rate",
+    "fuelIncludedBody": "The aircraft's rate includes fuel: this receipt is the company's cost and isn't billed again.",
+    "notBilled": "not billed",
+    "usdAtApproval": "US-dollar receipts are converted at the rate entered on approval.",
+    "usdRate": "Exchange rate USD → CAD",
+    "usdRateHint": "Canadian dollars for US$1, from the card statement. E.g. 1.3850",
+    "approvedRate": "USD → CAD rate: {rate}.",
+    "filters": "Filter reports",
+    "views": {
+      "all": "All",
+      "waiting": "To review",
+      "toInvoice": "To invoice",
+      "decided": "Decided",
+      "unreported": "No report yet"
+    },
+    "receipts": "{count, plural, =0 {No receipts} one {# expense} other {# expenses}}",
+    "stats": {
+      "waiting": "Reports to review",
+      "oldest": "Since {date}",
+      "nothingWaiting": "Nothing waiting",
+      "hours": "Hours to review",
+      "hoursCaption": "{count, plural, =0 {No reports} one {Across # report} other {Across # reports}}",
+      "expenses": "Expenses to review",
+      "toInvoice": "To invoice",
+      "toInvoiceCaption": "Approved, not yet invoiced"
+    },
+    "cols": {
+      "flight": "Flight",
+      "pilot": "Pilot",
+      "owner": "Owner",
+      "company": "Company",
+      "time": "Flight time",
+      "expenses": "Expenses",
+      "status": "Status",
+      "open": "Open",
+      "waiting": "Waiting"
+    },
+    "noneToInvoiceTitle": "Nothing to invoice",
+    "noneToInvoiceBody": "Approved reports wait here for their invoice.",
+    "noneDecidedTitle": "No decided reports",
+    "noneDecidedBody": "Approved or returned reports will show here.",
+    "details": "Details",
+    "aircraft": "Aircraft",
+    "departure": "Departure",
+    "openFlight": "Open the flight",
+    "unreportedBody": "Flights that have landed but whose pilot hasn't filed the report. Without it there's no invoice: remind the pilot, whatever the flight's age.",
+    "noneUnreportedTitle": "Every flight is reported",
+    "noneUnreportedBody": "Flights that land without a report will show here.",
+    "daysWaiting": "{count, plural, =0 {Today} one {# day} other {# days}}",
+    "approveAndInvoice": "Approve and send the invoice",
+    "approveConfirm": "The report is approved and the invoice is numbered and sent to {owner}. It can't be changed afterwards, only voided.",
+    "approveConfirmZeroRated": "No GST or QST (zero-rated international flight).",
+    "approveYes": "Yes, approve and send",
+    "approving": "Approving…",
+    "hoursWillMove": "The flight's {hours} move from {from}'s hours to {to}'s.",
+    "hoursWillCharge": "The flight's {hours} will be charged to {to}'s hours.",
+    "invoiceCreated": "Invoice {number} created",
+    "invoiceCreatedBody": "Sent to {owner} · {amount}",
+    "viewInvoice": "View invoice"
+  },
+  "invoiceDetail": {
+    "title": "Invoice",
+    "back": "Invoices",
+    "issuedOn": "Issued {date}",
+    "dueOn": "due by {date}",
+    "downloadPdf": "Download PDF",
+    "from": "Issued by",
+    "to": "Billed to",
+    "gst": "GST",
+    "qst": "QST",
+    "notRegistered": "Company not registered for GST and QST: no tax charged.",
+    "atCost": "at cost",
+    "subtotal": "Subtotal",
+    "gstLine": "GST (5%)",
+    "qstLine": "QST (9.975%)",
+    "total": "Total",
+    "howToPay": "Payment:",
+    "voided": "Invoice voided: {reason}",
+    "pdfTitle": "Invoice",
+    "number": "No.",
+    "date": "Date",
+    "due": "Due",
+    "flight": "Flight",
+    "description": "Description",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "managedBy": "Managed by Univair Management",
+    "previewFrom": "Will be issued in the name of {company}, to {owner}.",
+    "notCharged": "not charged",
+    "noTaxNumbers": "No GST or QST number in the company's profile: the invoice will have no taxes.",
+    "needsRate": "The aircraft has no hourly rate: set it before issuing.",
+    "issue": "Issue the invoice",
+    "issueConfirm": "The invoice gets its number and goes to the owner. It can't be changed afterwards, only voided.",
+    "issueYes": "Yes, issue",
+    "issuing": "Issuing…",
+    "cancel": "Cancel",
+    "ledgerTaxes": "GST/QST",
+    "fuelIncluded": "Fuel included in the hourly rate",
+    "notBilled": "not billed",
+    "receipts": "Receipts",
+    "needsFxRate": "Some US-dollar receipts have no exchange rate: finance must approve the report with the rate.",
+    "zeroRated": "International flight: zero-rated",
+    "zeroRatedHint": "No GST or QST. Confirm with your accountant before ticking.",
+    "issueConfirmZeroRated": "The invoice will be numbered, without GST or QST (zero-rated international flight), and sent to the owner. It can't be changed afterwards, only voided.",
+    "notYet": "Not now",
+    "voidBanner": "Voided on {date}",
+    "voidBannerNoDate": "Voided",
+    "paidOn": "paid on {date}",
+    "zeroRatedLine": "Zero-rated international flight: GST and QST",
+    "summary": "Summary",
+    "lines": "Invoice details",
+    "amountDue": "Amount due",
+    "paymentOn": "Payment, {date}",
+    "question": "Question this invoice",
+    "paidThanks": "Paid on {date}. Thank you.",
+    "paidThanksNoDate": "Paid. Thank you.",
+    "howToPayTitle": "How to pay",
+    "payBy": "Pay by",
+    "referenceToUse": "Reference to use",
+    "referenceHint": "Quote the invoice number with your payment so it's matched to this invoice.",
+    "fuelBought": "Fuel bought on this flight",
+    "fuelCovered": "covered by the fuel rate, not billed again",
+    "included": "Included",
+    "explain": {
+      "fuel": "The aircraft's fuel, billed per hour flown. It covers the fuel bought on the way.",
+      "reserve": "Set aside per hour flown for this part's next overhaul. It goes into the aircraft's maintenance reserves.",
+      "pilot": "The pilot's time, per hour flown.",
+      "expense": "Paid during the trip and rebilled at cost, with no markup.",
+      "included": "Already covered by the fuel line above, so it isn't billed again.",
+      "includedAmount": "Receipt of {amount}, already covered by the fuel line above, so it isn't billed again."
+    },
+    "reservesNote": "Reserves stay with the aircraft and pay for its big maintenance jobs.",
+    "reservesLink": "See your reserves",
+    "paidSoFar": "Paid so far",
+    "balance": "Balance due",
+    "payByReference": "Pay by {date}, quoting invoice {number}.",
+    "payReference": "Please quote invoice {number} with your payment."
+  },
+  "billingProfile": {
+    "title": "Billing",
+    "body": "What the company's invoices say: address, tax numbers and numbering. Without a GST or QST number, that tax isn't charged.",
+    "address": "Address",
+    "gstNumber": "GST number",
+    "qstNumber": "QST number",
+    "taxHint": "Leave empty if the company isn't registered.",
+    "prefix": "Invoice prefix",
+    "prefixHint": "Example: {example}",
+    "terms": "Payment terms (days)",
+    "instructions": "Payment instructions (French)",
+    "instructionsPlaceholder": "Interac e-Transfer to invoices@example.ca, or a cheque to the company.",
+    "save": "Save",
+    "notRegistered": "Not registered",
+    "managersTitle": "Company managers",
+    "managersBody": "The assistants or technicians who keep the company's books: they issue its invoices from the portal.",
+    "noManagers": "Nobody yet.",
+    "managerEmail": "Email",
+    "managerHint": "The person needs to have created their account first.",
+    "addManager": "Add",
+    "remove": "Remove",
+    "removeManager": "Remove {name}",
+    "results": "Results",
+    "instructionsEn": "Payment instructions (English)",
+    "instructionsEnPlaceholder": "Interac e-Transfer to invoices@example.ca, or a cheque to the company."
+  },
+  "billing": {
+    "title": "Billing",
+    "subtitle": "Flights approved by Univair, ready to invoice in the company's name, and the invoices already issued.",
+    "toInvoice": "To invoice ({count})",
+    "emptyTitle": "Nothing to invoice",
+    "emptyBody": "Flights approved by Univair show up here, ready to invoice.",
+    "prepare": "Prepare the invoice",
+    "issued": "Issued invoices",
+    "prepareTitle": "Prepare the invoice",
+    "prepareBody": "Check the lines and taxes, then issue the invoice in the company's name.",
+    "results": "Company results",
+    "groups": {
+      "issued": "Awaiting payment ({count})",
+      "paid": "Paid ({count})",
+      "void": "Voided ({count})"
+    },
+    "back": "Billing",
+    "stats": {
+      "toInvoice": "To invoice",
+      "toInvoiceCaption": "{count, plural, =0 {No flights waiting} one {# approved flight} other {# approved flights}}",
+      "receivable": "Receivable",
+      "paid": "Paid",
+      "count": "{count, plural, =0 {No invoices} one {# invoice} other {# invoices}}"
+    },
+    "columns": {
+      "number": "Number",
+      "owner": "Owner",
+      "aircraft": "Aircraft",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "issuedBody": "Invoices issued in the company's name, newest first.",
+    "noIssued": "No invoices issued yet."
+  },
+  "pnl": {
+    "title": "Company results",
+    "titleYear": "{year} results",
+    "subtitle": "What the company billed its owners, what it paid, and what's left.",
+    "ownerSubtitle": "The company that owns {aircraft}: what it billed, what it paid, and whether it balances.",
+    "revenue": "Revenue",
+    "expenses": "Expenses",
+    "result": "Result",
+    "surplus": "Surplus",
+    "deficit": "Deficit",
+    "totalRevenue": "Total revenue",
+    "totalExpenses": "Total expenses",
+    "noExpenses": "No expenses recorded.",
+    "revenueLines": {
+      "fuel": "Fuel billed",
+      "pilot": "Pilot billed",
+      "reserves": "Maintenance reserves billed",
+      "rebilled": "Expenses rebilled",
+      "uploaded": "Uploaded invoices (before the portal)"
+    },
+    "expenseLines": {
+      "fuel": "Fuel",
+      "trip_handling": "Handling and parking",
+      "trip_airport_fees": "Airport fees",
+      "trip_hotel": "Hotels",
+      "trip_per_diem": "Per diem",
+      "trip_catering": "Catering",
+      "trip_other": "Other trip costs",
+      "pilot_pay": "Pilot pay",
+      "insurance": "Insurance",
+      "hangar": "Hangar",
+      "maintenance": "Maintenance",
+      "fees": "Fees and dues",
+      "other": "Other",
+      "maintenance_reserves": "Maintenance paid from reserves"
+    },
+    "reservesTitle": "Maintenance reserves",
+    "reservesBody": "Billed with every flight hour and set aside for the big jobs: they're part of revenue, but not money to spend.",
+    "setAside": "Set aside in {year}",
+    "spent": "Used in {year}",
+    "balance": "Reserve balance",
+    "exportCsv": "Export (CSV)",
+    "year": "Year",
+    "companyExpenses": "Company expenses",
+    "companyExpensesBody": "What the company pays outside flights: pilots, insurance, hangar… A mistake is reversed with an opposite entry.",
+    "noCompanyExpenses": "No expenses recorded this year.",
+    "reversal": "reversal",
+    "reverse": "Reverse",
+    "addExpenseTitle": "Record an expense",
+    "category": "Type",
+    "amount": "Amount ($)",
+    "date": "Date",
+    "description": "Description (optional)",
+    "addExpense": "Record",
+    "section": "Section",
+    "line": "Line",
+    "taxesIncluded": "(taxes included)",
+    "statement": "Income statement",
+    "statementAmount": "Amount"
+  },
+  "reserves": {
+    "title": "Maintenance reserves",
+    "body": "Set aside with every billed hour, per component, to pay for the big jobs when they come.",
+    "ownerBody": "What's set aside with every flight hour for your aircraft's big jobs, per component, and your part by your percentage.",
+    "components": {
+      "engine": "Engine",
+      "propeller": "Propeller",
+      "airframe": "Airframe and cabin",
+      "avionics": "Avionics"
+    },
+    "yourPart": "your part: {amount}",
+    "covered": "{label}: {percent} covered of {target}",
+    "movements": "Work paid and corrections",
+    "payTitle": "Pay for work from a reserve",
+    "targetTitle": "A reserve's target",
+    "component": "Reserve",
+    "amount": "Amount ($)",
+    "date": "Date",
+    "note": "Work",
+    "notePlaceholder": "E.g. propeller overhaul",
+    "pay": "Pay from the reserve",
+    "target": "Target ($)",
+    "targetLabel": "For (optional)",
+    "targetLabelPlaceholder": "E.g. propeller overhaul",
+    "setTarget": "Save the target",
+    "totalWithPart": "{total} in reserve · your part: {part}",
+    "companiesTitle": "Company results",
+    "companiesBody": "What the owning company billed and paid this year: does it balance?",
+    "companyResults": "{name} results",
+    "payConfirm": "The amount comes out of the chosen reserve. A mistake is corrected by a reversing entry, never an edit.",
+    "payYes": "Yes, pay from the reserve",
+    "notYet": "Not now",
+    "payAnyway": "Pay anyway: the reserve will go below zero."
+  },
+  "flightDetail": {
+    "title": "Flight",
+    "back": "Flights",
+    "inAir": "In the air",
+    "noMap": "Unknown airports: no map for this flight.",
+    "summary": "The flight",
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "flightTime": "Flight time",
+    "planned": "planned",
+    "billedTo": "Billed to",
+    "reportTitle": "Pilot's report",
+    "openReport": "Open the report",
+    "openInvoice": "View the invoice",
+    "noReport": "The pilot hasn't sent their report yet.",
+    "noReportCancelled": "Flight cancelled: no report.",
+    "filedBy": "Sent by {pilot} on {date}",
+    "cancelReason": "Reason for cancelling"
+  },
+  "fleet": {
+    "changePhoto": "Change photo",
+    "photoUploading": "Uploading…",
+    "photoFailed": "The photo couldn't be saved."
+  },
+  "aircraftHub": {
+    "sectionsLabel": "Aircraft sections",
+    "sections": {
+      "owners": "Owners",
+      "company": "Company",
+      "rate": "Rate and reserves",
+      "flights": "Flights",
+      "maintenance": "Maintenance",
+      "availability": "Availability",
+      "history": "History"
+    },
+    "ownersBody": "Who holds the aircraft, their share, their hours and their portal access.",
+    "invite": "Invite to the portal",
+    "logins": "{count, plural, one {# portal login} other {# portal logins}}",
+    "budget": "Budget and hours",
+    "companyBody": "The company that holds the aircraft and invoices its owners.",
+    "taxesRegistered": "Registered for GST/QST",
+    "taxesNotRegistered": "Not registered for taxes",
+    "managers": "{count, plural, =0 {no managers} one {# manager} other {# managers}}",
+    "alsoOwns": "Also holds: {list}",
+    "results": "Results",
+    "companyPage": "Billing and managers",
+    "chooseCompany": "Choose the company",
+    "flights": {
+      "upcoming": "Upcoming",
+      "recent": "Recent flights",
+      "upcomingEmpty": "No flights planned in the next 60 days.",
+      "recentEmpty": "No flights in the last 60 days."
+    },
+    "noJobs": "No maintenance planned or under way.",
+    "allMaintenance": "All maintenance",
+    "back": "Aircraft",
+    "stats": {
+      "owners": "Owners",
+      "rate": "Hourly rate",
+      "noRate": "No rate",
+      "upcoming": "Upcoming flights",
+      "upcomingCaption": "Next 60 days",
+      "jobs": "Open maintenance",
+      "jobsCaption": "Planned or in progress"
+    }
+  },
+  "teamInvite": {
+    "title": "Invite to the team",
+    "body": "Someone on the Univair team. Owners are invited from their aircraft.",
+    "email": "Email",
+    "role": "Role",
+    "send": "Send the invitation",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Invitation sent to {email}.",
+    "invalid": "Check the email.",
+    "forbidden": "You can't invite to the team."
+  },
+  "financeAccess": {
+    "title": "Finances aren't part of your access",
+    "body": "The account's owner can give you access from their settings, or the Univair team on request.",
+    "staffTitle": "Finance team only",
+    "staffBody": "Your role doesn't include owners' finances."
+  },
+  "ownerFlightDetail": {
+    "back": "Flights",
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "flightTime": "Flight time",
+    "planned": "planned",
+    "pilot": "Pilot",
+    "invoice": "View the invoice",
+    "inAir": "In the air",
+    "noMap": "No map for this route.",
+    "question": "A question about this flight? Write to us",
+    "itinerary": "Itinerary",
+    "details": "Details",
+    "aircraft": "Aircraft",
+    "status": "Status",
+    "map": "Route",
+    "direct": "Nonstop",
+    "homeTime": "{time} in Montréal",
+    "cancelledTitle": "This flight is cancelled",
+    "cancelledReason": "Reason: {reason}",
+    "cancelledBody": "No hours were taken from your share. Write to us to plan another one.",
+    "actions": "Flight actions",
+    "followLive": "Follow live",
+    "callTeam": "Call the team",
+    "message": "Message",
+    "addToCalendar": "Add to calendar",
+    "trip": "Your trip",
+    "captain": "Captain {name}",
+    "pilotInCommand": "Pilot in command",
+    "pilotTbc": "Pilot to be confirmed",
+    "meetAt": "Meet the aircraft at",
+    "fboTbc": "The team will confirm the FBO",
+    "directions": "Directions",
+    "passengers": "Passengers",
+    "passengerCount": "{count, plural, one {# passenger} other {# passengers}}",
+    "calendarTitle": "Flight {route} · {registration}",
+    "calendarPilot": "Pilot: Captain {name}",
+    "calendarFbo": "Meet the aircraft at {place}",
+    "confirmation": "Confirmation"
+  },
+  "notFound": {
+    "metaTitle": "Page not found",
+    "eyebrow": "Error 404",
+    "title": "This page doesn't exist",
+    "body": "The link may be incomplete, or the page has moved. Head back to your space to find your way.",
+    "home": "Back to my space"
+  },
+  "switcher": {
+    "viewing": "Viewing:",
+    "title": "See the portal as…",
+    "me": "My account",
+    "opening": "opening…",
+    "failed": "This demo account can't be found. Reseed the demo to bring it back.",
+    "groups": {
+      "owners": "Owner side",
+      "team": "Univair team"
+    },
+    "roles": {
+      "owner": "Owner",
+      "assistant": "Assistant",
+      "newcomer": "New owner",
+      "manager": "Company manager",
+      "admin": "Administration",
+      "dispatch": "Dispatch",
+      "finance": "Accounting",
+      "pilot": "Pilot"
+    },
+    "hints": {
+      "owner": "Their aircraft, flights and finances",
+      "assistant": "The owner's schedule, without finances",
+      "newcomer": "The first sign-in, with the tour",
+      "manager": "Their company's billing",
+      "admin": "The whole portal, team side",
+      "dispatch": "Flights, aircraft and messages",
+      "finance": "Flight reports, invoices and transactions",
+      "pilot": "Flight reports, on a phone"
+    },
+    "accent": "Accent color (trial)",
+    "accents": {
+      "lime": "Lime (default)",
+      "blue": "Aviation blue",
+      "gold": "Gold",
+      "orange": "Orange",
+      "white": "White",
+      "indigo": "Indigo (previous)"
+    }
+  },
+  "timeline": {
+    "today": "Today",
+    "todayButton": "Today",
+    "previous": "Previous day",
+    "next": "Next day",
+    "count": "{count, plural, =0 {No flights} one {# flight} other {# flights}}",
+    "region": "Flights, midnight to midnight",
+    "flightLabel": "{from} → {to}, {registration}, {departs} to {lands}, {status}",
+    "hint": "Slide the strip: it rolls from one day into the next like a dial.",
+    "flying": "{count} in the air"
+  },
+  "localeToggle": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français"
+  },
+  "ledger": {
+    "taxes": "GST/QST",
+    "taxesCategory": "Taxes (GST/QST)",
+    "payment": "Payment received",
+    "methods": {
+      "interac": "Interac e-Transfer",
+      "transfer": "Bank transfer",
+      "cheque": "Cheque",
+      "card": "Credit card",
+      "other": "Other"
+    }
+  },
+  "status": {
+    "flight": {
+      "scheduled": "Scheduled",
+      "in_flight": "In flight",
+      "to_close": "To close",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "request": {
+      "pending": "Requested",
+      "scheduled": "Scheduled",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "invoice": {
+      "issued": "To pay",
+      "overdue": "Overdue",
+      "partial": "Partially paid",
+      "paid": "Paid",
+      "void": "Void"
+    },
+    "report": {
+      "submitted": "Submitted",
+      "returned": "To fix",
+      "approved": "Approved"
+    },
+    "maintenance": {
+      "planned": "Planned",
+      "in_progress": "In progress",
+      "review": "In review",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "aircraft": {
+      "available": "Available",
+      "flying": "In flight",
+      "maintenance": "In maintenance",
+      "inactive": "Inactive"
+    },
+    "budget": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "invitation": {
+      "valid": "Pending",
+      "accepted": "Accepted",
+      "expired": "Expired",
+      "revoked": "Cancelled",
+      "not_found": "Not found"
+    }
+  },
+  "confirmation": {
+    "title": "Flight confirmation",
+    "metaTitle": "{from} → {to} · {date}",
+    "back": "Back to the flight",
+    "state": {
+      "confirmed": "Confirmed",
+      "in_air": "In the air",
+      "flown": "Flown",
+      "cancelled": "Cancelled"
+    },
+    "bookedBy": "Booked by {name}",
+    "summary": {
+      "label": "Summary",
+      "departs": "Departs",
+      "lands": "Lands",
+      "landsAbout": "Lands about",
+      "flightTime": "Flight time",
+      "code": "Confirmation",
+      "addToCalendar": "Add to calendar",
+      "cancelled": "This flight was cancelled",
+      "cancelledNoReason": "The Univair team cancelled it. Nothing to do on your side.",
+      "flown": "Landed {date}. Thanks for flying with Univair."
+    },
+    "sheet": {
+      "label": "Confirmation",
+      "issuer": "Univair Management",
+      "document": "Flight confirmation",
+      "bookedBy": "Booked by",
+      "date": "Date",
+      "status": "Status",
+      "itinerary": "Itinerary",
+      "direct": "Non-stop",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "details": "Details",
+      "aircraft": "Aircraft",
+      "captain": "Captain",
+      "captainTbc": "Confirmed closer to the day",
+      "passengers": "Passengers",
+      "passengerCount": "{count, plural, one {# passenger} other {# passengers}}",
+      "meetAt": "Departure terminal",
+      "fboTbc": "Confirmed closer to the day",
+      "directions": "Directions",
+      "beThere": "Be at the terminal",
+      "beThereHint": "30 minutes before wheels up. No security line.",
+      "route": "Route",
+      "mapLabel": "The route from {from} to {to}",
+      "before": "Before you fly",
+      "photoId": "Photo ID",
+      "photoIdBody": "One government-issued photo ID per passenger.",
+      "passports": "Passports",
+      "passportsBody": "Everyone needs a passport. You clear customs on arrival.",
+      "bags": "Luggage",
+      "bagsBody": "Soft bags pack best. Tell the team ahead about skis, golf bags or anything heavy.",
+      "changes": "Changes",
+      "changesBody": "To move or cancel the flight, call or write to the team.",
+      "updates": "Always current",
+      "updatesBody": "Times and terminal come from the Univair team. If anything changes, this page does too.",
+      "questions": "Questions about this flight?",
+      "dispatch": "Call the Univair team · {phone}",
+      "dispatchNoPhone": "The Univair team"
+    },
+    "share": {
+      "title": "Share with passengers",
+      "body": "The times, the terminal and who to call. Your hours and costs stay private.",
+      "link": "Link to this confirmation",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "send": "Share",
+      "email": "Email",
+      "sms": "Text",
+      "subject": "Your flight to {city} on {date}",
+      "message": "Here's everything for our flight to {city} on {date}: {url}",
+      "expires": "The link works until 30 days after the flight."
+    },
+    "hours": {
+      "title": "Your hours",
+      "private": "Only you",
+      "trip": "This flight",
+      "left": "Left after it",
+      "ofAnnual": "of {annual} this year",
+      "estimated": "Estimated until the flight is flown."
+    },
+    "expired": {
+      "title": "This link has expired",
+      "body": "Confirmation links stop working 30 days after the flight. Ask whoever sent it for a new one."
+    },
+    "hero": {
+      "confirmed": "Get ready for your flight.",
+      "in_air": "You're on your way.",
+      "flown": "Welcome to {city}.",
+      "cancelled": "This flight was cancelled.",
+      "share": "Share private link",
+      "shareShort": "Share link",
+      "copied": "Link copied"
+    },
+    "team": {
+      "title": "Talk with the team",
+      "body": "{names} know this flight. A real person answers.",
+      "call": "Call the team",
+      "write": "Write to us",
+      "writeHint": "Messages in the portal"
+    }
   }
 }

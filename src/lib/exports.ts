@@ -6,13 +6,15 @@
 import "server-only";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { centsToAmount, minutesToHours, toCsv, type Cell, type CsvLocale } from "@/lib/csv";
-import { formatHours, formatMoney } from "@/lib/format";
+import { formatHoursDecimal, formatMoney } from "@/lib/format";
+import { ledgerCategory, ledgerText } from "@/lib/ledger-labels";
 import { renderStatementPdf, type Section } from "@/lib/pdf/statement";
 import type { AnnualStatement } from "@/lib/services/statements";
 import { utcToZonedLocal } from "@/lib/time";
+import { lang } from "@/lib/locale";
 
 async function context() {
-  const locale = ((await getLocale()) === "en" ? "en" : "fr") as CsvLocale;
+  const locale: CsvLocale = lang(await getLocale());
   const t = await getTranslations("exports");
   return { locale, t };
 }
@@ -29,6 +31,7 @@ type TransactionRow = {
   categoryFr: string | null;
   categoryEn: string | null;
   description: string | null;
+  labelKey?: string | null;
   reversesId: string | null;
 };
 
@@ -53,8 +56,8 @@ export async function transactionsCsv(rows: TransactionRow[], { withOwner = fals
         r.registration ?? "",
         ...(withOwner ? [r.ownerName ?? ""] : []),
         t(`kinds.${r.kind}`),
-        (locale === "en" ? r.categoryEn : r.categoryFr) ?? "",
-        r.description ?? "",
+        ledgerCategory(r, lang(locale)) ?? "",
+        ledgerText(r, lang(locale)),
         centsToAmount(r.amountCents),
         r.currency,
         r.reversesId ? t("yes") : "",
@@ -111,7 +114,7 @@ type FlightRow = {
   ownerName?: string | null;
   fromAirport: string;
   toAirport: string;
-  blockMinutes: number | null;
+  flightMinutes: number | null;
   status: string;
 };
 
@@ -126,7 +129,7 @@ export async function flightsCsv(rows: FlightRow[], { withOwner = false } = {}) 
         ...(withOwner ? [t("owner")] : []),
         t("from"),
         t("to"),
-        t("blockHours"),
+        t("flightHours"),
         t("status"),
       ],
       ...rows.map((r) => [
@@ -136,7 +139,7 @@ export async function flightsCsv(rows: FlightRow[], { withOwner = false } = {}) 
         ...(withOwner ? [r.ownerName ?? ""] : []),
         r.fromAirport,
         r.toAirport,
-        r.blockMinutes ? minutesToHours(r.blockMinutes) : null,
+        r.flightMinutes ? minutesToHours(r.flightMinutes) : null,
         t(`flightStatuses.${r.status}`),
       ]),
     ],
@@ -149,7 +152,7 @@ export async function statementPdf(s: AnnualStatement) {
   const { locale, t } = await context();
   const format = await getFormatter();
   const money = (cents: number) => formatMoney(cents, s.currency, locale);
-  const hours = (minutes: number) => formatHours(minutes, locale);
+  const hours = (minutes: number) => formatHoursDecimal(minutes, locale);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
   const category = (r: { nameFr: string; nameEn: string }) => (locale === "en" ? r.nameEn : r.nameFr);
 
@@ -213,8 +216,8 @@ export async function statementPdf(s: AnnualStatement) {
       rows: s.entries.map((e) => [
         day(e.occurredOn),
         t(`kinds.${e.kind}`),
-        (locale === "en" ? e.categoryEn : e.categoryFr) ?? "",
-        `${e.reversesId ? `${t("reversal")}: ` : ""}${e.description ?? ""}`,
+        ledgerCategory(e, lang(locale)) ?? "",
+        `${e.reversesId ? `${t("reversal")}: ` : ""}${ledgerText(e, lang(locale))}`,
         money(e.amountCents),
       ]),
     },

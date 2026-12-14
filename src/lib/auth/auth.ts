@@ -6,18 +6,21 @@ import { haveIBeenPwned, magicLink, twoFactor } from "better-auth/plugins";
 import { v7 as uuidv7 } from "uuid";
 import { db } from "@/lib/db";
 import { account, rateLimit, session, twoFactor as twoFactorTable, user, verification } from "@/lib/db/schema";
-import { actionEmail } from "@/lib/email/templates";
+import { actionEmail, firstNameOf } from "@/lib/email/templates";
 import { sendEmail } from "@/lib/email/send";
-import { env, googleEnabled } from "@/lib/env";
+import { env, socialConfigured } from "@/lib/env";
 import { recordAudit } from "@/lib/services/audit";
+import { roleSwitcher } from "./role-switcher";
 import { secondFactorEverywhere } from "./second-factor-everywhere";
 import { notifyAdminsOfUninvitedSignUp } from "@/lib/services/notifications";
 
 const asLocale = (value: unknown) => (value === "en" ? "en" : "fr");
 
 export const auth = betterAuth({
-  appName: "Jet",
+  appName: "Univair Management",
   baseURL: env.BETTER_AUTH_URL,
+  // Apple answers with a form POST from its own origin.
+  trustedOrigins: socialConfigured.apple ? ["https://appleid.apple.com"] : [],
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -30,6 +33,7 @@ export const auth = betterAuth({
     additionalFields: {
       staffRole: { type: "string", required: false, input: false },
       locale: { type: "string", required: false, defaultValue: "fr", input: false },
+      onboardedAt: { type: "date", required: false, input: false },
     },
   },
   session: {
@@ -43,21 +47,47 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
-      await sendEmail(actionEmail("reset", user.email, url, asLocale((user as { locale?: string }).locale)));
+      await sendEmail(
+        actionEmail("reset", user.email, url, asLocale((user as { locale?: string }).locale), {
+          firstName: firstNameOf(user.name),
+        }),
+      );
     },
   },
   emailVerification: {
     sendOnSignUp: true,
+    // Signing in before confirming sends a fresh link: the sign-in screen says so.
+    sendOnSignIn: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail(actionEmail("verify", user.email, url, asLocale((user as { locale?: string }).locale)));
+      await sendEmail(
+        actionEmail("verify", user.email, url, asLocale((user as { locale?: string }).locale), {
+          firstName: firstNameOf(user.name),
+        }),
+      );
     },
   },
-  socialProviders: googleEnabled
-    ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
-    : {},
+  socialProviders: {
+    ...(socialConfigured.google
+      ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
+      : {}),
+    // "common": personal Outlook/Hotmail accounts and work or school Microsoft 365 accounts.
+    ...(socialConfigured.microsoft
+      ? {
+          microsoft: {
+            clientId: env.MICROSOFT_CLIENT_ID,
+            clientSecret: env.MICROSOFT_CLIENT_SECRET,
+            tenantId: "common",
+          },
+        }
+      : {}),
+    ...(socialConfigured.apple
+      ? { apple: { clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET } }
+      : {}),
+  },
   account: {
-    // Signing in with Google using the same verified email lands in the same account.
+    // Signing in with Google using the same verified email lands in the same account. Microsoft and
+    // Apple link only when the provider says the email is verified: a work tenant can set any address.
     accountLinking: { enabled: true, trustedProviders: ["google", "email-password"] },
   },
   rateLimit: {
@@ -113,10 +143,12 @@ export const auth = betterAuth({
       },
     }),
     // Authenticator-app 2FA. Passwordless users (Google, magic link) can enable it too.
-    twoFactor({ issuer: "Jet", allowPasswordless: true }),
+    twoFactor({ issuer: "Univair", allowPasswordless: true }),
     // The plugin above only challenges password sign-ins; this covers magic links,
     // Google and email verification, so 2FA can't be skipped by changing method.
     secondFactorEverywhere(),
+    // The product owner's quick switch between the demo roles (demo accounts only).
+    roleSwitcher(),
     // Checks new passwords against known breaches. Needs outbound network, so production only.
     ...(process.env.NODE_ENV === "production" ? [haveIBeenPwned()] : []),
     nextCookies(),

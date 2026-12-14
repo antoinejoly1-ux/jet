@@ -18,7 +18,35 @@ export type Period = {
 };
 
 export type DayStatus = "free" | "mine" | "booked" | "maintenance";
-export type Day = { day: string; status: DayStatus; periods: Period[] };
+export type Day = {
+  day: string;
+  status: DayStatus;
+  periods: Period[];
+  /**
+   * Taken for only part of the day (a 2 h flight, say): the aircraft is still free around it, so
+   * the day reads « partly booked » and can still be asked for. Maintenance always takes the day.
+   */
+  partial: boolean;
+};
+
+/** A day taken for less than this is only partly booked. */
+export const PARTIAL_DAY_MINUTES = 8 * 60;
+
+/** Minutes of [start, end) covered by the periods, overlaps counted once. */
+function coveredMinutes(periods: readonly Period[], start: Date, end: Date) {
+  const spans = periods
+    .map((p) => [Math.max(p.startsAt.getTime(), start.getTime()), Math.min(p.endsAt.getTime(), end.getTime())])
+    .filter(([a, b]) => b! > a!)
+    .sort((x, y) => x[0]! - y[0]!);
+  let total = 0;
+  let reach = -Infinity;
+  for (const [a, b] of spans) {
+    const from = Math.max(a!, reach);
+    if (b! > from) total += b! - from;
+    reach = Math.max(reach, b!);
+  }
+  return total / 60_000;
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -62,7 +90,9 @@ export function daysFrom(first: string, count: number, periods: readonly Period[
     const end = dayStart(next.toISOString().slice(0, 10));
     const overlapping = periods.filter((p) => p.startsAt < end && p.endsAt > start);
     const status = overlapping.reduce<DayStatus>((s, p) => (RANK[statusOf(p)] > RANK[s] ? statusOf(p) : s), "free");
-    days.push({ day, status, periods: overlapping });
+    const partial =
+      status !== "free" && status !== "maintenance" && coveredMinutes(overlapping, start, end) < PARTIAL_DAY_MINUTES;
+    days.push({ day, status, periods: overlapping, partial });
   }
   return days;
 }

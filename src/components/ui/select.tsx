@@ -1,18 +1,10 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { fieldClass } from "./input";
 import { Label } from "./label";
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return (
-    <select
-      className={cn(
-        "border-border bg-surface h-11 w-full rounded-md border px-3 text-base sm:text-sm",
-        "aria-[invalid=true]:border-danger",
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <select className={cn(fieldClass, "truncate pr-7 pl-2.5 sm:pl-3", className)} {...props} />;
 }
 
 export function SelectField({

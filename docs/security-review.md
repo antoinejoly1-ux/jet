@@ -40,6 +40,7 @@ unless marked otherwise.
 ## Before launch
 
 - Set production secrets only in Vercel: `BETTER_AUTH_SECRET` (32+ random bytes), `CRON_SECRET`, AWS and Resend keys.
-- Keep `REQUIRE_STAFF_2FA=true` and `AUTH_RATE_LIMIT=on`.
+- Keep `AUTH_RATE_LIMIT=on`. Staff 2FA is recommended, not required, by client decision (Google, Outlook and Apple are
+  the main way in); set `REQUIRE_STAFF_2FA=true` to require it.
 - Enable GitHub secret scanning and branch protection on `main` (CI must pass).
 - Review the audit log weekly for the first month.

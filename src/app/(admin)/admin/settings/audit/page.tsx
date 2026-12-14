@@ -6,10 +6,13 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { Avatar } from "@/components/ui/avatar";
+import { FilterPills } from "@/components/ui/filter-pills";
+import { Table, TableCard, TD, TH, THead, TR } from "@/components/ui/table";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { cn } from "@/lib/utils";
+import { auditActionKey } from "@/lib/audit-labels";
 import { listAudit } from "@/lib/services/team";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +24,8 @@ const FILTERS = [
   "auth.",
   "owner.",
   "aircraft.",
+  "flight",
+  "maintenance.",
   "share.",
   "invoice.",
   "transaction.",
@@ -46,54 +51,76 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/sett
   return (
     <>
       <PageHeader title={tt("auditTitle")} description={tt("auditBody")} />
-      <nav aria-label={t("filters")} className="mb-5 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <Link
-            key={f || "all"}
-            href={href(f ? { action: f } : {}) as never}
-            aria-current={filter === f ? "page" : undefined}
-            className={cn(
-              "border-border rounded-full border px-3 py-1.5 text-sm font-medium",
-              filter === f
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-surface text-muted hover:text-text",
-            )}
-          >
-            {t(`filter.${f ? f.slice(0, -1) : "all"}`)}
-          </Link>
-        ))}
-      </nav>
+      <FilterPills
+        label={t("filters")}
+        className="mb-5"
+        items={FILTERS.map((f) => ({
+          href: href(f ? { action: f } : {}),
+          label: t(`filter.${f ? f.replace(/\.$/, "") : "all"}`),
+          active: filter === f,
+        }))}
+      />
       {rows.length === 0 ? (
         <EmptyState icon={ScrollText} title={t("emptyTitle")} body={t("empty")} />
       ) : (
-        <ol className="border-border bg-surface divide-border divide-y rounded-lg border">
-          {rows.map((r) => {
-            const key = `actions.${r.action.replace(/\./g, "_")}`;
-            return (
-              <li key={r.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="text-muted tabular shrink-0 text-xs sm:w-44">
-                  {format.dateTime(r.createdAt, { dateStyle: "medium", timeStyle: "medium" })}
-                </span>
-                <span className="min-w-0 flex-1 text-sm">
-                  <span className="font-semibold">{r.actorName ?? t("system")}</span> · {t.has(key) ? t(key) : r.action}
-                  {r.entityType ? <span className="text-muted"> · {r.entityType}</span> : null}
-                </span>
-                {r.ipAddress ? <span className="text-muted tabular text-xs">{r.ipAddress}</span> : null}
-              </li>
-            );
-          })}
-        </ol>
+        <TableCard>
+          <Table className="table-fixed">
+            <THead>
+              <tr>
+                <TH className="hidden w-44 sm:table-cell">{t("when")}</TH>
+                <TH>{t("what")}</TH>
+                <TH className="hidden w-36 md:table-cell">{t("ip")}</TH>
+              </tr>
+            </THead>
+            <tbody>
+              {rows.map((r) => {
+                const key = auditActionKey(r.action);
+                const entity = r.entityType ? `entities.${r.entityType}` : null;
+                return (
+                  <TR key={r.id}>
+                    <TD className="text-muted tabular hidden py-3 text-[13px] sm:table-cell">
+                      {format.dateTime(r.createdAt, { dateStyle: "medium", timeStyle: "short" })}
+                    </TD>
+                    <TD className="py-3">
+                      <span className="flex items-start gap-2.5">
+                        <Avatar
+                          name={r.actorName ?? t("system")}
+                          className="hidden size-6 text-[10px] tracking-normal sm:flex"
+                        />
+                        <span className="min-w-0">
+                          <span className="font-medium">{r.actorName ?? t("system")}</span>{" "}
+                          {t.has(key) ? t(key) : r.action}
+                          {entity ? (
+                            <span className="text-muted"> · {t.has(entity) ? t(entity) : r.entityType}</span>
+                          ) : null}
+                          <span className="text-muted tabular block text-xs sm:hidden">
+                            {format.dateTime(r.createdAt, { dateStyle: "medium", timeStyle: "short" })}
+                          </span>
+                        </span>
+                      </span>
+                    </TD>
+                    <TD className="text-faint tabular hidden truncate text-[13px] md:table-cell">
+                      {r.ipAddress ?? "—"}
+                    </TD>
+                  </TR>
+                );
+              })}
+            </tbody>
+          </Table>
+        </TableCard>
       )}
       {hasMore ? (
-        <Button asChild variant="secondary" size="sm" className="mt-4">
-          <Link
-            href={
-              href({ ...(filter ? { action: filter } : {}), before: rows.at(-1)!.createdAt.toISOString() }) as never
-            }
-          >
-            {t("older")}
-          </Link>
-        </Button>
+        <div className="mt-4 flex justify-center">
+          <Button asChild variant="outline" size="sm">
+            <Link
+              href={
+                href({ ...(filter ? { action: filter } : {}), before: rows.at(-1)!.createdAt.toISOString() }) as never
+              }
+            >
+              {t("older")}
+            </Link>
+          </Button>
+        </div>
       ) : null}
     </>
   );

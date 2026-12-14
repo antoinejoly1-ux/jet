@@ -1,10 +1,11 @@
-import { ShieldAlert } from "lucide-react";
+import { ChevronRight, Inbox, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CloseRequestForm, IncidentForm, IncidentReportingForm } from "@/components/admin/privacy-forms";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Instrument, InstrumentStrip } from "@/components/ui/instrument";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
 import { requireStaff } from "@/lib/auth/session";
@@ -28,29 +29,61 @@ export default async function PrivacyAdminPage() {
   const day = (iso: string) => format.dateTime(new Date(`${iso}T12:00:00`), { dateStyle: "medium" });
   // A fixed "now" for the whole render keeps the deadline math pure.
   const now = Date.parse(new Date().toISOString());
+  const nextDue = open.length
+    ? Math.min(...open.map((r) => Math.ceil((r.createdAt.getTime() + RESPONSE_DAYS * DAY - now) / DAY)))
+    : null;
+  const toReport = incidents.filter((i) => i.severity === "serious" && !i.reportedToCaiOn).length;
 
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardTitle className="mb-3">{t("requestsTitle")}</CardTitle>
+      <InstrumentStrip className="mb-6 lg:grid-cols-3">
+        <Instrument
+          label={t("stats.open")}
+          value={open.length}
+          caption={nextDue != null ? t("daysLeft", { count: Math.max(0, nextDue) }) : t("noOpenRequests")}
+        />
+        <Instrument label={t("stats.closed")} value={closed.length} caption={t("stats.closedCaption")} />
+        <Instrument
+          label={t("stats.incidents")}
+          value={incidents.length}
+          caption={toReport ? t("stats.toReport", { count: toReport }) : t("stats.nothingToReport")}
+        />
+      </InstrumentStrip>
+      <div className="flex flex-col gap-6">
+        <section
+          aria-labelledby="requests-title"
+          className="bg-surface border-border shadow-card overflow-hidden rounded-xl border"
+        >
+          <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+            <span className="bg-surface-muted text-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+              <Inbox className="size-4" strokeWidth={1.75} aria-hidden />
+            </span>
+            <h2 id="requests-title" className="text-[15px] font-medium">
+              {t("requestsTitle")}
+            </h2>
+            <span className="text-faint tabular text-[13px]">{open.length}</span>
+          </div>
           {open.length === 0 ? (
-            <p className="text-muted text-sm">{t("noOpenRequests")}</p>
+            <p className="text-muted border-border border-t px-5 py-4 text-sm sm:px-6">{t("noOpenRequests")}</p>
           ) : (
-            <ul className="divide-border flex flex-col divide-y">
+            <ul className="border-border divide-border divide-y border-t">
               {open.map((r) => {
                 const daysLeft = Math.ceil((r.createdAt.getTime() + RESPONSE_DAYS * DAY - now) / DAY);
                 return (
-                  <li key={r.id} className="py-4 first:pt-0">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{ta(`privacyKinds.${r.kind}`)}</span>
+                  <li key={r.id} className="flex flex-col gap-1 px-5 py-4 sm:px-6">
+                    <p className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-medium">{ta(`privacyKinds.${r.kind}`)}</span>
                       <Badge tone={daysLeft <= 5 ? "danger" : "warning"}>{t("daysLeft", { count: daysLeft })}</Badge>
                     </p>
-                    <p className="text-muted text-sm">
+                    <p className="text-muted text-[13px]">
                       {r.email} · {format.dateTime(r.createdAt, { dateStyle: "medium" })}
                     </p>
-                    {r.details ? <p className="mt-1 text-sm whitespace-pre-wrap">{r.details}</p> : null}
+                    {r.details ? (
+                      <p className="bg-surface-sunken mt-1 rounded-lg px-3 py-2 text-sm whitespace-pre-wrap">
+                        {r.details}
+                      </p>
+                    ) : null}
                     <CloseRequestForm action={closeRequestAction.bind(null, r.id)} id={r.id} />
                   </li>
                 );
@@ -58,41 +91,48 @@ export default async function PrivacyAdminPage() {
             </ul>
           )}
           {closed.length ? (
-            <details className="mt-4">
-              <summary className="text-muted cursor-pointer text-sm">
+            <details className="border-border group border-t">
+              <summary className="text-muted hover:text-text flex h-11 cursor-pointer list-none items-center gap-1.5 px-5 text-[13px] font-medium sm:px-6 [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
                 {t("closedRequests", { count: closed.length })}
               </summary>
-              <ul className="mt-2 flex flex-col gap-2 text-sm">
+              <ul className="divide-border divide-y px-5 pb-3 text-[13px] sm:px-6">
                 {closed.map((r) => (
-                  <li key={r.id}>
-                    <span className="font-medium">{ta(`privacyKinds.${r.kind}`)}</span> · {r.email} ·{" "}
-                    {ta(`privacyStatuses.${r.status}`)} · {format.dateTime(r.closedAt!, { dateStyle: "medium" })}
+                  <li key={r.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+                    <span className="font-medium">{ta(`privacyKinds.${r.kind}`)}</span>
+                    <span className="text-muted">{r.email}</span>
+                    <Badge>{ta(`privacyStatuses.${r.status}`)}</Badge>
+                    <span className="text-faint tabular ml-auto">
+                      {format.dateTime(r.closedAt!, { dateStyle: "medium" })}
+                    </span>
                   </li>
                 ))}
               </ul>
             </details>
           ) : null}
-        </Card>
+        </section>
 
-        <Card>
-          <CardTitle className="mb-1">{t("newIncident")}</CardTitle>
-          <p className="text-muted mb-4 text-sm">{t("newIncidentBody")}</p>
-          <IncidentForm action={recordIncidentAction} />
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <div className="mb-3 flex items-center gap-2">
-            <ShieldAlert className="text-muted size-4" aria-hidden />
-            <CardTitle>{t("registerTitle")}</CardTitle>
+        <section
+          aria-labelledby="register-title"
+          className="bg-surface border-border shadow-card overflow-hidden rounded-xl border"
+        >
+          <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
+            <span className="bg-surface-muted text-muted flex size-8 shrink-0 items-center justify-center rounded-full">
+              <ShieldAlert className="size-4" strokeWidth={1.75} aria-hidden />
+            </span>
+            <h2 id="register-title" className="text-[15px] font-medium">
+              {t("registerTitle")}
+            </h2>
+            <span className="text-faint tabular text-[13px]">{incidents.length}</span>
           </div>
           {incidents.length === 0 ? (
-            <p className="text-muted text-sm">{t("noIncidents")}</p>
+            <p className="text-muted border-border border-t px-5 py-4 text-sm sm:px-6">{t("noIncidents")}</p>
           ) : (
-            <ul className="divide-border flex flex-col divide-y">
+            <ul className="border-border divide-border divide-y border-t">
               {incidents.map((i) => (
-                <li key={i.id} className="py-4 first:pt-0">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">{day(i.occurredOn)}</span>
+                <li key={i.id} className="flex flex-col gap-1 px-5 py-4 sm:px-6">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="tabular font-medium">{day(i.occurredOn)}</span>
                     <Badge tone={i.severity === "serious" ? "danger" : "neutral"}>
                       {t(`severities.${i.severity}`)}
                     </Badge>
@@ -100,13 +140,15 @@ export default async function PrivacyAdminPage() {
                       <Badge tone="warning">{t("mustReport")}</Badge>
                     ) : null}
                   </p>
-                  <p className="mt-1 text-sm whitespace-pre-wrap">{i.description}</p>
-                  <p className="text-muted mt-1 text-xs">
-                    {t("dataConcerned")}: {i.dataConcerned} · {t("peopleConcerned")}: {i.peopleConcerned}
-                  </p>
-                  <p className="text-muted text-xs">
-                    {t("measures")}: {i.measures}
-                  </p>
+                  <p className="text-sm whitespace-pre-wrap">{i.description}</p>
+                  <dl className="text-muted mt-1 grid grid-cols-1 gap-x-6 gap-y-0.5 text-[13px] sm:grid-cols-[auto_1fr]">
+                    <dt className="text-faint">{t("dataConcerned")}</dt>
+                    <dd>{i.dataConcerned}</dd>
+                    <dt className="text-faint">{t("peopleConcerned")}</dt>
+                    <dd>{i.peopleConcerned}</dd>
+                    <dt className="text-faint">{t("measures")}</dt>
+                    <dd>{i.measures}</dd>
+                  </dl>
                   <IncidentReportingForm
                     action={incidentReportingAction.bind(null, i.id)}
                     id={i.id}
@@ -117,6 +159,13 @@ export default async function PrivacyAdminPage() {
               ))}
             </ul>
           )}
+        </section>
+
+        <Card>
+          <CardHeader title={t("newIncident")} description={t("newIncidentBody")} />
+          <div className="max-w-2xl">
+            <IncidentForm action={recordIncidentAction} />
+          </div>
         </Card>
       </div>
     </>

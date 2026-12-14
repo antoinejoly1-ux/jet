@@ -18,7 +18,14 @@ import {
 import { completeUpload, fileDownloadUrl, requestUpload } from "@/lib/services/files";
 import { commitImport, validateImport } from "@/lib/services/imports";
 import { createInvoice, listOwnerInvoices, markInvoicePaid, voidInvoice } from "@/lib/services/invoices";
-import { addHours, addTransaction, listHours, listTransactions, reverseTransaction } from "@/lib/services/ledger";
+import {
+  addHours,
+  addTransaction,
+  ledgerTotals,
+  listHours,
+  listTransactions,
+  reverseTransaction,
+} from "@/lib/services/ledger";
 import { createOwner } from "@/lib/services/owners";
 import { createTestDb } from "../support/db";
 
@@ -91,6 +98,42 @@ describe("transactions ledger", () => {
     });
     const list = await listTransactions(db, finance, { shareId: ownerA.shareId });
     expect(list.find((r) => r.id === tx.id)?.reversedById).toBe(rev.id);
+  });
+
+  it("totals every matching entry per kind, with reversals cancelling out", async () => {
+    const shareId = ownerB.shareId;
+    // A reversal is dated the day it is made, so the entries use this year too.
+    const year = new Date().getFullYear();
+    const on = `${year}-01-0`;
+    const before = await ledgerTotals(db, finance, { shareId, year });
+    const a = await addTransaction(db, finance, {
+      shareId,
+      occurredOn: `${on}1`,
+      kind: "cost",
+      amount: "100",
+      currency: "CAD",
+    });
+    await addTransaction(db, finance, {
+      shareId,
+      occurredOn: `${on}2`,
+      kind: "cost",
+      amount: "50",
+      currency: "CAD",
+    });
+    await addTransaction(db, finance, {
+      shareId,
+      occurredOn: `${on}3`,
+      kind: "payment",
+      amount: "20",
+      currency: "CAD",
+    });
+    await reverseTransaction(db, finance, a.id, "Erreur");
+    const after = await ledgerTotals(db, finance, { shareId, year });
+    expect(after.cost.cents - before.cost.cents).toBe(5000);
+    expect(after.cost.count - before.cost.count).toBe(3);
+    expect(after.payment.cents - before.payment.cents).toBe(2000);
+    expect((await ledgerTotals(db, finance, { shareId, year, kind: "payment" })).cost.count).toBe(0);
+    await expect(ledgerTotals(db, dispatcher)).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it("rejects zero and unparseable amounts", async () => {
@@ -212,12 +255,15 @@ describe("invoices", () => {
   });
 
   it("is marked paid once, and voided with a reason, never deleted", async () => {
+    const paid = await createInvoice(db, finance, invoice({ number: "INV-2026-0009" }));
+    await markInvoicePaid(db, finance, paid.id);
+    await expect(markInvoicePaid(db, finance, paid.id)).rejects.toMatchObject({ code: "invoice_not_open" });
+    // Paid: a refund or a credit, not a void.
+    await expect(voidInvoice(db, finance, paid.id, "Erreur")).rejects.toMatchObject({ code: "invoice_paid" });
     const inv = await createInvoice(db, finance, invoice());
-    await markInvoicePaid(db, finance, inv.id);
-    await expect(markInvoicePaid(db, finance, inv.id)).rejects.toMatchObject({ code: "invoice_not_open" });
     await expect(voidInvoice(db, finance, inv.id, "")).rejects.toMatchObject({ code: "void_reason_required" });
     await voidInvoice(db, finance, inv.id, "Facturé au mauvais propriétaire");
-    const [mine] = await listOwnerInvoices(db, ownerA.actor);
+    const mine = (await listOwnerInvoices(db, ownerA.actor)).find((i) => i.id === inv.id);
     expect(mine).toMatchObject({ status: "void", voidReason: "Facturé au mauvais propriétaire" });
   });
 });

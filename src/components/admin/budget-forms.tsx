@@ -4,16 +4,19 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SelectField } from "@/components/ui/select";
 import { idle, submitted, type FormState } from "@/lib/forms";
+import { localeTag } from "@/lib/locale";
 
 type Row = { categoryId: string; name: string; plannedCents: number; spent: string; remaining: string; over: boolean };
 
 /** Amounts shown in the user's own number format ("105 000,00" in French); the server reads both. */
 const asInput = (cents: number, locale: string) =>
   cents
-    ? new Intl.NumberFormat(locale === "en" ? "en-CA" : "fr-CA", {
+    ? new Intl.NumberFormat(localeTag(locale), {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(cents / 100)
@@ -41,20 +44,20 @@ export function BudgetEditor({
       ) : (
         <FormAlert state={state} />
       )}
-      <div className="border-border overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[520px] text-sm">
-          <thead className="bg-surface-muted text-muted text-xs font-semibold">
+      <div className="border-border overflow-x-auto rounded-xl border">
+        <table className="w-full text-sm">
+          <thead className="bg-sidebar text-muted text-[13px] font-medium">
             <tr>
-              <th scope="col" className="px-4 py-2.5 text-left">
+              <th scope="col" className="h-10 px-4 text-left font-medium">
                 {t("category")}
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th scope="col" className="h-10 px-4 text-right font-medium">
                 {t("planned")}
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th scope="col" className="hidden h-10 px-4 text-right font-medium sm:table-cell">
                 {t("spent")}
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th scope="col" className="hidden h-10 px-4 text-right font-medium sm:table-cell">
                 {t("remaining")}
               </th>
             </tr>
@@ -62,21 +65,31 @@ export function BudgetEditor({
           <tbody className="divide-border bg-surface divide-y">
             {rows.map((r) => (
               <tr key={r.categoryId}>
-                <th scope="row" className="px-4 py-2 text-left font-medium">
+                <th scope="row" className="px-4 py-2 text-left font-normal">
                   <label htmlFor={`p-${r.categoryId}`}>{r.name}</label>
+                  <span className="text-muted tabular mt-0.5 block text-[13px] sm:hidden">
+                    <span className="block">
+                      {t("spent")} {r.spent}
+                    </span>
+                    <span className={cn("block", r.over && "text-danger")}>
+                      {t("remaining")} {r.remaining}
+                    </span>
+                  </span>
                 </th>
-                <td className="px-4 py-2 text-right">
+                <td className="py-2 pr-3 text-right sm:px-4">
                   <input
                     id={`p-${r.categoryId}`}
                     name={`planned:${r.categoryId}`}
                     inputMode="decimal"
                     defaultValue={submitted(state, `planned:${r.categoryId}`, asInput(r.plannedCents, locale))}
                     placeholder="0,00"
-                    className="border-border bg-surface tabular h-9 w-36 rounded-md border px-2 text-right"
+                    className={cn(fieldClass, "tabular h-9 w-32 px-2.5 text-right sm:w-36")}
                   />
                 </td>
-                <td className="tabular px-4 py-2 text-right">{r.spent}</td>
-                <td className={`tabular px-4 py-2 text-right font-medium ${r.over ? "text-danger" : ""}`}>
+                <td className="tabular hidden px-4 py-2 text-right sm:table-cell">{r.spent}</td>
+                <td
+                  className={`tabular hidden px-4 py-2 text-right font-medium sm:table-cell ${r.over ? "text-danger" : ""}`}
+                >
                   {r.remaining}
                 </td>
               </tr>
@@ -84,7 +97,7 @@ export function BudgetEditor({
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
         <Button type="submit" name="intent" value="save" variant="secondary" disabled={pending}>
           {published ? t("saveChanges") : t("saveDraft")}
         </Button>
@@ -94,7 +107,7 @@ export function BudgetEditor({
           </Button>
         ) : null}
       </div>
-      <p className="text-muted text-xs">{published ? t("publishedHint") : t("draftHint")}</p>
+      <p className="text-muted text-[13px] sm:text-right">{published ? t("publishedHint") : t("draftHint")}</p>
     </form>
   );
 }
@@ -124,7 +137,7 @@ export function AddHoursForm({ action }: { action: (s: FormState, d: FormData) =
   return (
     <form ref={form} action={formAction} className="flex flex-col gap-3" noValidate>
       <FormAlert state={state} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-1">
         <SelectField
           id="hours-kind"
           name="kind"
@@ -145,7 +158,7 @@ export function AddHoursForm({ action }: { action: (s: FormState, d: FormData) =
         />
       </div>
       <Field id="hours-note" name="note" label={t("note")} defaultValue={submitted(state, "note")} />
-      <Button type="submit" size="sm" disabled={pending} className="self-start">
+      <Button type="submit" size="sm" disabled={pending} className="self-end">
         {t("addHours")}
       </Button>
     </form>

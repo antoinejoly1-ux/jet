@@ -3,19 +3,46 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { exitViewAsAction } from "@/app/actions/view-as";
 import type { ReactNode } from "react";
+import { can, financeOwnerIds } from "@/lib/auth/policy";
 import type { Viewer } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { unreadMessageCount } from "@/lib/services/messages";
 import { unreadNotificationCount } from "@/lib/services/notification-center";
+import { countReportsWaiting } from "@/lib/services/flight-reports";
+import { countPendingFlightRequests } from "@/lib/services/flight-requests";
+import { countOverdueInvoices } from "@/lib/services/invoices";
 import { NotificationBell } from "./bell";
-import { BottomTabs, Sidebar, type Side } from "./nav";
+import { LogoHorizontal, Star } from "@/components/brand/logo";
+import { TeamReach } from "@/components/brand/team";
+import { env } from "@/lib/env";
+import { LocaleToggle } from "./locale-toggle";
+import { BottomTabs, FloatingAction, Sidebar, type Fab, type Side } from "./nav";
+import { CommandPalette } from "./command-palette";
 import { SideToggle } from "./side-toggle";
 import { UserMenu } from "./user-menu";
+import { CONFIRM_FLASHES, readFlash } from "@/lib/flash";
+import { telHref } from "@/lib/phone";
+import { Toast } from "@/components/ui/toast";
 
-function Wordmark() {
+const FINANCE_PAGES = ["finances", "invoices"];
+const OWNER_PAGES = ["home", "availability", "flights", "messages", "aircraft"];
+
+/** The brand's horizontal lock-up, in the text colour. The logo's own label names the link. */
+function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
   return (
-    <Link href="/" className="text-lg font-extrabold tracking-tight">
-      Jet
+    <Link
+      href={side === "admin" ? "/admin" : "/"}
+      className="text-text flex min-w-0 items-center rounded-lg px-1 transition-opacity duration-200 ease-out hover:opacity-70 active:opacity-55"
+    >
+      {compact ? (
+        <>
+          {/* Narrow phones keep only the mark: the top bar's actions need the room. */}
+          <Star labelled className="h-[15px] w-auto min-[400px]:hidden" />
+          <LogoHorizontal className="hidden h-[18px] w-auto min-[400px]:block" />
+        </>
+      ) : (
+        <LogoHorizontal className="h-[22px] w-auto" />
+      )}
     </Link>
   );
 }
@@ -26,11 +53,44 @@ function Wordmark() {
  */
 export async function AppShell({ side, viewer, children }: { side: Side; viewer: Viewer; children: ReactNode }) {
   const t = await getTranslations("viewAs");
-  const [messages, notifications] = await Promise.all([
+  const tShell = await getTranslations("shell");
+  // The sidebar's badges, like a chat app's: one small count query each, all at once.
+  const [messages, notifications, reports, requests, overdue] = await Promise.all([
     unreadMessageCount(db, viewer, side),
     unreadNotificationCount(db, viewer),
+    side === "admin" ? countReportsWaiting(db, viewer) : 0,
+    side === "admin" ? countPendingFlightRequests(db, viewer) : 0,
+    countOverdueInvoices(db, viewer, side),
   ]);
-  const badges = { messages };
+  const badges = { messages, flightReports: reports, flights: requests, invoices: overdue };
+  // Members who don't see any owner's finances don't get the finance pages.
+  const hidden =
+    side !== "client"
+      ? [
+          // The team only sees the pages their role can use: no dead ends.
+          ...(can(viewer, "finance:read") ? [] : ["flightReports", "transactions", "invoices"]),
+          ...(can(viewer, "finance:write") ? [] : ["imports"]),
+          ...(can(viewer, "team:manage") ? [] : ["settings"]),
+        ]
+      : [
+          ...(financeOwnerIds(viewer).length === 0 ? FINANCE_PAGES : []),
+          // Invoicing is for the people who run a holding company's books.
+          ...(viewer.managedCompanyIds?.length ? [] : ["billing"]),
+          // Someone who only runs a company's books has no aircraft of their own to show.
+          ...(!viewer.staffRole && viewer.ownerIds.length === 0 ? OWNER_PAGES : []),
+        ];
+  const phone = env.OPERATOR_PHONE;
+  const fab: Fab | null =
+    side === "admin"
+      ? viewer.staffRole === "dispatcher" || viewer.staffRole === "admin"
+        ? { kind: "newFlight", href: "/admin/flights/new" }
+        : null
+      : viewer.viewingAs || (!viewer.staffRole && viewer.ownerIds.length === 0)
+        ? null
+        : { kind: "request", callHref: phone ? telHref(phone) : null };
+  const showToggle = Boolean(viewer.staffRole && (viewer.ownerIds.length > 0 || side === "client"));
+  const toast = await readFlash();
+  const tToast = await getTranslations("toasts");
   return (
     <>
       {viewer.viewingAs ? (
@@ -49,32 +109,64 @@ export async function AppShell({ side, viewer, children }: { side: Side; viewer:
           </form>
         </div>
       ) : null}
-      <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
-        <aside className="border-border bg-surface sticky top-0 hidden h-dvh flex-col gap-8 border-r px-3 py-5 lg:flex">
-          <div className="px-3">
-            <Wordmark />
-          </div>
-          <Sidebar side={side} badges={badges} />
-        </aside>
+      <div data-shell className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
+        <Sidebar
+          side={side}
+          badges={badges}
+          hidden={hidden}
+          brand={<Brand side={side} />}
+          switcher={showToggle ? <SideToggle current={side} /> : null}
+        />
         <div className="flex min-w-0 flex-col">
-          <header className="border-border bg-background/90 sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur sm:px-6 lg:px-10">
+          <header className="border-border bg-background/85 sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-xl sm:px-6 lg:h-16 lg:px-8">
+            {/* The sidebar carries the brand on a desktop; phones and tablets show it here. */}
             <div className="lg:hidden">
-              <Wordmark />
+              <Brand side={side} compact />
             </div>
-            <div className="ml-auto flex items-center gap-3">
-              {viewer.staffRole ? <SideToggle current={side} /> : null}
+            <div className="flex min-w-0 flex-1 items-center">
+              {viewer.staffRole && side === "admin" ? <CommandPalette /> : null}
+              {side === "client" ? (
+                <p className="text-muted hidden truncate text-sm lg:block">{tShell("client")}</p>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {showToggle ? (
+                <div className="w-44 lg:hidden">
+                  <SideToggle current={side} />
+                </div>
+              ) : null}
+              {fab ? (
+                <div className="hidden lg:block">
+                  <FloatingAction fab={fab} />
+                </div>
+              ) : null}
+              {fab?.kind === "newFlight" ? (
+                <div className="lg:hidden">
+                  <FloatingAction fab={fab} compact />
+                </div>
+              ) : null}
+              <LocaleToggle className="hidden sm:flex" />
               <NotificationBell side={side} unread={notifications} />
-              <UserMenu name={viewer.name} email={viewer.email} />
+              <UserMenu name={viewer.name} email={viewer.email} image={viewer.image} />
             </div>
           </header>
           <main
             id="main"
-            className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"
+            className="mx-auto w-full max-w-[1180px] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16"
           >
             {children}
           </main>
         </div>
-        <BottomTabs side={side} badges={badges} />
+        {toast ? (
+          <Toast
+            key={toast}
+            id={toast}
+            message={tToast(toast)}
+            closeLabel={tToast("close")}
+            variant={CONFIRM_FLASHES.includes(toast) ? "confirm" : "toast"}
+          />
+        ) : null}
+        <BottomTabs side={side} badges={badges} hidden={hidden} footer={side === "client" ? <TeamReach /> : null} />
       </div>
     </>
   );

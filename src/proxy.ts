@@ -3,7 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /** Pages anyone can open. Everything else needs a session cookie. */
 const PUBLIC_PREFIXES = [
+  "/univair",
+  "/hexstone",
   "/sign-in",
+  "/c",
   "/sign-up",
   "/forgot-password",
   "/reset-password",
@@ -11,6 +14,7 @@ const PUBLIC_PREFIXES = [
   "/two-factor",
   "/invite",
   "/privacy",
+  "/look",
 ];
 
 /**

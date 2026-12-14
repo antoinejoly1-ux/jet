@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { zonedDay } from "@/lib/time";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -81,7 +82,7 @@ export function AddShareForm({
         name="startsOn"
         type="date"
         label={t("startsOn")}
-        defaultValue={submitted(state, "startsOn", new Date().toISOString().slice(0, 10))}
+        defaultValue={submitted(state, "startsOn", zonedDay(new Date()))}
         error={err("startsOn")}
       />
       <Button type="submit" disabled={pending} className="self-start">
@@ -106,7 +107,7 @@ export function EndShareForm({
 
   if (!open)
     return (
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button type="button" variant="ghost" size="sm" className="whitespace-nowrap" onClick={() => setOpen(true)}>
         {t("endShare")}
       </Button>
     );
@@ -116,7 +117,7 @@ export function EndShareForm({
       action={formAction}
       role="group"
       aria-label={t("endConfirm", { name: ownerName })}
-      className="flex flex-wrap items-center gap-2"
+      className="border-border flex flex-wrap items-center gap-2 border-t pt-3"
     >
       <FormAlert state={state} />
       <label className="text-sm font-medium" htmlFor={`end-${ownerName}`}>
@@ -127,8 +128,8 @@ export function EndShareForm({
         type="date"
         name="endsOn"
         autoFocus
-        defaultValue={submitted(state, "endsOn", new Date().toISOString().slice(0, 10))}
-        className="border-border bg-surface h-9 rounded-md border px-2 text-sm"
+        defaultValue={submitted(state, "endsOn", zonedDay(new Date()))}
+        className="border-input-border bg-surface h-9 rounded-md border px-2 text-sm"
       />
       <Button type="submit" variant="danger" size="sm" disabled={pending}>
         {tc("confirm")}

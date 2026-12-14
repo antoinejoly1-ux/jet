@@ -1,81 +1,324 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. Components use only these semantic names, never raw colors,
- * so a rebrand or a new theme is a change here and nowhere else.
+ * Design tokens, after Mercury: neutral greys, white cards with a hairline,
+ * one accent (docs/design.md). Dark is the default; light is chosen in
+ * Settings or follows the device with "system". The base block below is the
+ * dark palette that light overrides. Components use only these semantic names.
  */
-:root {
-  --background: #f6f7f9;
-  --surface: #ffffff;
-  --surface-muted: #eef0f3;
-  --text: #0b1220;
-  --text-muted: #5b6475;
-  --border: #e2e5ea;
-  --primary: #0b1220;
-  --primary-foreground: #ffffff;
-  /* Light-mode status colours are dark enough for 4.5:1 text on their own 12% tints (WCAG AA). */
-  --accent: #1d4ed8;
-  --success: #166534;
-  --warning: #92400e;
-  --danger: #b91c1c;
-  --ring: #1d4ed8;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+:root,
+.theme-dark {
+  --background: #111113;
+  --sidebar: #141416;
+  --surface: #18181b;
+  --surface-muted: #232327;
+  --surface-sunken: #1d1d21;
+  --text: #ededf0;
+  --text-muted: #9b9ba6;
+  --text-faint: #8a8a95;
+  --border: #2a2a30;
+  /* Field outlines carry meaning (here is where you type): at least 3:1 against the field (WCAG 1.4.11). */
+  --input-border: #6b6b74;
+  --primary: #ededf0;
+  --primary-foreground: #111113;
+  --accent: var(--acc-d);
+  --accent-foreground: var(--acc-d-fg);
+  --accent-soft: var(--acc-d-soft);
+  --bronze: var(--accent);
+  --success: #4cc489;
+  --warning: #ff9b57;
+  --danger: #ff8a7d;
+  /* Type on a danger fill: near-black on the light coral of the dark theme, white on the light theme's red. */
+  --danger-foreground: #1a0705;
+  /* Upcoming or waiting on someone else (scheduled, to pay, submitted): a status colour of its own,
+     so changing the brand accent never changes what a status means. */
+  --info: #6fb1ff;
+  --live: #4cc489;
+  --ring: var(--acc-d);
+  --glass: rgb(17 17 19 / 0.6);
+  --glass-strong: rgb(17 17 19 / 0.8);
+  --glass-line: rgb(255 255 255 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 16px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  /* The dark round "pebble" of a secondary button: a faint top light and a shadow beneath. */
+  --shadow-pebble:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.03), 0 1px 3px rgb(0 0 0 / 0.5);
+  --track: #0b0b0c;
+  --card-border: #2a2a30;
+  --map-water: #0e0f12;
+  --map-land: #18181b;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 9px;
+  --radius-xl: 11px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: #070b14;
-    --surface: #0e1422;
-    --surface-muted: #161e30;
-    --text: #e8ecf3;
-    --text-muted: #94a0b8;
-    --border: #222c40;
-    --primary: #e8ecf3;
-    --primary-foreground: #070b14;
-    --accent: #60a5fa;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --danger: #f87171;
-    --ring: #60a5fa;
+:root[data-theme="light"] {
+  --background: #ffffff;
+  --sidebar: #f6f6f8;
+  --surface: #ffffff;
+  --surface-muted: #f3f3f6;
+  --surface-sunken: #f8f8fa;
+  --text: #1b1b1f;
+  --text-muted: #6c6c78;
+  --text-faint: #85858f;
+  --border: #e7e7ec;
+  --input-border: #8e8e98;
+  --primary: #1b1b1f;
+  --primary-foreground: #ffffff;
+  --accent: var(--acc-l);
+  --accent-foreground: var(--acc-l-fg);
+  --accent-soft: var(--acc-l-soft);
+  --bronze: var(--accent);
+  --success: #12804a;
+  --warning: #a35a00;
+  --danger: #c93a2c;
+  --danger-foreground: #ffffff;
+  --info: #1d63d6;
+  --live: #12804a;
+  --ring: var(--acc-l);
+  --glass: rgb(17 17 19 / 0.5);
+  --glass-strong: rgb(17 17 19 / 0.72);
+  --glass-line: rgb(255 255 255 / 0.16);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-float: 0 16px 40px -12px rgb(16 24 40 / 0.18), 0 0 0 1px rgb(16 24 40 / 0.05);
+  --shadow-pebble: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(16 24 40 / 0.08);
+  --track: #f1f1f4;
+  --card-border: #e7e7ec;
+  --map-water: #dde3ea;
+  --map-land: #f5f6f8;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --background: #ffffff;
+    --sidebar: #f6f6f8;
+    --surface: #ffffff;
+    --surface-muted: #f3f3f6;
+    --surface-sunken: #f8f8fa;
+    --text: #1b1b1f;
+    --text-muted: #6c6c78;
+    --text-faint: #85858f;
+    --border: #e7e7ec;
+    --input-border: #8e8e98;
+    --primary: #1b1b1f;
+    --primary-foreground: #ffffff;
+    --accent: var(--acc-l);
+    --accent-foreground: var(--acc-l-fg);
+    --accent-soft: var(--acc-l-soft);
+    --bronze: var(--accent);
+    --success: #12804a;
+    --warning: #a35a00;
+    --danger: #c93a2c;
+    --danger-foreground: #ffffff;
+    --info: #1d63d6;
+    --live: #12804a;
+    --ring: var(--acc-l);
+    --glass: rgb(17 17 19 / 0.5);
+    --glass-strong: rgb(17 17 19 / 0.72);
+    --glass-line: rgb(255 255 255 / 0.16);
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+    --shadow-float: 0 16px 40px -12px rgb(16 24 40 / 0.18), 0 0 0 1px rgb(16 24 40 / 0.05);
+    --shadow-pebble: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(16 24 40 / 0.08);
+    --track: #f1f1f4;
+    --card-border: #e7e7ec;
+    --map-water: #dde3ea;
+    --map-land: #f5f6f8;
+    color-scheme: light;
   }
 }
 
-:root[data-theme="dark"] {
-  --background: #070b14;
-  --surface: #0e1422;
-  --surface-muted: #161e30;
-  --text: #e8ecf3;
-  --text-muted: #94a0b8;
-  --border: #222c40;
-  --primary: #e8ecf3;
-  --primary-foreground: #070b14;
-  --accent: #60a5fa;
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --ring: #60a5fa;
+/*
+ * The accent, chosen with `data-accent` on <html> (the role switcher lets the
+ * team try each one). Each has a dark-theme and a light-theme value, the text
+ * colour that sits on it, and a soft tint.
+ */
+:root {
+  /* Lime, after the reference pill nav: a soft chartreuse gradient with near-black type on it. */
+  --acc-d: #c2f95c;
+  --acc-d-fg: #0a0c05;
+  --acc-d-soft: rgb(194 249 92 / 0.12);
+  --acc-l: #4d7c0f;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(132 204 22 / 0.14);
+  /* What primary buttons and active pills are filled with, in both themes. */
+  --accent-fill: linear-gradient(90deg, #e5f6b2 0%, #d9f88c 28%, #c1fb5a 62%, #cdfc96 84%, #dafbb3 100%);
+  --accent-fill-fg: #0a0c05;
+}
+:root[data-accent="gold"] {
+  --acc-d: #d4b26a;
+  --acc-d-fg: #1a1405;
+  --acc-d-soft: rgb(212 178 106 / 0.14);
+  --acc-l: #8a6a1f;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(138 106 31 / 0.1);
+  /* Each accent's fill is built like lime's: pale → saturated → pale, five stops across, dark type on it. */
+  --accent-fill: linear-gradient(90deg, #f2e6c4 0%, #e8d197 28%, #d7b061 62%, #e3c78a 84%, #efdfb6 100%);
+  --accent-fill-fg: #1a1405;
+}
+:root[data-accent="blue"] {
+  --acc-d: #4f9dff;
+  --acc-d-fg: #05070d;
+  --acc-d-soft: rgb(79 157 255 / 0.14);
+  --acc-l: #1f6feb;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(31 111 235 / 0.1);
+  --accent-fill: linear-gradient(90deg, #d3e5ff 0%, #a9ceff 28%, #6aaeff 62%, #98c5ff 84%, #c6defe 100%);
+  --accent-fill-fg: #06121f;
+}
+:root[data-accent="indigo"] {
+  --acc-d: #8593ff;
+  --acc-d-fg: #0d0f24;
+  --acc-d-soft: rgb(133 147 255 / 0.14);
+  --acc-l: #5266eb;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(82 102 235 / 0.1);
+  --accent-fill: linear-gradient(90deg, #e0e3ff 0%, #bfc6ff 28%, #8f9bff 62%, #adb6ff 84%, #d4d9ff 100%);
+  --accent-fill-fg: #0d0f24;
+}
+:root[data-accent="orange"] {
+  --acc-d: #ff8a3d;
+  --acc-d-fg: #1f0d00;
+  --acc-d-soft: rgb(255 138 61 / 0.14);
+  --acc-l: #c2410c;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(194 65 12 / 0.1);
+  --accent-fill: linear-gradient(90deg, #ffe0c8 0%, #ffc092 28%, #ff944b 62%, #ffb07c 84%, #ffd5b6 100%);
+  --accent-fill-fg: #1f0d00;
+}
+:root[data-accent="white"] {
+  --acc-d: #f2f2f4;
+  --acc-d-fg: #111113;
+  --acc-d-soft: rgb(242 242 244 / 0.14);
+  --acc-l: #18181b;
+  --acc-l-fg: #ffffff;
+  --acc-l-soft: rgb(24 24 27 / 0.07);
+  /* White: a pearl, so it still reads as a pill on the light theme's white. */
+  --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
+  --accent-fill-fg: #111113;
+}
+/* On the light theme a pearl pill would match the secondary "pebble", so white's primary turns
+   near-black there (Mercury's light buttons): the one action of a view still stands out. */
+:root[data-theme="light"][data-accent="white"] {
+  --accent-fill: linear-gradient(180deg, #2c2c31 0%, #18181b 100%);
+  --accent-fill-fg: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"][data-accent="white"] {
+    --accent-fill: linear-gradient(180deg, #2c2c31 0%, #18181b 100%);
+    --accent-fill-fg: #ffffff;
+  }
+}
+:root[data-accent="white"] .theme-dark {
+  --accent-fill: linear-gradient(90deg, #fafafb 0%, #ececef 28%, #d9d9de 62%, #e6e6ea 84%, #f4f4f6 100%);
+  --accent-fill-fg: #111113;
+}
+
+/*
+ * The navy look (staging, /look/navy): Mercury's first dark UI leaned purple; this one leans
+ * near-black with a blue tint, with a vivid blue accent whatever accent is chosen. Primary buttons are a blue gradient
+ * with white type, every stop at least 4.6:1 (blue to indigo to deep blue) against white (WCAG AA). Muted type keeps 6:1 or
+ * more on every surface, field outlines 3:1. Statuses keep their own colours; "info" moves to
+ * cyan so a scheduled badge never reads as the accent.
+ */
+/* Both brands' logos are in the page; the brand cookie (data-brand) shows one. */
+:root:not([data-brand="univair"]) .brand-univair,
+:root[data-brand="univair"] .brand-hexstone {
+  display: none !important;
+}
+
+:root[data-look="navy"],
+:root[data-look="navy"] .theme-dark {
+  --background: #0a0c12;
+  --sidebar: #0b0e15;
+  --surface: #0e1118;
+  --surface-muted: #171b26;
+  --surface-sunken: #0c0f16;
+  --text: #ecf0f8;
+  --text-muted: #98a0b3;
+  --text-faint: #858da1;
+  --border: #1e2330;
+  --card-border: #1e2330;
+  --input-border: #646d82;
+  --primary: #ecf0f8;
+  --primary-foreground: #0a0c12;
+  --info: #67d4f0;
+  --glass: rgb(10 12 18 / 0.6);
+  --glass-strong: rgb(10 12 18 / 0.82);
+  --shadow-card: 0 1px 2px rgb(2 6 18 / 0.45);
+  --shadow-float: 0 16px 48px -12px rgb(2 6 18 / 0.8), 0 0 0 1px rgb(148 178 255 / 0.08);
+  --shadow-pebble:
+    inset 0 1px 0 rgb(170 195 255 / 0.07), inset 0 0 0 1px rgb(170 195 255 / 0.04), 0 1px 3px rgb(2 6 18 / 0.55);
+  --track: #07090e;
+  --map-water: #080a10;
+  --map-land: #0e1118;
+  --acc-d: #3d85ff;
+  --acc-d-fg: #05070d;
+  --acc-d-soft: rgb(61 133 255 / 0.16);
+  --accent: #3d85ff;
+  --accent-foreground: #05070d;
+  --accent-soft: rgb(61 133 255 / 0.16);
+  --ring: #3d85ff;
+  --accent-fill: linear-gradient(120deg, #2b6bf3 0%, #2f5ff2 35%, #3b49e0 70%, #1e3aa8 100%);
+  --accent-fill-fg: #ffffff;
+}
+/* On the deep blue fill, a softer top light than on lime. */
+:root[data-look="navy"] .accent-fill {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(2 6 18 / 0.45),
+    0 0 0 1px rgb(61 133 255 / 0.18),
+    0 4px 14px -6px rgb(43 107 243 / 0.55);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-sidebar: var(--sidebar);
+  --color-faint: var(--text-faint);
+  --color-accent-soft: var(--accent-soft);
   --color-text: var(--text);
   --color-muted: var(--text-muted);
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-bronze: var(--bronze);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-input-border: var(--input-border);
+  --color-live: var(--live);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-line: var(--glass-line);
   --color-ring: var(--ring);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --shadow-pebble: var(--shadow-pebble);
+  --color-track: var(--track);
+  --color-on-accent: var(--accent-fill-fg);
+  /* Split-flap tiles filled with the accent, in both themes. */
+  --color-flap: var(--acc-d);
+  --color-on-flap: var(--acc-d-fg);
+  --color-flap-hinge: color-mix(in srgb, var(--acc-d-fg) 40%, var(--acc-d));
+  --color-flap-sheen: color-mix(in srgb, var(--acc-d) 70%, #ffffff);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-brand: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes shake {
@@ -93,7 +336,6 @@
 
 @layer base {
   html {
-    color-scheme: light dark;
     /* Whatever the browser scrolls to (a focused field, an anchor) stays clear of the sticky top bar
        and, below 1024px, of the bottom tab bar: focus is never hidden under them (WCAG 2.4.11). */
     scroll-padding-top: 5rem;
@@ -108,8 +350,17 @@
     background: var(--background);
     color: var(--text);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
   /* Numbers line up in columns of amounts and hours. */
   .tabular {
@@ -127,4 +378,407 @@
       animation-duration: 0.01ms !important;
     }
   }
+}
+
+/* Small labels over figures and sections: sentence case, muted, as in Mercury. */
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+/* ---------- Motion ---------- */
+
+/* Content rises in on first paint; children of .stagger follow one another. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@utility animate-rise {
+  animation: rise 0.6s var(--ease-out) both;
+}
+.stagger > * {
+  animation: rise 0.6s var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(n + 6) {
+  animation-delay: 300ms;
+}
+
+/* A row just saved: it glows in the accent, then settles back. */
+@keyframes highlight {
+  from,
+  40% {
+    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+@utility animate-highlight {
+  animation: highlight 2.4s var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-highlight {
+    animation-duration: 0.01s;
+  }
+}
+
+/*
+ * A whole row that opens something: the link (or button) inside stretches over its
+ * nearest positioned ancestor, the row; other controls in the row sit above it (relative z-10).
+ */
+@utility row-link {
+  cursor: pointer;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::after {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: 0.75rem;
+  }
+}
+
+/* A confirmation card: it settles in with a slight scale, its check draws itself, then it fades. */
+/* A departure-board letter flapping into place; each tile sets its own delay. */
+@keyframes flap-in {
+  from {
+    transform: perspective(120px) rotateX(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-flap-in {
+  transform-origin: 50% 50%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: flap-in 0.42s var(--ease-out) both;
+  }
+}
+
+@keyframes confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+@utility animate-confirm-in {
+  animation: confirm-in 0.32s var(--ease-out) both;
+}
+@keyframes confirm-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@utility animate-confirm-out {
+  animation: confirm-out 0.24s ease-in both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@utility animate-check-draw {
+  stroke-dasharray: 1;
+  animation: check-draw 0.42s 0.14s var(--ease-out) both;
+}
+
+/* Something live (an aircraft in the air): its dot blinks, full to a quarter and back, once a second.
+   Opacity only, so it never grows past its box and no parent can crop it. */
+@keyframes live-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@utility animate-live-blink {
+  animation: live-blink 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-blink,
+  .um-plane[data-state="in_flight"] .um-live {
+    animation: none !important;
+  }
+}
+
+/* ---------- Live map ---------- */
+/* MapLibre's controls ship white with dark icons: they follow the theme here. */
+:root {
+  --map-icon-filter: invert(1);
+}
+:root[data-theme="light"] {
+  --map-icon-filter: none;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --map-icon-filter: none;
+  }
+}
+.um-map .maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
+.um-map .maplibregl-ctrl-attrib,
+.um-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text-muted);
+}
+.um-map .maplibregl-ctrl-attrib a {
+  color: var(--text-muted);
+}
+.um-map .maplibregl-ctrl-group {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.um-map .maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+.um-map .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: var(--surface-muted);
+}
+.um-map .maplibregl-ctrl-icon,
+.um-map .maplibregl-ctrl-attrib-button {
+  filter: var(--map-icon-filter);
+}
+/* Only an aircraft in the air is in the live green; parked and in-maintenance ones are greyed out. */
+.um-plane {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--text-faint);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.um-plane-icon {
+  position: relative;
+  display: block;
+  transition: transform 1s var(--ease-out);
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25));
+}
+.um-plane:not([data-state="in_flight"]) .um-plane-icon {
+  opacity: 0.75;
+}
+.um-plane[data-state="in_flight"] {
+  color: var(--live);
+  z-index: 1;
+}
+.um-plane-halo {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
+}
+.um-plane[data-state="in_flight"] .um-plane-halo {
+  background: color-mix(in srgb, var(--live) 22%, transparent);
+}
+.um-plane-tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: -2px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 10px/1.4 var(--font-sans);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* A green dot beside the registration of every aircraft in the air, blinking like the lists'. */
+.um-live {
+  display: none;
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--live);
+}
+.um-plane[data-state="in_flight"] .um-live {
+  display: inline-block;
+  animation: live-blink 1s ease-in-out infinite;
+}
+/* Parked aircraft crowd one airport: their names show on hover only. */
+.um-plane:not([data-state="in_flight"]) .um-plane-tag {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.um-plane:is(:hover, :focus-visible) .um-plane-tag {
+  opacity: 1;
+  z-index: 2;
+}
+
+/* A photograph that drifts slowly, like a film still. */
+@keyframes ken-burns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-1.5%, -1%, 0);
+  }
+}
+@utility animate-ken-burns {
+  animation: ken-burns 30s ease-out both;
+}
+/* Photographs fade in once loaded instead of popping. */
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@utility animate-photo-in {
+  animation: photo-in 1.2s var(--ease-out) both;
+}
+
+/* Always-dark islands (photo heroes, the live map) keep the cinematic look in the light theme too:
+   they take the dark palette declared once, with :root, at the top of this file. */
+.theme-dark {
+  color: var(--text);
+}
+
+/*
+ * The accent fill: primary buttons and the active pill of a track. A soft
+ * lime gradient with a light top edge, near-black type and icons on it.
+ */
+@utility accent-fill {
+  background-image: var(--accent-fill);
+  color: var(--accent-fill-fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.25);
+  &:is(a, button, summary, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  &:is(a, button, summary, label):hover {
+    filter: brightness(1.06);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:is(a, button, summary, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/* A round dark "pebble": secondary buttons and the idle stops of a track, their icons in grey. */
+@utility pebble {
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pebble);
+  &:is(a, button, summary, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:is(a, button, summary, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/* The rail the stops sit in: a softly rounded, near-black well with a hairline. */
+@utility track {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background-color: var(--track);
+  box-shadow: inset 0 0 0 1px var(--border);
+  /* Its stops ease between idle and chosen, and give a little when pressed. */
+  & :is(a, button, label) {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is(a, button, label):active:not(:disabled) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/*
+ * How every pill, pebble and track stop answers a touch: colours and shadows ease over 160ms,
+ * and a press gives a little (97%) and springs back. Quick and physical, never bouncy; no
+ * movement at all for people who prefer less.
+ */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.97;
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/* ---------- Sign-in ---------- */
+
+/* The progress bar of the photograph on show; its length is set inline to the slide's. */
+@keyframes story-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@utility animate-story-fill {
+  animation: story-fill linear both;
+}
+/* How long an « Undo » stays on offer: a hairline that empties; its length is set inline. */
+@keyframes drain {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
+}
+@utility animate-drain {
+  animation: drain linear both;
 }

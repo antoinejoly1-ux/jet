@@ -1,16 +1,28 @@
 /**
- * Staff two-factor authentication: required, the same on every sign-in
- * method, and smooth (auto-submit, trusted devices, backup codes, guided setup).
- * Runs with REQUIRE_STAFF_2FA=true against the seeded demo data.
+ * Staff two-factor authentication: recommended rather than required (client decision; the
+ * suite runs with the default REQUIRE_STAFF_2FA=false), and once set up the same on every
+ * sign-in method, and smooth (auto-submit, trusted devices, backup codes, guided setup).
+ * admin@ and dispatch@ have it set up in the seeded demo data.
  */
 import { expect, test } from "@playwright/test";
-import { DEMO_BACKUP_CODES, latestLink, PASSWORD, rawFromBase32, signIn, totp, typeCode, unique } from "./support";
+import {
+  continueWithEmail,
+  DEMO_BACKUP_CODES,
+  latestLink,
+  PASSWORD,
+  rawFromBase32,
+  signIn,
+  totp,
+  typeCode,
+  unique,
+} from "./support";
+import { FRENCH } from "./french";
 
 const CODE_SCREEN = /Vérification en deux étapes|Two-step verification/;
 
 async function passwordStep(page: import("@playwright/test").Page, email: string) {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill(email);
+  await continueWithEmail(page, email);
   await page.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
   await page.getByRole("button", { name: /^(Se connecter|Sign in)$/ }).click();
 }
@@ -33,7 +45,7 @@ test("a wrong code is refused and the user can simply type again", async ({ page
 
 test("a magic link does not skip the code", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill("dispatch@jet.test");
+  await continueWithEmail(page, "dispatch@jet.test");
   await page.getByRole("button", { name: /lien de connexion|sign-in link/ }).click();
   await expect(page.getByRole("status")).toBeVisible();
 
@@ -61,7 +73,7 @@ test("a backup code works once", async ({ page, browser }, testInfo) => {
   await page.getByRole("button", { name: /^(Vérifier|Verify)$/ }).click();
   await expect(page).toHaveURL("/admin");
 
-  const again = await (await browser.newContext()).newPage();
+  const again = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await passwordStep(again, "dispatch@jet.test");
   await again.getByRole("button", { name: /code de secours|backup code/i }).click();
   await again.getByLabel(/Code de secours|Backup code/).fill(code);
@@ -69,26 +81,39 @@ test("a backup code works once", async ({ page, browser }, testInfo) => {
   await expect(again.getByRole("alert").filter({ hasText: /secours|backup/i })).toBeVisible();
 });
 
-test("a newly invited staff member is guided through setup before reaching Admin", async ({ page, browser }) => {
+test("a newly invited staff member is offered setup at the end of the tour, then reaches Admin", async ({
+  page,
+  browser,
+}) => {
   const email = `staff-${unique()}@jet.test`;
   await signIn(page, "admin@jet.test");
   await page.goto("/admin/invitations");
   await page.getByLabel(/^(Courriel|Email)$/).fill(email);
-  await page.getByLabel(/^(Accès|Access)$/).selectOption({ label: "Répartiteur" });
+  await page.getByLabel(/^(Accès|Access)$/).selectOption({ label: "Répartition" });
   await page.getByRole("button", { name: /Envoyer l'invitation|Send invitation/ }).click();
   await expect(page.getByRole("status")).toContainText(email);
 
-  const staff = await (await browser.newContext()).newPage();
+  const staff = await (await browser.newContext({ storageState: FRENCH })).newPage();
   await staff.goto(latestLink(email));
   await staff.getByRole("link", { name: /Créer mon compte|Create my account/ }).click();
   await staff.getByLabel(/Nom complet|Full name/).fill("Nouvelle Répartitrice");
   await staff.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
-  await staff.getByRole("button", { name: /Créer un compte|Create an account/ }).click();
+  await staff.getByRole("button", { name: /Créer mon compte|Create my account/ }).click();
   await expect(staff.getByRole("heading", { name: /Vérifiez vos courriels|Check your email/ })).toBeVisible();
   await staff.goto(latestLink(email));
   await staff.getByRole("button", { name: /Accepter l'invitation|Accept the invitation/ }).click();
 
-  // Straight into the guided setup.
+  // The tour first, which ends by recommending a sign-in code (entering directly stays possible), then the setup.
+  await expect(staff).toHaveURL("/welcome");
+  await staff.getByRole("button", { name: /^(Commencer|Begin)/ }).click();
+  await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  const next = staff.getByRole("button", { name: /^(Suivant|Next)/ });
+  await expect(next).toBeVisible();
+  while (await next.isVisible()) await next.click();
+  await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  await staff.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  await expect(staff.getByRole("button", { name: /Ouvrir le tableau de bord|Open the dashboard/ })).toBeVisible();
+  await staff.getByRole("button", { name: /Protéger mon compte|Protect my account/ }).click();
   await expect(staff).toHaveURL(/\/setup-2fa/);
   await staff.getByLabel(/Confirmez votre mot de passe|Confirm your password/).fill(PASSWORD);
   await staff.getByRole("button", { name: /Commencer|Get started/ }).click();
@@ -102,5 +127,6 @@ test("a newly invited staff member is guided through setup before reaching Admin
   await expect(done).toBeDisabled();
   await staff.getByRole("checkbox").check();
   await done.click();
+  // The tour is already done: straight to Admin.
   await expect(staff).toHaveURL("/admin");
 });

@@ -38,10 +38,26 @@ export async function typeCode(page: Page, code: string) {
   await page.getByLabel(/^Code$/).fill(code);
 }
 
+/**
+ * On sign-in or sign-up, takes the email way in: opens the field under the providers,
+ * types the address and goes on to the next fields. A browser that signed in by email
+ * before finds the field already open, so it is only opened when it isn't.
+ */
+export async function continueWithEmail(page: Page, email: string) {
+  const field = page.getByLabel(/^(Courriel|Email)$/);
+  const open = page.getByRole("button", { name: /^(Continuer avec un courriel|Continue with email)$/ });
+  await expect(async () => {
+    if (!(await field.isVisible())) await open.click({ timeout: 1000 });
+    await expect(field).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await field.fill(email);
+  await page.getByRole("button", { name: /^(Continuer|Continue)$/ }).click();
+}
+
 /** Signs in with a password; for 2FA accounts, also enters the demo code. */
 export async function signIn(page: Page, email: string, { secondFactor = true } = {}) {
   await page.goto("/sign-in");
-  await page.getByLabel(/^(Courriel|Email)$/).fill(email);
+  await continueWithEmail(page, email);
   await page.getByLabel(/^(Mot de passe|Password)$/).fill(PASSWORD);
   await page.getByRole("button", { name: /^(Se connecter|Sign in)$/ }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/sign-in"));
@@ -50,4 +66,32 @@ export async function signIn(page: Page, email: string, { secondFactor = true } 
     await page.waitForURL((url) => url.pathname !== "/two-factor");
   }
   await expect(page).not.toHaveURL(/\/sign-in/);
+}
+
+/**
+ * Goes through the welcome tour a new account sees once: name, a profile
+ * photo (any real image; the browser crops and resizes it), the tour, the team.
+ */
+export async function completeWelcome(page: Page, { firstName }: { firstName: string }) {
+  await expect(page).toHaveURL("/welcome");
+  await page.getByRole("button", { name: /^(Commencer|Begin)/ }).click();
+  // Photo and name share one step.
+  await page.locator("input[type=file]").setInputFiles({
+    name: "me.webp",
+    mimeType: "image/webp",
+    buffer: readFileSync("public/images/team/marie-laurence-boisvert.webp"),
+  });
+  await page.getByRole("button", { name: /Enregistrer la photo|Save photo/ }).click();
+  await expect(page.getByRole("button", { name: /^(Changer|Change)$/ })).toBeVisible();
+  await page.getByLabel(/^(Prénom|First name)$/).fill(firstName);
+  await page.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  // The name saves first; wait for the tour before walking its slides.
+  const next = page.getByRole("button", { name: /^(Suivant|Next)/ });
+  await expect(next).toBeVisible();
+  while (await next.isVisible()) await next.click();
+  await page.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  await expect(page.getByRole("link", { name: /^(Appeler|Call)/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: /^(Continuer|Continue)/ }).click();
+  await page.getByRole("button", { name: /Entrer dans mon espace|Enter my space/ }).click();
+  await expect(page).not.toHaveURL(/\/welcome/);
 }

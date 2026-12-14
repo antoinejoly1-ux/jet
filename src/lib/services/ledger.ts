@@ -4,20 +4,24 @@
  * points at the original, so every balance can be traced line by line.
  */
 import "server-only";
-import { and, asc, desc, eq, gte, isNotNull, lt, sql, sum, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lt, ne, or, sql, sum, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "@/lib/db";
-import { aircraft, budgetCategories, hourLedger, owners, shares, transactions, user } from "@/lib/db/schema";
+import { aircraft, budgetCategories, hourLedger, invoices, owners, shares, transactions, user } from "@/lib/db/schema";
 import { authorize, type Actor } from "@/lib/auth/policy";
 import { hoursInput, transactionInput, type HoursInput, type TransactionInput } from "@/lib/validation/finance";
 import { recordAudit } from "./audit";
 import { emit } from "./outbox";
 import { ConflictError, NotFoundError } from "./errors";
+import { settleInvoice } from "./invoices";
 
 const yearRange = (year: number): SQL[] => [
   gte(transactions.occurredOn, `${year}-01-01`),
   lt(transactions.occurredOn, `${year + 1}-01-01`),
 ];
+
+/** The most entries one list shows; the page says so when there are more and suggests a filter. */
+export const TRANSACTIONS_SHOWN = 500;
 
 export async function listTransactions(
   db: Db,
@@ -42,12 +46,18 @@ export async function listTransactions(
       amountCents: transactions.amountCents,
       currency: transactions.currency,
       description: transactions.description,
+      labelKey: transactions.labelKey,
       categoryFr: budgetCategories.nameFr,
       categoryEn: budgetCategories.nameEn,
       reversesId: transactions.reversesId,
       reversedById: reversal.id,
       source: transactions.source,
+      externalId: transactions.externalId,
       createdByName: user.name,
+      createdAt: transactions.createdAt,
+      /** Where the entry came from, when the portal made it: the invoice it was posted from. */
+      invoiceId: transactions.invoiceId,
+      invoiceNumber: invoices.number,
     })
     .from(transactions)
     .innerJoin(shares, eq(shares.id, transactions.shareId))
@@ -56,9 +66,40 @@ export async function listTransactions(
     .leftJoin(budgetCategories, eq(budgetCategories.id, transactions.categoryId))
     .leftJoin(user, eq(user.id, transactions.createdByUserId))
     .leftJoin(reversal, eq(reversal.reversesId, transactions.id))
+    .leftJoin(invoices, eq(invoices.id, transactions.invoiceId))
     .where(filters.length ? and(...filters) : undefined)
     .orderBy(desc(transactions.occurredOn), desc(transactions.createdAt))
-    .limit(500);
+    .limit(TRANSACTIONS_SHOWN);
+}
+
+/**
+ * Totals per kind over every entry matching the filters, not only the entries a list shows:
+ * Canadian-dollar amounts summed (a reversal is negative, so it cancels what it reverses), and a count.
+ */
+export async function ledgerTotals(
+  db: Db,
+  actor: Actor,
+  opts: { shareId?: string; year?: number; kind?: string } = {},
+) {
+  authorize(actor, "finance:read");
+  const filters: SQL[] = [];
+  if (opts.shareId) filters.push(eq(transactions.shareId, opts.shareId));
+  if (opts.year) filters.push(...yearRange(opts.year));
+  if (opts.kind === "cost" || opts.kind === "revenue" || opts.kind === "payment")
+    filters.push(eq(transactions.kind, opts.kind));
+  const rows = await db
+    .select({
+      kind: transactions.kind,
+      cents: sql<string>`coalesce(sum(${transactions.amountCents}) filter (where ${transactions.currency} = 'CAD'), 0)`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(transactions)
+    .where(filters.length ? and(...filters) : undefined)
+    .groupBy(transactions.kind);
+  const totals = { cost: { cents: 0, count: 0 }, revenue: { cents: 0, count: 0 }, payment: { cents: 0, count: 0 } };
+  for (const r of rows)
+    if (r.kind in totals) totals[r.kind as keyof typeof totals] = { cents: Number(r.cents), count: r.count };
+  return totals;
 }
 
 export async function addTransaction(
@@ -130,12 +171,17 @@ export async function reverseTransaction(db: Db, actor: Actor, id: string, reaso
         amountCents: -original.amountCents,
         currency: original.currency,
         categoryId: original.categoryId,
-        description: reason.trim() || null,
+        // A payment's reversal keeps its label (« Payment received · Cheque »); others carry the reason.
+        description: original.kind === "payment" ? original.description : reason.trim() || null,
+        labelKey: original.kind === "payment" ? original.labelKey : null,
+        invoiceId: original.kind === "payment" ? original.invoiceId : null,
         reversesId: original.id,
         source: "manual",
         createdByUserId: actor.id,
       })
       .returning();
+    // A payment reversed from the ledger reopens its invoice, as from the invoice itself.
+    if (original.kind === "payment" && original.invoiceId) await settleInvoice(tx, original.invoiceId);
     await recordAudit(tx, {
       actorUserId: actor.id,
       action: "transaction.reverse",
@@ -226,7 +272,14 @@ export async function monthlyTotals(db: Db, shareId: string, year: number) {
       cents: sum(transactions.amountCents).mapWith(Number),
     })
     .from(transactions)
-    .where(and(eq(transactions.shareId, shareId), ...yearRange(year)))
+    // Categorised entries only, like « Dépensé » itself: invoice tax rows aren't spending.
+    .where(
+      and(
+        eq(transactions.shareId, shareId),
+        or(ne(transactions.kind, "cost"), isNotNull(transactions.categoryId)),
+        ...yearRange(year),
+      ),
+    )
     .groupBy(sql`1`, transactions.kind)
     .orderBy(asc(sql`1`));
   return Array.from({ length: 12 }, (_, i) => ({

@@ -1,11 +1,10 @@
-import { ChevronRight, Code, MailPlus, ScrollText, Settings, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Settings, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { TeamInviteDialog } from "@/components/admin/team-invite-dialog";
 import { StaffRoleForm } from "@/components/admin/staff-role-form";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { can } from "@/lib/auth/policy";
@@ -34,87 +33,66 @@ export default async function SettingsPage() {
   }
 
   const staff = await listStaff(db, viewer);
+  const secured = staff.filter((s) => s.twoFactorEnabled).length;
 
   return (
     <>
       <PageHeader title={t("settingsTitle")} description={t("settingsSubtitle")} />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <CardTitle>{t("title")}</CardTitle>
-            <Button asChild size="sm" variant="secondary">
-              <Link href="/admin/invitations">
-                <MailPlus aria-hidden />
-                {t("invite")}
-              </Link>
-            </Button>
+      <div className="flex flex-col gap-6">
+        <section
+          aria-labelledby="team-title"
+          className="bg-surface border-border shadow-card overflow-hidden rounded-xl border"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
+            <div className="min-w-0">
+              <h2 id="team-title" className="text-[15px] leading-6 font-medium">
+                {t("title")}
+              </h2>
+              <p className="text-muted mt-0.5 text-[13px]">
+                {t("members", { count: staff.length })} · {t("securedCount", { count: secured, total: staff.length })}
+              </p>
+            </div>
+            <TeamInviteDialog />
           </div>
-          <ul className="divide-border divide-y">
+          <ul className="border-border divide-border divide-y border-t">
             {staff.map((s) => (
-              <li key={s.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 font-semibold">
-                    {s.name}
-                    {s.id === viewer.id ? <Badge>{t("you")}</Badge> : null}
-                  </p>
-                  <p className="text-muted truncate text-sm">{s.email}</p>
-                  <p className="text-muted mt-1 flex items-center gap-3 text-xs">
-                    {s.twoFactorEnabled ? (
-                      <span className="text-success inline-flex items-center gap-1">
-                        <ShieldCheck className="size-3.5" aria-hidden />
-                        {t("twoFactorOn")}
+              <li key={s.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <Avatar name={s.name} image={s.image} className="size-10 text-xs" />
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 text-sm font-medium">
+                      <span className="truncate">{s.name}</span>
+                      {s.id === viewer.id ? <Badge tone="accent">{t("you")}</Badge> : null}
+                    </p>
+                    <p className="text-muted truncate text-[13px]">{s.email}</p>
+                    <p className="text-muted mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      {s.twoFactorEnabled ? (
+                        <span className="text-success inline-flex items-center gap-1">
+                          <ShieldCheck className="size-3.5" strokeWidth={1.75} aria-hidden />
+                          {t("twoFactorOn")}
+                        </span>
+                      ) : (
+                        <span className="text-warning inline-flex items-center gap-1">
+                          <ShieldAlert className="size-3.5" strokeWidth={1.75} aria-hidden />
+                          {t("twoFactorOff")}
+                        </span>
+                      )}
+                      <span>
+                        {s.lastSignInAt
+                          ? t("lastSignIn", { date: format.relativeTime(s.lastSignInAt) })
+                          : t("neverSignedIn")}
                       </span>
-                    ) : (
-                      <span className="text-warning inline-flex items-center gap-1">
-                        <ShieldAlert className="size-3.5" aria-hidden />
-                        {t("twoFactorOff")}
-                      </span>
-                    )}
-                    <span>
-                      {s.lastSignInAt
-                        ? t("lastSignIn", { date: format.relativeTime(s.lastSignInAt) })
-                        : t("neverSignedIn")}
-                    </span>
-                  </p>
+                    </p>
+                  </div>
                 </div>
-                <StaffRoleForm action={setStaffRoleAction.bind(null, s.id)} current={s.staffRole!} name={s.name} />
+                <div className="pl-[54px] sm:shrink-0 sm:pl-0 [&_select]:w-44 [&>form]:items-start sm:[&>form]:items-end">
+                  <StaffRoleForm action={setStaffRoleAction.bind(null, s.id)} current={s.staffRole!} name={s.name} />
+                </div>
               </li>
             ))}
           </ul>
-        </Card>
-        <div className="flex flex-col gap-4">
-          <Link href="/admin/settings/audit" className="group">
-            <Card className="group-hover:bg-surface-muted flex items-center gap-4 transition-colors">
-              <ScrollText className="text-muted size-5" aria-hidden />
-              <div className="flex-1">
-                <p className="font-semibold">{t("auditTitle")}</p>
-                <p className="text-muted text-sm">{t("auditBody")}</p>
-              </div>
-              <ChevronRight className="text-muted size-4" aria-hidden />
-            </Card>
-          </Link>
-          <Link href="/admin/settings/developers" className="group">
-            <Card className="group-hover:bg-surface-muted flex items-center gap-4 transition-colors">
-              <Code className="text-muted size-5" aria-hidden />
-              <div className="flex-1">
-                <p className="font-semibold">{t("developersTitle")}</p>
-                <p className="text-muted text-sm">{t("developersBody")}</p>
-              </div>
-              <ChevronRight className="text-muted size-4" aria-hidden />
-            </Card>
-          </Link>
-          <Link href="/admin/settings/privacy" className="group">
-            <Card className="group-hover:bg-surface-muted flex items-center gap-4 transition-colors">
-              <ShieldCheck className="text-muted size-5" aria-hidden />
-              <div className="flex-1">
-                <p className="font-semibold">{t("privacyTitle")}</p>
-                <p className="text-muted text-sm">{t("privacyBody")}</p>
-              </div>
-              <ChevronRight className="text-muted size-4" aria-hidden />
-            </Card>
-          </Link>
-          <IntegrationsCard viewer={viewer} />
-        </div>
+        </section>
+        <IntegrationsCard viewer={viewer} />
       </div>
     </>
   );

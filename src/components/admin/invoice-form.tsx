@@ -1,5 +1,6 @@
 "use client";
 
+import { zonedDay } from "@/lib/time";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
@@ -31,7 +32,7 @@ export function InvoiceForm({
   const [fileId, setFileId] = useState(submitted(state, "fileId"));
   const [number, setNumber] = useState(submitted(state, "number"));
   const err = (f: string) => (state.status === "error" && state.fields?.[f] ? tf(`fields.${f}`) : undefined);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = zonedDay(new Date());
 
   async function onFile(file: File) {
     setDrop({ kind: "uploading", name: file.name });
@@ -47,7 +48,7 @@ export function InvoiceForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]" noValidate>
+    <form action={formAction} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]" noValidate>
       {/* The file comes first on a phone: dropping it can fill in the invoice number. */}
       <div className="lg:col-start-2 lg:row-start-1">
         <FileDrop
@@ -76,7 +77,7 @@ export function InvoiceForm({
             </option>
           ))}
         </SelectField>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field
             id="number"
             name="number"
@@ -112,18 +113,9 @@ export function InvoiceForm({
             defaultValue={submitted(state, "dueOn")}
             error={err("dueOn")}
           />
-          <SelectField
-            id="currency"
-            name="currency"
-            label={t("currency")}
-            defaultValue={submitted(state, "currency", "CAD")}
-          >
-            <option value="CAD">CAD</option>
-            <option value="USD">USD</option>
-          </SelectField>
         </div>
         <input type="hidden" name="fileId" value={fileId} />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending || drop.kind === "uploading"}>
             {pending ? t("saving") : t("issue")}
           </Button>
