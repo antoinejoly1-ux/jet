@@ -13,3 +13,14 @@ export type Accent = (typeof ACCENTS)[number];
 
 export const parseAccent = (value: string | undefined): Accent =>
   (ACCENTS as readonly string[]).includes(value ?? "") ? (value as Accent) : "lime";
+
+/**
+ * A whole look for staging, on top of the theme and accent: `navy` is a dark navy page with a
+ * blue accent, tried on the real screens before choosing it. Opened from /look/navy.
+ */
+export const LOOK_COOKIE = "look";
+export const LOOKS = ["standard", "navy"] as const;
+export type Look = (typeof LOOKS)[number];
+
+export const parseLook = (value: string | undefined): Look =>
+  (LOOKS as readonly string[]).includes(value ?? "") ? (value as Look) : "standard";

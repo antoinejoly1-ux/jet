@@ -12,6 +12,7 @@ const PUBLIC_PREFIXES = [
   "/two-factor",
   "/invite",
   "/privacy",
+  "/look",
 ];
 
 /**
