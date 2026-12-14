@@ -27,22 +27,21 @@ import { Toast } from "@/components/ui/toast";
 const FINANCE_PAGES = ["finances", "invoices"];
 const OWNER_PAGES = ["home", "availability", "flights", "messages", "aircraft"];
 
-/** The Univair horizontal lock-up (star, then UNIVAIR), in the text colour. */
+/** The brand's horizontal lock-up, in the text colour. The logo's own label names the link. */
 function Brand({ side, compact = false }: { side: Side; compact?: boolean }) {
   return (
     <Link
       href={side === "admin" ? "/admin" : "/"}
-      aria-label="Univair Management"
       className="text-text flex min-w-0 items-center rounded-lg px-1 transition-opacity duration-200 ease-out hover:opacity-70 active:opacity-55"
     >
       {compact ? (
         <>
-          {/* Narrow phones keep only the star: the top bar's actions need the room. */}
-          <Star title="Univair" className="h-[15px] w-auto min-[400px]:hidden" />
-          <LogoHorizontal title="Univair" className="hidden h-[18px] w-auto min-[400px]:block" />
+          {/* Narrow phones keep only the mark: the top bar's actions need the room. */}
+          <Star labelled className="h-[15px] w-auto min-[400px]:hidden" />
+          <LogoHorizontal className="hidden h-[18px] w-auto min-[400px]:block" />
         </>
       ) : (
-        <LogoHorizontal title="Univair" className="h-[22px] w-auto" />
+        <LogoHorizontal className="h-[22px] w-auto" />
       )}
     </Link>
   );

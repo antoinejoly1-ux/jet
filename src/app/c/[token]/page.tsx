@@ -30,7 +30,7 @@ function Frame({ children }: { children: ReactNode }) {
     <div className="bg-background text-text min-h-dvh">
       <header className="border-border bg-surface border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <LogoHorizontal className="h-[18px] w-auto" title="Univair Management" />
+          <LogoHorizontal className="h-[18px] w-auto" />
           <LocaleToggle />
         </div>
       </header>

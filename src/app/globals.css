@@ -224,6 +224,12 @@
  * more on every surface, field outlines 3:1. Statuses keep their own colours; "info" moves to
  * cyan so a scheduled badge never reads as the accent.
  */
+/* Both brands' logos are in the page; the brand cookie (data-brand) shows one. */
+:root:not([data-brand="univair"]) .brand-univair,
+:root[data-brand="univair"] .brand-hexstone {
+  display: none !important;
+}
+
 :root[data-look="navy"],
 :root[data-look="navy"] .theme-dark {
   --background: #0a0c12;

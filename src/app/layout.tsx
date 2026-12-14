@@ -3,6 +3,7 @@ import { Inter, Montserrat, Roboto_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
+import { BRAND_COOKIE, BRAND_NAME, parseBrand } from "@/lib/brand";
 import { localeTag } from "@/lib/locale";
 import { ACCENT_COOKIE, LOOK_COOKIE, parseAccent, parseLook, parseTheme, THEME_COOKIE } from "@/lib/theme";
 import "./globals.css";
@@ -29,8 +30,9 @@ const robotoMono = Roboto_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  const name = BRAND_NAME[parseBrand((await cookies()).get(BRAND_COOKIE)?.value)];
   return {
-    title: { default: "Univair Management", template: "%s · Univair Management" },
+    title: { default: name, template: `%s · ${name}` },
     description: (await getTranslations("brand"))("description"),
     robots: { index: false, follow: false },
   };
@@ -51,12 +53,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The navy look is a dark one: it keeps the page dark whatever theme was chosen.
   const theme = look === "navy" ? "dark" : parseTheme(jar.get(THEME_COOKIE)?.value);
   const accent = parseAccent(jar.get(ACCENT_COOKIE)?.value);
+  const brand = parseBrand(jar.get(BRAND_COOKIE)?.value);
   return (
     <html
       lang={localeTag(locale)}
       data-theme={theme}
       data-accent={accent}
       data-look={look}
+      data-brand={brand}
       className={`${montserrat.variable} ${inter.variable} ${robotoMono.variable} h-full`}
     >
       <body className="min-h-full">
