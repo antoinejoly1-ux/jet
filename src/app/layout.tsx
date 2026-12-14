@@ -49,11 +49,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   // Set on the server so the chosen look paints from the first frame, with no flash.
   const jar = await cookies();
-  const look = parseLook(jar.get(LOOK_COOKIE)?.value);
+  const brand = parseBrand(jar.get(BRAND_COOKIE)?.value);
+  // Univair's version wears the navy look unless this browser picked another at /look/….
+  const chosenLook = jar.get(LOOK_COOKIE)?.value;
+  const look = chosenLook ? parseLook(chosenLook) : brand === "univair" ? "navy" : "standard";
   // The navy look is a dark one: it keeps the page dark whatever theme was chosen.
   const theme = look === "navy" ? "dark" : parseTheme(jar.get(THEME_COOKIE)?.value);
   const accent = parseAccent(jar.get(ACCENT_COOKIE)?.value);
-  const brand = parseBrand(jar.get(BRAND_COOKIE)?.value);
   return (
     <html
       lang={localeTag(locale)}

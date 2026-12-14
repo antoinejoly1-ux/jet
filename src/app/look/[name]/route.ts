@@ -8,7 +8,7 @@ import { LOOK_COOKIE, parseLook } from "@/lib/theme";
 export async function GET(request: Request, { params }: RouteContext<"/look/[name]">) {
   const look = parseLook((await params).name);
   const response = NextResponse.redirect(new URL("/", request.url));
-  if (look === "standard") response.cookies.delete(LOOK_COOKIE);
-  else response.cookies.set(LOOK_COOKIE, look, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  // "standard" is stored too, not cleared: Univair's version would otherwise fall back to navy.
+  response.cookies.set(LOOK_COOKIE, look, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return response;
 }
